@@ -9,7 +9,6 @@ __pycache__/
 *.bbl
 *.bcf
 *.blg
-report/*.log
 *.log
 !runs/**/stdout.log
 !runs/**/stderr.log
@@ -25,7 +24,6 @@ report/*.log
 *-SAVE-ERROR
 .vscode/
 .remember/
-report/tmp
 .python-version
 
 # PCAPS and big CSV files
@@ -43,7 +41,7 @@ scratch/
 /cache/
 /.cache/
 
-# large models type shi
+# Historical local model
 models/rf_cicids2017_canonical_20260504_000432.joblib
 
 # Archived heavy binaries de-tracked 2026-07 (kept on local disk and in git
@@ -58,15 +56,12 @@ pcaps/archive/*
 datasets/nsl_kdd/
 models/rf_nslkdd.joblib
 
-# Graphify output files — untracked entirely (generated semantic cache, may be
+# Graphify output files â€” untracked entirely (generated semantic cache, may be
 # stale; e.g. a fabricated reward-config node). Regenerate locally with `graphify .`.
 .graphify_python
 .graphify_*.json
 graphify-out/
 graphify-out-*/
 
-# Personal research notes (docs/research/personal/): tracked as Markdown only (single source format).
-# Derived .tex/.pdf were removed to avoid 3 copies of the same research notes.
-
-# idk what this is
+# Local development files
 dev/
