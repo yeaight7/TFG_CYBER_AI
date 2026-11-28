@@ -195,7 +195,7 @@ RES-D4 & No se dispone de tráfico de producción etiquetado de forma independie
 \multicolumn{3}{l}{\textit{Factores estratégicos}} \\
 \addlinespace
 RES-E1 & Evaluación exclusivamente offline; sin bloqueo en vivo ni integración con cortafuegos, SDN o IPS. & El sistema es un instrumento de medición experimental; un despliegue exigiría diseño y validación adicionales. \\
-RES-E2 & Presupuesto acotado en una plataforma GPU experimental. & La matriz se limita a 22 ejecuciones primarias físicas, cinco auxiliares y cuatro holdouts dirigidos. \\
+RES-E2 & Tiempo de cómputo limitado para los experimentos. & La matriz se limita a 22 ejecuciones primarias físicas, cinco auxiliares y cuatro holdouts dirigidos. \\
 RES-E3 & Cinco semillas solo en el punto de un millón de filas; MAIN completa con una semilla. & La dispersión caracteriza estabilidad local y no varianza global del perfil completo. \\
 RES-E4 & Un único algoritmo de RL (QRDQN) y una única línea base supervisada (Random Forest). & Las conclusiones algorítmicas se limitan a esta pareja bajo el protocolo común. \\
 \bottomrule
@@ -205,7 +205,7 @@ RES-E4 & Un único algoritmo de RL (QRDQN) y una única línea base supervisada 
 \end{table}
 
 \section{Recursos}
-El proyecto distingue el entorno de desarrollo y construcción documental de la plataforma GPU experimental. La campaña final no presupone proveedor ni hardware: esas características se incorporarán desde los \texttt{environment.json} aceptados. La Tabla~\ref{tab:recursos} separa requisitos metodológicos, evidencia histórica y datos pendientes. El inventario ampliado se presenta en el Anexo~\ref{cap:anexo-entorno}.
+La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Anexo~\ref{cap:anexo-entorno} detalla el hardware y el software de la MAIN y de la ejecución histórica.
 
 \begin{table}[htbp]
 \centering
@@ -216,18 +216,18 @@ El proyecto distingue el entorno de desarrollo y construcción documental de la 
 \midrule
 \multicolumn{4}{l}{\textit{Hardware}} \\
 \addlinespace
-Plataforma GPU final & Hardware pendiente de observación & Ejecución secuencial de la campaña aprobada & Artefactos finales \\
-Entorno de desarrollo & Equipo local; no caracterizado como plataforma científica final & Código, pruebas, documentación y construcción de la memoria & Entorno de trabajo \\
+GPU & NVIDIA RTX PRO 6000 Blackwell & Entrenamiento de la MAIN & \texttt{environment.json} \\
+Entorno de desarrollo & Estación de trabajo & Código, pruebas, documentación y construcción de la memoria & Entorno de trabajo \\
 \addlinespace
 \multicolumn{4}{l}{\textit{Software}} \\
 \addlinespace
-Runtime final & Pendiente de observación & Entrenamiento, evaluación y controles finales & Artefactos finales \\
+Software de entrenamiento & PyTorch 2.15.0 y CUDA 13.2 & Entrenamiento de la MAIN & \texttt{environment.json} \\
 Contratos de instalación & \texttt{pyproject.toml} y \texttt{uv.lock} & Reproducción local, plataforma experimental y pruebas & Manifiestos del repositorio \\
 Runtime histórico & Conservado en el Anexo~\ref{cap:anexo-entorno} & Procedencia de la evidencia previa a campaña & Artefacto histórico \\
 Construcción de la memoria & TeX Live 2026 en Ubuntu 24.04 (WSL) & Producción y revisión del PDF & Anexo~\ref{cap:anexo-entorno} \\
 \bottomrule
 \end{tabular}
-\caption[Recursos hardware y software del proyecto]{Recursos y procedencia prevista de la información. Los manifiestos expresan contratos; solo los \texttt{environment.json} finales podrán acreditar el hardware y runtime de campaña. Fuente: elaboración propia.}
+\caption[Recursos hardware y software del proyecto]{Recursos de desarrollo y entrenamiento. Las versiones de la MAIN proceden de su archivo de entorno.}
 \label{tab:recursos}
 \end{table}
 

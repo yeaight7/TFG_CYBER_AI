@@ -1,43 +1,33 @@
 \chapter{Entorno hardware y software}
 \label{cap:anexo-entorno}
 
-Este anexo distingue tres objetos: el contrato de la plataforma GPU experimental, las observaciones que producirán los artefactos finales y el entorno histórico de evidencia previa. Los requisitos de lanzamiento no se presentan como hardware medido.
+\section{Equipo de la ejecución principal}
 
-\section{Contrato de la plataforma final}
-
-La campaña se ejecutará en una plataforma Linux con GPU CUDA. El benchmark opcional mide el rendimiento y el consumo de recursos en el equipo elegido.
-
-El entorno final se instalará con \texttt{uv} a partir de \path{pyproject.toml} y \path{uv.lock}, con Python~3.12 y PyTorch~2.15.0 para CUDA~13.2. La especificación científica conserva el perfil, semillas, datos, caché y artefactos independientemente del proveedor, hostname, cuenta, método de acceso o rutas de montaje. La ejecución permanece secuencial para reducir competencia de recursos y simplificar recuperación.
-
-\section{Evidencia ambiental pendiente}
-
-Cada ejecución aceptada generará \texttt{environment.json}. La tabla ambiental final de la tesis se poblará desde esos ficheros y deberá incluir, al menos:
+En la tabla se recogen las especificaciones de la máquina durante la ejecución principal de la campaña. El límite de memoria indica la RAM disponible para el proceso; la memoria de la GPU se registra por separado.
 
 \begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{p{4.2cm}p{7.8cm}}
 \toprule
-Campo & Fuente final \\
+Componente & Especificación registrada \\
 \midrule
-Sistema y arquitectura & \texttt{environment.json}: plataforma, kernel y arquitectura \\
-CPU y memoria & inventario observado durante la ejecución \\
-GPU y VRAM & dispositivo CUDA visible y memoria registrada \\
-Controlador, CUDA y cuDNN & runtime observado, no versión supuesta por el manifiesto \\
-Python y paquetes principales & versiones importadas durante la ejecución \\
-Commit y estado del árbol & metadatos de procedencia de la ejecución \\
-Tiempos y monitorización & \texttt{timing.json}, \texttt{system\_metrics.csv} y \texttt{monitoring.json}. Las ejecuciones QRDQN añaden \texttt{run\_summary.json}. \\
+Procesador & AMD EPYC 9575F (x86\_64) \\
+Límite de RAM & 116,42~GiB \\
+GPU & NVIDIA RTX PRO 6000 Blackwell Workstation Edition \\
+Memoria de la GPU & 95,59~GiB según el controlador; 94,97~GiB visibles para PyTorch \\
+Controlador NVIDIA & 595.112.07 \\
+CUDA / cuDNN & 13.2 / 9.26.0 \\
+Python / PyTorch & 3.12.3 / 2.15.0+cu132 \\
+Gymnasium / SB3 / sb3-contrib & 1.2.3 / 2.9.2 / 2.9.2 \\
 \bottomrule
 \end{tabular}
-\caption[Procedencia del entorno experimental final]{Campos que se incorporarán desde los artefactos reales de campaña. En este borrador no se asignan valores. Fuente: contrato de artefactos~3.0.}
-\label{tab:entorno-final-pendiente}
+\caption[Equipo de la ejecución principal]{Hardware y software de la MAIN. Fuente: \texttt{environment.json}, campaña \path{final-experiment-v1-20261128T163450Z}, ejecución \path{qrdqn_main_random_full_s42_m42}, intento~1.}
 \end{table}
-
-\evidencenote{No se ha medido todavía el hardware ni el runtime de la campaña final. La versión de entrega reemplazará esta nota por una tabla consolidada y señalará cualquier diferencia relevante entre ejecuciones.}
 
 \section{Entorno histórico de la MAIN previa}
 
-La MAIN de 9 de junio de 2026 conserva un \texttt{environment.json} propio. Se reporta solo para establecer la procedencia de las métricas históricas del Capítulo~\ref{sec:evidencia-historica}; no impone ni verifica la futura plataforma.
+El documento de entorno de la MAIN histórica recoge las versiones y el equipo que produjeron las métricas de junio de 2026 (véase el Capítulo~\ref{sec:evidencia-historica}).
 
 \begin{table}[htbp]
 \centering
@@ -59,8 +49,6 @@ Gymnasium / SB3 / sb3-contrib & 1.2.3 / 2.8.0 / 2.8.0 \\
 \caption[Runtime de la MAIN histórica]{Versiones observadas durante la MAIN histórica. No describen la campaña final. Fuente: \texttt{environment.json} de \path{MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655}.}
 \label{tab:runtime-main}
 \end{table}
-
-Los datos de CPU y RAM comunicados fuera del artefacto no se usan para caracterizar el método final. Esta decisión evita mezclar confirmaciones operativas con observación persistida.
 
 \section{Contratos de dependencias}
 

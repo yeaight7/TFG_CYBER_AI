@@ -144,18 +144,6 @@ La campaña ejecuta 22 trabajos primarios físicos que representan 24 puntos ló
 
 Los artefactos sellados se copian al destino de evidencia junto con un archivo comprimido y su suma. Git conserva especificación, índices, métricas y manifiestos adecuados para revisión; Git LFS se reserva para binarios rastreados que exceden el flujo normal. Los datos originales, cachés grandes, directorios de ejecución activos y exportaciones voluminosas no se incorporan por defecto al historial.
 
-\section{Plataforma experimental y preflight}
+\section{Equipo de entrenamiento}
 
-Antes de ejecutar se comprueban la revisión del código, la disponibilidad de
-los datos, el perfil congelado, la caché y los recursos de la plataforma GPU
-experimental. La ejecución seca permite revisar la matriz resuelta. Si hace
-falta diagnosticar el entorno, la guía operativa describe un ensayo sintético
-opcional cuyos artefactos documentan únicamente el funcionamiento técnico.
-
-El hardware, sistema operativo, controlador, CUDA, GPU, CPU, RAM y paquetes finales solo se describirán desde los \texttt{environment.json} de las ejecuciones aceptadas. No se anticipa un proveedor ni una GPU concreta. Los detalles de la plataforma histórica permanecen únicamente en el Anexo~\ref{cap:anexo-entorno} como procedencia de evidencia previa.
-
-\section{Estado del protocolo}
-
-El diseño, la implementación y los contratos de artefactos están preparados. La ejecución científica permanece pendiente. Esta separación permite redactar el método como texto casi final y, al mismo tiempo, impide que una orden preparada, un \emph{dry-run} o un artefacto histórico se conviertan en evidencia final.
-
-\evidencenote{La campaña no se ha ejecutado durante esta revisión de la memoria. El Capítulo de Resultados solo podrá poblarse después de validar el conjunto completo de artefactos contra la especificación congelada.}
+Para el entrenamiento principal (MAIN) se dispuso de un equipo con procesador AMD EPYC 9575F y una GPU NVIDIA RTX PRO 6000 Blackwell Workstation Edition. El agente se entrenó con PyTorch~2.15.0 y CUDA~13.2. El Anexo~\ref{cap:anexo-entorno} recoge las especificaciones registradas en esa ejecución.
