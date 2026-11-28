@@ -13,6 +13,7 @@ It is not the primary source of truth for the current implementation. Use:
 |------|------|
 | [cicids2017_qrdqn_experiments.md](cicids2017_qrdqn_experiments.md) | Maintained archive of CICIDS2017 + QRDQN training, validation, and Phase 2-facing experiment history |
 | [nslkdd_experiments.md](nslkdd_experiments.md) | Historical Phase 1 benchmark notes for NSL-KDD |
+| [final_experiment_campaign.json](final_experiment_campaign.json) | Locked specification for the final campaign |
 
 ## Status Labels Used Here
 
