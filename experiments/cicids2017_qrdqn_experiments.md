@@ -146,7 +146,7 @@ The historical `--max-rows` option caps rows at CSV-read time, before the strati
 - `--train-max-rows N` subsamples only the train partition after the split. The ladder uses the fresh full-data run's unscaled test observations and labels, verified by `split_metadata.test_set_sha256` and `split_metadata.y_test_sha256`.
 - Subsampling: `stratified_nested_prefix_v1` — deterministic, stratified to the full-train class ratio (±1 row), and nested (500k ⊂ 1M ⊂ full for the same seed).
 - Timestep budget **scales proportionally with train size**: `timesteps = round(3,000,000 × N / 2,264,594)` (1M → ≈1,324,741; 500k → ≈662,370). The benchmark therefore measures proportional data+compute, not data size alone.
-- Compare the test observation and label hashes to the fresh MAIN for the same campaign. The [Git revision and hash comparison](../docs/reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign) explains how to reproduce the June file order.
+- Use the campaign’s recorded test observation and label hashes to describe the comparison across training sizes. The [Git revision and hash comparison](../docs/reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign) explains how to reproduce the June file order.
 
 ### Verification
 

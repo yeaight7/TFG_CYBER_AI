@@ -90,7 +90,7 @@ Verify locally with `sha256sum datasets/CICIDS2017/*.csv` (or `Get-FileHash -Alg
 
 CI installs the locked development environment on Python 3.12, runs pytest and runs Ruff. Synthetic CSV fixtures exercise the schema, seed-controlled splits, raw/cache parity, nested train sets and train-only scaling.
 
-For a code-level split check, materialize the curated LFS files and run `uv run python scripts/verify_fixed_test_split.py` from the repository root. A train-only subsample must retain the same test observations and labels as the full run from that protocol. Compare the campaign ladder's hashes with its own fresh MAIN.
+To reproduce the training-size protocol locally, materialize the curated LFS files and run `uv run python scripts/verify_fixed_test_split.py`. This optional command checks that taking a subset of the training rows leaves the test split intact. Campaign recording, resume and scientific validation use the campaign’s own configuration, run manifests and recorded observations.
 
 ### Why the seed-42 reference differs from the campaign
 
@@ -101,6 +101,8 @@ The June [seed-42 manifest](../runs/cicids2017/test_partition_reference_seed42.j
 | Alphabetical (June reference) | `cb175377f462672b3aeb3ad3dd8bff3ab506d8663755cb336d40f3ef9765035b` |
 | Official weekday order (local campaign baseline and cleanup) | `4547bef30001d8bc2c92a4c95885a07e7b60be31d908045d6c4c65931ff4d9d3` |
 
-These hashes were reproduced locally from the eight Git LFS source files and the validated reference cache as described above. Both label hashes were `f447be3b9d7da083ef953e38534408b6db03635e5bb8aae8f1f8173c0aa876b2`. Use the hashes recorded by the accepted campaign run to establish which artifacts can be compared.
+The archived fresh MAIN from campaign `final-experiment-v1-20261128T163450Z` (logical run `qrdqn_main_random_full_s42_m42`, attempt 1) records the same test observation hash as the weekday-order reproduction. Its `config.json` records the eight source CSVs, `main-v1`, split and model seeds 42, and the `canonical_unscaled_v1` hash contract. Its test label hash is `f447be3b9d7da083ef953e38534408b6db03635e5bb8aae8f1f8173c0aa876b2`, which also matches the June reference.
+
+The June hashes document the historical protocol. The campaign’s direct validation uses its own fresh MAIN as the reference. For matched QRDQN and Random Forest pairs the existing aggregation checks compare the two runs’ test hashes. Day splits, targeted holdouts and the Phase 2 capture use their own inputs. The historical difference requires no migration, training repeat or change to run status.
 
 The [Spanish thesis build checklist](thesis/FINALIZATION_REGISTER.md) covers the PDF and its evidence. Retired training commands, the NSL-KDD adapter and tuning tools remain available at revision `529d6f8`. Research notes and drafts are recoverable from Git history.

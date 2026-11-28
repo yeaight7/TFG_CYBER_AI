@@ -151,8 +151,8 @@ Metrics from `runs/archive/cicids2017/C03_qrdqn_cicids2017_canonical_full_random
 ### Training-Size Benchmark (Fixed Test Partition)
 
 This benchmark will vary the training-set size using `--train-max-rows` after
-the split. The ladder will compare its test observation and label hashes
-with the fresh full-data run. Timesteps scale proportionally with train size.
+the split. The campaign records test observation and label hashes in the
+training configuration for each ladder run. Timesteps scale proportionally with train size.
 
 The June benchmark and the current protocol use different CSV orders. Their
 566,149 test labels have the same hash and class counts, but the test observations

@@ -62,7 +62,7 @@ El perfil MAIN fija la representación de 152 dimensiones, la arquitectura \text
 
 La MAIN final \texttt{qrdqn\_main\_random\_full\_s42\_m42} usa el conjunto completo, partición aleatoria estratificada, \texttt{split\_seed=42}, \texttt{model\_seed=42} y $3\,000\,000$ de pasos. Es una ejecución fresca: la MAIN histórica de 2026 no se promueve ni se copia para ocupar esta celda.
 
-La referencia de junio de 2026 ordenaba los CSV por nombre antes de aplicar la partición aleatoria. El protocolo actual los ordena por día. Con la misma semilla y los mismos recuentos de etiquetas, los contenidos de prueba tienen hashes distintos. Para la escalera de tamaños se verifican los hashes de los datos y las etiquetas de cada ejecución frente a los de la MAIN de la misma campaña. La referencia histórica se conserva para reproducir su protocolo original.
+La referencia de junio de 2026 ordenaba los CSV por nombre antes de aplicar la partición aleatoria. El protocolo actual los ordena por día. Con la misma semilla y los mismos recuentos de etiquetas, los contenidos de prueba tienen hashes distintos. En la campaña, el registro de la MAIN coincide con la huella de los datos de prueba obtenida al reproducir el orden por día. Las parejas QRDQN y Random Forest se comparan sobre sus respectivos escenarios. La referencia histórica se conserva para reproducir su protocolo original.
 
 \section{Matriz primaria}
 

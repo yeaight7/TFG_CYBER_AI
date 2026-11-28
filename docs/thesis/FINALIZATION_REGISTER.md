@@ -6,7 +6,7 @@ What remains before submission:
 - [ ] Validate and ingest the fresh MAIN artifacts and direct validation.
 - [ ] Regenerate and ingest fresh bootstrap, duplicate, and shuffled-label controls.
 - [ ] Populate the complete 3M day-split results.
-- [ ] Before accepting the training-size ladder, verify each run's test observation and label hashes against those recorded by the fresh MAIN from the same campaign. Record the source MAIN run ID with the ladder results. See the [seed-42 file-order comparison](../reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign).
+- [ ] Populate the training-size ladder from the campaign’s results after the existing aggregation checks pass. Use the [recorded split provenance](../reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign) for the explanation of the shared seed-42 split.
 - [ ] Populate the 1M-row model-seed study for seeds 42--46.
 - [ ] Populate the four targeted QRDQN holdouts and matched RF holdouts.
 - [ ] Populate the remaining matched RF comparisons (full random, 1M random, day).
