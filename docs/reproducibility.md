@@ -10,6 +10,8 @@ uv sync --locked --python 3.12
 
 Use `uv sync --locked --extra dev` for tests and lint. The original campaign dependency files, including the exploratory tuning extra, are available at revision `529d6f8`. The [GPU environment guide](gpu_experimental_environment.md) covers the campaign and artifact workflow. Per-run environment metadata records the installed packages, hardware, host driver, CUDA runtime, and storage alongside the input and artifact hashes. Use the original run’s recorded revision and environment for exact historical replay.
 
+The archived MAIN attempt for campaign `final-experiment-v1-20261128T163450Z` records an AMD EPYC 9575F CPU, an NVIDIA RTX PRO 6000 Blackwell Workstation Edition GPU, PyTorch 2.15.0+cu132 and CUDA 13.2 in `environment.json`. Consult the environment of each attempt when interpreting hardware or timing.
+
 For pip-only installations, run `python -m pip install -r requirements.txt` with Python 3.12. The file lists locked runtime dependencies. Regenerate it after updating `uv.lock`:
 
 ```bash
@@ -21,7 +23,7 @@ uv export --locked --format requirements-txt --no-emit-project --no-default-grou
 
 For a same-host comparison, create an isolated environment from the `pyproject.toml` and `uv.lock` at commit `baa7257`. That revision pins Python 3.12, PyTorch 2.12.1+cu130, and SB3/sb3-contrib 2.8.0. Use its Python interpreter to run the benchmark from the current checkout. Keep the checkpoint, prepared observations, runtime options, and FP32 matmul precision consistent across comparisons.
 
-Both stacks completed QRDQN smoke updates on the RTX 5090 Laptop GPU under WSL and produced identical actions from the fixed checkpoint. Short throughput measurements overlapped between stacks. Measure throughput on the selected native GPU for the allocation estimate.
+Both stacks completed the QRDQN smoke test on a GeForce RTX 5090 Laptop GPU and produced identical actions from the fixed checkpoint. The short throughput measurements overlapped.
 
 PyTorch 2.15 publishes CUDA 13.2 wheels for Python 3.12. Use NVIDIA's CUDA compatibility guidance when checking the actual host driver. [PyTorch release notes](https://github.com/pytorch/pytorch/releases/tag/v2.15.0) · [PyTorch wheel index](https://download.pytorch.org/whl/cu132/torch/) · [NVIDIA CUDA 13.2.2 release notes](https://docs.nvidia.com/cuda/archive/13.2.2/cuda-toolkit-release-notes/index.html)
 
@@ -45,7 +47,7 @@ runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/envi
 
 Git checks out the four manifest-backed JSON files in this historical MAIN with CRLF on all platforms, matching their checksums. Other runs retain their own declared integrity contracts.
 
-That artifact records the original RunPod execution and its measured hardware/software metadata. It is evidence for the historical MAIN only; it does not verify or constrain the future campaign host.
+That run used a machine with an NVIDIA GeForce RTX 3090 Ti and Linux. The artifact records Python 3.12.11, PyTorch 2.12.1+cu130, CUDA 13.0 and SB3/sb3-contrib 2.8.0.
 
 ## PyTorch Advisory Handling
 
