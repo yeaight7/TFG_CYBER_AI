@@ -1,8 +1,8 @@
-# Phase 2 Context (could be obsolete or misaligned with new project direction)
+# Phase 2 Context
 
 This document covers **Phase 2 only**: the transition from offline dataset work to offline inference on traffic captured in a private lab.
 
-Project-wide architecture, invariants, datasets, and current capabilities live in [../.github/AGENT_CONTEXT.md](../.github/AGENT_CONTEXT.md).
+Project-wide architecture, invariants, datasets, and current capabilities live in the [project context](../../.github/AGENT_CONTEXT.md).
 
 ## Scope
 
@@ -12,7 +12,7 @@ Phase 2 is currently scoped to:
 - extracting flow-level features
 - mapping extracted flows to the canonical schema
 - running offline inference with the trained RL model
-- storing reproducible run artifacts under `runs/phase2/`
+- storing standalone evidence under `runs/phase2/` and fresh campaign evidence under the corresponding campaign attempt
 
 ## Out of Scope
 
@@ -48,7 +48,7 @@ The following are not part of the current Phase 2 baseline:
 
 ## Run Tracking
 
-Every Phase 2 inference run should create:
+Standalone Phase 2 inference uses this layout:
 
 ```text
 runs/phase2/<RUN_ID>/
@@ -61,13 +61,13 @@ runs/phase2/<RUN_ID>/
 
 By default, `predictions.csv` must not include IPs, ports, timestamps, or label columns. Full metadata exports require `--include-sensitive-metadata` and are written to the ignored local-only file `predictions_sensitive_local.csv`.
 
+Fresh campaign attempts store predictions as `predictions.npz`, record diagnostics and run provenance, and disallow the sensitive metadata export.
+
 ## Maintained Entry Point
 
-Use:
-
-- `scripts/predict_real_traffic_v2.py`
-
-and do not document `scripts/archive/deprecated_predict_real_traffic.py` (the legacy script, formerly `predict_real_traffic.py`; archived under `scripts/archive/` in Phase 5) as the recommended path except when discussing legacy behaviour.
+Use [`scripts/predict_real_traffic_v2.py`](../../scripts/predict_real_traffic_v2.py).
+The [offline inference guide](phase2_plan.md) records the inputs, provenance,
+and distinction between standalone and campaign attempts.
 
 ## Current Open Risk
 
