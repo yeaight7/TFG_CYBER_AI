@@ -41,3 +41,10 @@ These figures are deliberately not generated until a complete aggregate exists:
 - fresh Phase 2 metrics and distribution diagnostics.
 
 All quantitative geometry must be rendered programmatically from validated JSON/CSV/run artifacts. Conceptual figures F1--F5 and F16--F19 encode design or relationships, not measured values.
+
+## Provenance and verification
+
+- Historical data figures come from the committed artifacts via [make_thesis_figures.py](../../scripts/make_thesis_figures.py). The [figure manifest](../../memoria/figuras/figures_manifest.json) records source files and plotted values. Verify each retained entry exists and review the values against its source. F8 uses the exported TensorBoard scalar CSVs for the historical MAIN.
+- Final figures come from the validated aggregate via [make_final_campaign_thesis_figures.py](../../scripts/make_final_campaign_thesis_figures.py). Render to staging, inspect figures there, and bring them into the manuscript after verifying their inputs and claim scope.
+- Use the documented palette for comparisons when feasible. QRDQN uses blue `#2a78d6`, Random Forest uses green `#1baf7a`, benign uses blue and attack uses red `#e34948`. Direct labels carry the values for low-contrast marks. Confusion matrices use a row-normalised blue ramp and annotate both counts and row percentages.
+- Inspect caption provenance, readable direct labels and typography in the built PDF. Verify that historical, pending and fresh results are described in their respective contexts.

@@ -1,10 +1,10 @@
 # Preguntas para verificar comprensión real
 
-## A. Comprensión general del TFM
+## A. Comprensión general del TFG
 
-1. Explica en dos minutos cuál es el problema de investigación del TFM sin usar las palabras del título.
+1. Explica en dos minutos cuál es el problema de investigación del TFG sin usar las palabras del título.
 2. ¿Por qué el trabajo no plantea simplemente un clasificador supervisado tradicional?
-3. ¿Qué significa que las decisiones sean binarias en este TFM?
+3. ¿Qué significa que las decisiones sean binarias en este TFG?
 4. ¿Qué diferencia hay entre PERMIT y BLOCK como acciones experimentales y un bloqueo real en una red?
 5. ¿Cuál es la contribución principal del trabajo: el algoritmo, el dataset, el protocolo de evaluación o la formulación metodológica?
 
@@ -18,7 +18,7 @@
 
 ## C. Preprocesamiento y esquema canónico
 
-11. ¿Qué significa que el TFM use un esquema canónico de 76 variables?
+11. ¿Qué significa que el TFG use un esquema canónico de 76 variables?
 12. ¿Por qué se añade una máscara de ausencia?
 13. Si una variable no existe en el tráfico de laboratorio, ¿qué ocurre con ella en el vector de entrada?
 14. ¿Por qué el escalado debe ajustarse solo con datos de entrenamiento?
@@ -50,7 +50,7 @@
 
 ## G. Comparación con Random Forest
 
-31. ¿Por qué Random Forest es un baseline razonable para este TFM?
+31. ¿Por qué Random Forest es un baseline razonable para este TFG?
 32. ¿Qué significa una comparación bajo el mismo protocolo?
 33. Si Random Forest obtiene resultados similares o mejores que QRDQN, ¿cómo debería interpretarse?
 34. ¿Sería válido decir que QRDQN es mejor solo porque usa aprendizaje por refuerzo?
@@ -60,13 +60,13 @@
 
 36. ¿Qué problema tiene una partición aleatoria fila a fila en datasets de tráfico?
 37. ¿Qué aporta una partición temporal o por día?
-38. ¿Qué evalúa dejar fuera un CSV completo?
+38. ¿Qué evalúa dejar fuera un CSV completo y cómo se interpreta el estudio de cuatro CSV retenidos?
 39. ¿Qué significa desplazamiento de dominio?
 40. ¿Por qué la validación con tráfico de laboratorio no equivale a una validación en producción?
 
 ## I. Discusión crítica
 
-41. ¿Cuál es la principal debilidad metodológica del TFM?
+41. ¿Cuál es la principal debilidad metodológica del TFG?
 42. ¿Qué afirmación sería excesiva o no justificada a partir de este trabajo?
 43. ¿Qué cambio harías si quisieras acercar el sistema a un escenario real?
 44. ¿Qué información se pierde al convertir todas las etiquetas a benigno/ataque?
@@ -74,8 +74,8 @@
 
 ## J. Preguntas de control para detectar uso superficial de IA
 
-46. Señala una decisión metodológica del TFM con la que no estés completamente de acuerdo y justifica por qué.
-47. ¿Qué parte del TFM te parece más débil y cómo la mejorarías?
+46. Señala una decisión metodológica del TFG con la que no estés completamente de acuerdo y justifica por qué.
+47. ¿Qué parte del TFG te parece más débil y cómo la mejorarías?
 48. Explica una limitación que no sea solo “faltan más datos”.
 49. Si tuvieras que eliminar una sección por redundante, ¿cuál sería y por qué?
 50. ¿Qué resultado experimental te haría cambiar la interpretación del trabajo?
@@ -94,3 +94,11 @@ Estas preguntas son las más diagnósticas porque obligan a razonar, no solo a r
 8. “¿Qué diferencia hay entre generalizar a otro CSV de CICIDS2017 y generalizar a tráfico real?”
 9. “¿Qué cambiaría si en vez de dos acciones tuvieras varias acciones defensivas posibles?”
 10. “Dime una decisión que hayas tomado por seguridad metodológica, aunque redujera el rendimiento aparente.”
+
+## Protocolo y trazabilidad
+
+1. ¿Por qué la MAIN histórica no puede ocupar la celda MAIN de la campaña final?
+2. ¿Qué mide la escalera de tamaños si la partición de prueba se conserva?
+3. ¿En qué se diferencia la incertidumbre del bootstrap de la sensibilidad a la semilla bajo un presupuesto fijo?
+4. ¿Qué significa que una celda de la campaña sea un alias?
+5. ¿Qué evidencia comprobarías antes de incorporar una cifra nueva a la memoria?
