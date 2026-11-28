@@ -26,7 +26,7 @@ GPU y VRAM & dispositivo CUDA visible y memoria registrada \\
 Controlador, CUDA y cuDNN & runtime observado, no versión supuesta por el manifiesto \\
 Python y paquetes principales & versiones importadas durante la ejecución \\
 Commit y estado del árbol & metadatos de procedencia de la ejecución \\
-Tiempos y monitorización & \texttt{timings.json}, monitorización y \texttt{run\_summary.json} \\
+Tiempos y monitorización & \texttt{timing.json}, \texttt{system\_metrics.csv} y \texttt{monitoring.json}. Las ejecuciones QRDQN añaden \texttt{run\_summary.json}. \\
 \bottomrule
 \end{tabular}
 \caption[Procedencia del entorno experimental final]{Campos que se incorporarán desde los artefactos reales de campaña. En este borrador no se asignan valores. Fuente: contrato de artefactos~3.0.}
@@ -84,7 +84,7 @@ Un manifiesto puede declarar una versión compatible sin demostrar qué importó
 
 \section{Entorno de construcción de la memoria}
 
-La memoria se construye en Windows con TeX Live~2025, \texttt{latexmk}~4.87, Biber~2.21 y Poppler para renderizado de control. Este entorno solo produce el PDF: no se utiliza para generar métricas científicas.
+La versión anterior se construyó en Windows con TeX Live~2025, \texttt{latexmk}~4.87 y Biber~2.21. Esta revisión se verificó en Ubuntu~24.04 bajo WSL con una instalación aislada de TeX Live~2026 (TinyTeX), \texttt{latexmk}~4.90 y Biber~2.22. La compilación y la revisión del PDF son independientes del entorno que produce las métricas científicas.
 
 \begin{table}[htbp]
 \centering
@@ -95,7 +95,7 @@ Componente & Uso \\
 \midrule
 pdfLaTeX y Biber & compilación, referencias y bibliografía \\
 latexmk & construcción limpia y repetible \\
-Poppler & metadatos, extracción de texto y rasterizado para QA visual \\
+Poppler y \texttt{pypdf} & metadatos, revisión de estructura y rasterizado para inspección visual \\
 Python/matplotlib & figuras cuantitativas deterministas desde artefactos \\
 TikZ/PGF & diagramas conceptuales vectoriales \\
 \bottomrule

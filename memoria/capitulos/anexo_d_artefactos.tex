@@ -18,14 +18,13 @@ El esquema~3.0 organiza cada intento físico bajo:
 \toprule
 Artefacto & Función científica \\
 \midrule
-\texttt{config.json} & perfil resuelto, semillas, partición, tamaño, pasos, recompensa, hashes y dependencias \\
+\texttt{config.json} & configuración resuelta, semillas, partición, hashes y dependencias \\
 \texttt{metrics.json} & matriz de confusión, soporte y métricas con nulos explícitos cuando no son definibles \\
 \texttt{environment.json} & hardware, sistema y paquetes observados \\
-\texttt{timings.json} & tiempos por fase y duración total \\
-\texttt{system\_metrics.*} & uso de CPU, memoria, GPU y almacenamiento durante la ejecución \\
-\texttt{run\_summary.json} & resumen normalizado de configuración, progreso, métricas, tiempos y escalares \\
-Modelo y preprocesamiento & política serializada, escalador, percentiles y nombres de características \\
-Predicciones/validación & evidencia para reproducir métricas y contrastar evaluación directa \\
+\texttt{timing.json} & tiempos por fase y duración total \\
+\texttt{system\_metrics.csv} & uso de CPU, memoria, GPU y almacenamiento durante la ejecución \\
+Modelo y preprocesamiento & modelo serializado, escalador y nombres de características \\
+\texttt{predictions.npz} & predicciones y etiquetas para reproducir las métricas \\
 Manifiesto de artefactos & inventario, tamaño y SHA-256 de los ficheros producidos \\
 \bottomrule
 \end{tabular}
@@ -33,7 +32,9 @@ Manifiesto de artefactos & inventario, tamaño y SHA-256 de los ficheros produci
 \label{tab:contrato-artefactos-final}
 \end{table}
 
-El estado de campaña registra identificador lógico, ejecución física, intento, dependencias, estado, alias y exportación. Un alias conserva \texttt{reuse\_of}, el hash del manifiesto fuente y la fecha de validación; no copia el modelo.
+QRDQN añade \texttt{run\_summary.json}, percentiles de entrenamiento y escalares TensorBoard. Random Forest conserva sus importancias de características en JSON y CSV.
+
+El estado de campaña registra el identificador lógico, el intento físico, las dependencias, el estado y la exportación. Un alias conserva \texttt{reuse\_of}, el SHA-256 del manifiesto fuente y la fecha de validación. El modelo permanece en el directorio de la ejecución fuente.
 
 \section{Artefactos auxiliares}
 
@@ -55,7 +56,7 @@ Fase~2 fresca & modelo, escalador y percentiles de MAIN & predicciones, métrica
 \label{tab:auxiliares-campana}
 \end{table}
 
-Los cuatro primeros trabajos vinculados a MAIN deben referenciar la misma ejecución física y los hashes esperados. El control barajado permanece separado del agregado de rendimiento. Fase~2 añade el hash de la captura utilizada y deshabilita por defecto la exportación de metadatos sensibles.
+La validación directa, el \emph{bootstrap}, el análisis de duplicados y Fase~2 referencian la misma ejecución física de MAIN y el SHA-256 de su manifiesto. El control barajado usa una partición fija y permanece separado del agregado de rendimiento. Fase~2 añade el hash de la captura y excluye los metadatos sensibles de sus salidas de campaña.
 
 \section{Productos agregados}
 
@@ -83,7 +84,7 @@ Referencia de test & \path{runs/cicids2017/test_partition_reference_seed42.json}
 Checks A/B/C & \path{runs/validation/VAL_checks_A_20260212_235443}, \path{VAL_checks_B_20260212_235736}, \path{VAL_checks_C_20260213_004847} & Controles y proxy temporal históricos \\
 Bootstrap & \path{runs/validation/bootstrap_ci_seed42.json} & Precisión de muestreo histórica \\
 Duplicados & \path{runs/validation/duplicate_analysis_seed42.json} & Continuidad de la partición histórica \\
-Random Forest & \path{runs/baselines/rf_cicids2017_canonical_20260628_024735} & Comparación histórica, no RF final \\
+Random Forest & \path{runs/cicids2017/baseline_random_forest_comparison/} & Comparación histórica \\
 Fase~2 histórica & \path{runs/phase2/P2v2_pred_20260610_161231_MAIN/} & Inferencia sobre una captura concreta con MAIN histórica \\
 \bottomrule
 \end{longtable}
