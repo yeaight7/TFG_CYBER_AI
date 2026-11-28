@@ -9,7 +9,11 @@ runs/**/plots/tensorboard_scalars/*.csv filter=lfs diff=lfs merge=lfs -text
 runs/**/events.out.tfevents.* filter=lfs diff=lfs merge=lfs -text
 *.pcap filter=lfs diff=lfs merge=lfs -text
 *.joblib filter=lfs diff=lfs merge=lfs -text
-# Tracked thesis PDFs (D-11): treat as binary in merges so parallel phase
-# branches never produce text-merge conflicts; main is the only PDF writer.
+# Main owns the tracked thesis PDF. Keep binary merge handling.
 memoria/memoria.pdf merge=binary -text
-report/report.pdf merge=binary -text
+
+# The historical MAIN manifest hashes these four files with CRLF line endings.
+runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/config.json text eol=crlf
+runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/metrics.json text eol=crlf
+runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/environment.json text eol=crlf
+runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/feature_names.json text eol=crlf
