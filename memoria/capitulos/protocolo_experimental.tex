@@ -62,6 +62,8 @@ El perfil MAIN fija la representación de 152 dimensiones, la arquitectura \text
 
 La MAIN final \texttt{qrdqn\_main\_random\_full\_s42\_m42} usa el conjunto completo, partición aleatoria estratificada, \texttt{split\_seed=42}, \texttt{model\_seed=42} y $3\,000\,000$ de pasos. Es una ejecución fresca: la MAIN histórica de 2026 no se promueve ni se copia para ocupar esta celda.
 
+La referencia de junio de 2026 ordenaba los CSV por nombre antes de aplicar la partición aleatoria. El protocolo actual los ordena por día. Con la misma semilla y los mismos recuentos de etiquetas, los contenidos de prueba tienen hashes distintos. Para la escalera de tamaños se verifican los hashes de los datos y las etiquetas de cada ejecución frente a los de la MAIN de la misma campaña. La referencia histórica se conserva para reproducir su protocolo original.
+
 \section{Matriz primaria}
 
 \subsection{Partición aleatoria y día completo}
@@ -136,7 +138,7 @@ Los diagnósticos incluyen presencia de características, valores no finitos, va
 
 \section{Contrato de artefactos y cierre de campaña}
 
-Cada ejecución primaria del esquema~3.0 persiste, como mínimo, \texttt{config.json}, \texttt{metrics.json}, \texttt{environment.json}, \texttt{run\_summary.json}, \texttt{timings.json}, monitorización, modelo, escalador, percentiles, nombres de características, manifiesto y sumas SHA-256. Los trabajos auxiliares usan contratos equivalentes adaptados a su salida. El \texttt{RUN\_ID} identifica el directorio y enlaza configuración, evidencia y agregado.
+Cada intento primario del esquema~3.0 conserva configuración, métricas, entorno, \texttt{timing.json}, monitorización, modelo, escalador, nombres de características y predicciones. QRDQN añade percentiles de entrenamiento, escalares TensorBoard y \texttt{run\_summary.json}. Random Forest añade importancias de características. Cada intento aceptado sella sus artefactos con un manifiesto y sumas SHA-256. El estado de campaña relaciona cada identificador lógico con su intento físico y con los artefactos que consume el agregado. Los trabajos auxiliares usan contratos adaptados a sus salidas.
 
 La campaña ejecuta 22 trabajos primarios físicos que representan 24 puntos lógicos mediante dos alias, más cinco trabajos auxiliares. El cierre exige que todos estén completos, sean coherentes con \texttt{main-v1} y pasen la agregación. Los alias no duplican modelos ni exportaciones.
 
@@ -144,7 +146,11 @@ Los artefactos sellados se copian al destino de evidencia junto con un archivo c
 
 \section{Plataforma experimental y preflight}
 
-La metodología final utiliza lenguaje neutral: \emph{plataforma GPU experimental}. Antes de ejecutar se comprueban commit, limpieza del árbol, disponibilidad de datos y LFS, firma del perfil, caché, espacio, memoria, CUDA, importaciones, capacidad de crear artefactos y un ensayo corto no científico. Esta verificación determina si la plataforma puede ejecutar el protocolo; no produce resultados de tesis.
+Antes de ejecutar se comprueban la revisión del código, la disponibilidad de
+los datos, el perfil congelado, la caché y los recursos de la plataforma GPU
+experimental. La ejecución seca permite revisar la matriz resuelta. Si hace
+falta diagnosticar el entorno, la guía operativa describe un ensayo sintético
+opcional cuyos artefactos documentan únicamente el funcionamiento técnico.
 
 El hardware, sistema operativo, controlador, CUDA, GPU, CPU, RAM y paquetes finales solo se describirán desde los \texttt{environment.json} de las ejecuciones aceptadas. No se anticipa un proveedor ni una GPU concreta. Los detalles de la plataforma histórica permanecen únicamente en el Anexo~\ref{cap:anexo-entorno} como procedencia de evidencia previa.
 

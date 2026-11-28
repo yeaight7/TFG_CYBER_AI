@@ -11,7 +11,7 @@ This document summarises **artifact-backed** results currently present under `ru
 
 ## Historical evidence versus the future final campaign
 
-Every number below comes from existing committed historical evidence. The committed `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` is the historical MAIN. It is not the fresh campaign MAIN and will not be reused as its physical execution or as a source for fresh-MAIN auxiliary jobs.
+The CICIDS2017 and Phase 2 measurements below come from committed historical runs. The NSL-KDD section summarizes the earlier experiment notes. The committed `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` is the historical MAIN. The fresh campaign will produce its own MAIN execution and supply its own auxiliary jobs.
 
 The approved future campaign contains 22 new primary model-training executions, five auxiliary validation, analysis, and inference jobs, and two aliases. Its fresh MAIN will be `qrdqn_main_random_full_s42_m42`, a new 3,000,000-timestep run. No final-campaign metrics or aggregates exist yet.
 
@@ -40,7 +40,8 @@ The historical result trunk is the committed MAIN run (full data, fixed test par
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **MAIN full** | 2,264,594/566,149 | 3,000,000 | random (fixed test) | **0.99381** | **0.99536** | **0.98445** | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` |
 
-Secondary runs (training-size benchmark, fewer `--train-max-rows` over the same fixed test partition) are tracked under [Training-Size Benchmark](#training-size-benchmark-fixed-test-partition) (pending).
+The pending [training-size benchmark](#training-size-benchmark-fixed-test-partition)
+will keep the fresh campaign test partition fixed.
 
 ### Historical Main Committed Run (full data)
 
@@ -59,7 +60,7 @@ Secondary runs (training-size benchmark, fewer `--train-max-rows` over the same 
 > The observation is `[x_1..x_76, m_1..m_76]`: the first 76 entries are the canonical
 > flow-feature values and the second 76 are a presence/absence mask
 > (`1 = present/valid`, `0 = missing/imputed`). The mask is computed *after* the upstream
-> `fillna(0)` cleaning step in `src/load_cicids2017.py` (where `±Inf → NaN → 0`); inside
+> `fillna(0)` cleaning step in `src/cicids_csv.py` (where `±Inf → NaN → 0`); inside
 > `src/canonical_schema.py` it is set to 1 (`mask[:, i] = (~bad).astype(np.float32)`) for every canonical
 > feature that has a mapped source column. Because the CICIDS2017 → canonical mapping
 > covers all 76 features, **on native CICIDS2017 the mask is constant = 1 for every row**:
@@ -95,11 +96,19 @@ Operational metrics (derived from the confirmed test confusion matrix `tn=451,63
 | F1 attack | `0.98445` | `[0.98394, 0.98496]` |
 | Accuracy | `0.99381` | `[0.99360, 0.99401]` |
 
-The point estimates reproduce `metrics.json` exactly and were **independently re-verified end-to-end** by re-running the saved MAIN model over the reproduced seed-42 test split (`--from-model`): the regenerated confusion matrix matched `(451631, 2989, 518, 111011)` exactly. The intervals are tight (±0.0002–0.001), so the single-seed point estimates are **stable under test-set resampling** — this says nothing about training-seed variability (a different training seed could land elsewhere; multiple training runs were **not** performed). *Scope:* the CIs quantify test-set **sampling** precision for this one fixed trained model. Because the seed-42 split is *stratified*, the bootstrap resamples within each class with the per-class totals (N⁻=454,620 benign, N⁺=111,529 attack) held fixed, faithful to the sampling design.
+The [bootstrap artifact](../runs/validation/bootstrap_ci_seed42.json) records the
+saved MAIN model's SHA-256 and an end-to-end replay whose confusion matrix
+matched `(451631, 2989, 518, 111011)`. The replay used the
+[historical `--from-model` interface](https://github.com/yeaight7/TFG_CYBER_AI/blob/1473ecb/scripts/bootstrap_ci.py).
+The intervals quantify test-set sampling precision for this fixed model. The
+bootstrap holds the stratified class totals fixed (N⁻=454,620 benign,
+N⁺=111,529 attack).
 
 ### Historical pre-design probes (C0x) — not part of the official trunk
 
-These runs were exploratory probes launched **before** the experimental design was fixed (different `max_rows`, timesteps, and — for C01/C02 — a different false-positive reward). They are retained for traceability only and are slated for archival (`runs/archive/`); they must not be presented as official results.
+These exploratory probes predate the fixed experimental design. They used
+different `max_rows` and timesteps, and C01/C02 used a different false-positive
+reward. Their evidence is retained under [`runs/archive/`](../runs/archive/).
 
 | Run | Rows | Timesteps | Split | Accuracy | Recall attack | F1 attack | Reward config |
 |---|---|---|---|---|---|---|---|
@@ -141,11 +150,18 @@ Metrics from `runs/archive/cicids2017/C03_qrdqn_cicids2017_canonical_full_random
 
 ### Training-Size Benchmark (Fixed Test Partition)
 
-Internal benchmark to justify the full-data main experiment. Smaller runs use `--train-max-rows` (train-only subsampling AFTER the split): the test partition is byte-identical to the main run's 566,149-row test set (seed 42; benign 454,620 / attack 111,529), verified per run via `split_metadata.test_set_sha256` against the reference manifest `runs/cicids2017/test_partition_reference_seed42.json` (minted 2026-06-27; the reproduced split's scaler `mean_`/`scale_` match the committed MAIN scaler, confirming the committed artifacts correspond to the seed-42 split). Timesteps scale proportionally with train size. Protocol details: [../experiments/cicids2017_qrdqn_experiments.md](../experiments/cicids2017_qrdqn_experiments.md).
+This benchmark will vary the training-set size using `--train-max-rows` after
+the split. The ladder will compare its test observation and label hashes
+with the fresh full-data run. Timesteps scale proportionally with train size.
+
+The June benchmark and the current protocol use different CSV orders. Their
+566,149 test labels have the same hash and class counts, but the test observations
+differ. The historical MAIN config predates observation hashes. See the
+[reproduction details and full hashes](reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign).
 
 These results are an **internal CICIDS2017 benchmark only** — random stratified split with a fixed held-out test partition. They are not comparable to, and must not be mixed with, the Phase 2 offline-inference results, which measure distribution shift on operator-generated lab traffic (real captured packets, closed home lab; limited external validity).
 
-No benchmark training artifacts are committed yet; the table below will be filled only from committed `runs/cicids2017/` artifacts.
+The benchmark table will be filled from validated final campaign artifacts.
 
 | Run | Train rows | Timesteps | test_set_sha256 match | Accuracy | Recall attack | F1 attack |
 |---|---|---|---|---|---|---|
@@ -167,6 +183,9 @@ Artifact:
 | F1 attack | `0.99365` |
 | TP / FP / FN / TN | `4772 / 60 / 1 / 5167` |
 
+The [Check A configuration](../runs/validation/VAL_checks_A_20260212_235443/config.json)
+identifies the C01 full probe and its capped input set.
+
 ### Check B — Shuffled Labels
 
 Artifact:
@@ -181,7 +200,7 @@ Artifact:
 
 Interpretation:
 
-- this historical artifact supports the no-leakage claim
+- this historical run failed to retain strong accuracy after label shuffling
 - the model collapsed to one class under shuffled labels, which is acceptable for this anti-leakage test because performance did not stay artificially high
 
 ### Check C — Hard CSV/Day Split
@@ -200,7 +219,7 @@ Artifact:
 | Train rows | `1,668,530` |
 | Test rows | `1,162,213` |
 
-This remains the hardest committed generalisation artifact in the repository.
+This historical QRDQN run tests generalisation to different capture days.
 
 ### Targeted four-holdout campaign workflow
 
@@ -208,7 +227,7 @@ Status:
 
 - implemented in `src/validate_leave_one_csv_out.py` under its compatibility filename
 - locked to WebAttacks, Infilteration, PortScan, and DDoS holdouts
-- no fresh campaign artifact currently exists under `runs/validation/`
+- the fresh campaign attempts are pending
 
 Because there is no committed fresh campaign artifact for this targeted study, no measured metrics are reported here. It must not be described as exhaustive eight-fold leave-one-CSV-out.
 
@@ -264,7 +283,11 @@ Artifact:
 | Recall attack | `0.988452` |
 | F1 attack | `0.983801` |
 
-This Phase 2 metric is an operator-generated lab-capture benchmark (real captured packets, closed home lab; limited external validity) and must not be mixed with the internal CICIDS2017 test results.
+The historical config records the capture's original filename. The local,
+Git-ignored copy is now named `pcaps/lab_capture_traffic.csv`. The committed
+run includes the first 10,000 predictions as an audit sample. These metrics
+describe the operator-labelled capture in isolation from the internal
+CICIDS2017 benchmark. See the [capture provenance](../pcaps/README.md).
 
 ## NSL-KDD Historical Benchmark
 
@@ -305,27 +328,34 @@ NSL-KDD remains historical benchmarking material only.
 
 ### Models
 
-- `models/archive/C03_qrdqn_cicids2017_canonical_full_random_20260223_232439.zip`
 - `models/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655.zip`
+- `models/rf_cicids2017_canonical_20260628_024735.joblib`
 
 ## Random Forest Baseline
 
-The supervised Random Forest baseline is run over the canonical schema under the **same protocol** as QRDQN: canonical observation, scaling, and `class_weight="balanced"`. The **Random Split** sweep shares the identical 566,149-row seed-42 test set with MAIN, and the **Day Split** sweep now uses the same Mon/Tue/Wed → Thu/Fri partition as QRDQN Check C, so both are strict same-split comparisons. Committed run: `rf_cicids2017_canonical_20260628_024735` (balanced/scaled; `config.json` + `metrics.json` per sweep).
+The supervised Random Forest baseline uses canonical observations, scaling
+and `class_weight="balanced"`. Its **Random Split** records the same seed
+and class counts as historical MAIN. The **Day Split** uses the same
+Mon/Tue/Wed → Thu/Fri file groups as QRDQN Check C. The committed RF run is
+`rf_cicids2017_canonical_20260628_024735` (`config.json` and
+`metrics.json` per sweep).
 
-**Execution Protocol:**
-Run `uv run python src/baseline_random_forest.py` to regenerate. This executes three balanced/scaled sweeps across the canonical schema:
+The historical baseline records three balanced/scaled sweeps across the canonical
+schema. The retained configurations record the historical splits. See the
+[campaign guide](gpu_experimental_environment.md) for the maintained
+per-execution workflow.
 
-1. **Random Split (full)** — test = **566,149 rows (benign 454,620 / attack 111,529), byte-identical to MAIN's fixed test partition** (seed 42).
+1. **Random Split (full)** — the saved configuration uses the same seed-42 random split protocol as MAIN. Its test contains **566,149 rows (benign 454,620 / attack 111,529)**. The historical configurations predate persisted per-run split hashes.
 2. **Day Split** — train on Mon/Tue/Wed CSVs (1,668,530 rows), test on Thu/Fri CSVs (1,162,213 rows) — **identical to QRDQN Check C's partition**.
 3. **Leave-One-Out (Wednesday test)** — train on 7 CSVs (2,138,040 rows), test on Wednesday (692,703 rows). No QRDQN counterpart artifact committed → RF-only.
 
-Per-sweep artifacts under `runs/cicids2017/baseline_random_forest_comparison/rf_cicids2017_canonical_20260628_024735__{random_split,day_split,leave_one_out_wednesday}/`. (The legacy `results_rf.txt` is a superseded unbalanced prototype.)
+Per-sweep artifacts are in [baseline_random_forest_comparison](../runs/cicids2017/baseline_random_forest_comparison/).
 
 ### Baseline Metrics (balanced/scaled, `rf_cicids2017_canonical_20260628_024735`)
 
 | Split | Test rows | Accuracy | F1 Attack | Precision Attack | Recall Attack | Notes |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Random | 566,149 | 0.99872 | 0.99676 | 0.99501 | 0.99853 | Same fixed test partition as MAIN → directly comparable. RF marginally edges QRDQN (MAIN F1 attack 0.98445). |
+| Random | 566,149 | 0.99872 | 0.99676 | 0.99501 | 0.99853 | Same seed and class counts as historical MAIN (F1 attack 0.98445). No per-run row hashes were recorded. |
 | Day Split | 1,162,213 (Thu+Fri) | 0.76913 | 0.15005 | 0.96473 | 0.08135 | **Same partition as QRDQN Check C** (train Mon–Wed). Directly comparable: QRDQN Check C recall attack 0.52954 / F1 0.62578 — RF attack recall collapses far more under day-shift. |
 | Leave-One-Out | 692,703 (Wed) | 0.63782 | 0.01427 | 0.98482 | 0.00719 | Wednesday held-out; domain-shift stress. RF-only (no committed QRDQN LOO artifact). |
 
