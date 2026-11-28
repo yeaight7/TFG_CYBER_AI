@@ -2,7 +2,7 @@
 
 This is the maintained setup and operating guide for the final experiment campaign. It is provider-neutral: host rental, remote access, account, hostname, and mount details are operational choices and are not scientific-method fields.
 
-The campaign has not been executed yet. Commands in this guide prepare, validate, dry-run, execute, snapshot, and aggregate future evidence; they do not describe measured campaign results.
+Use this guide to prepare, dry-run, execute, snapshot and aggregate the campaign. Accepted measurements belong in the [results index](results.md).
 
 ## Scientific contract
 
@@ -92,7 +92,7 @@ source .venv/bin/activate
 
 Each run records the environment it actually uses. See [reproducibility.md](reproducibility.md) for dev extras and the earlier CUDA 13.0 comparison stack.
 
-Materialise the eight curated official CSVs under `datasets/CICIDS2017/` and verify their hashes against [the repository dataset table](../README.md#provenance-and-integrity). Do not commit local raw datasets, generated caches, or provider credentials.
+Materialise the eight curated official CSVs under `datasets/CICIDS2017/` and verify their hashes against [the repository dataset table](reproducibility.md#curated-cicids2017-checksums). Do not commit local raw datasets, generated caches, or provider credentials.
 
 Keep the official campaign artifacts beneath the clone. Dataset/cache inputs and the external export destination remain configurable filesystem paths:
 
@@ -277,7 +277,7 @@ python scripts/generate_campaign_figures.py \
   --output-dir /path/to/future-figures
 ```
 
-Aggregation rejects incomplete, corrupt, failed, historical-substitute, or provenance-incompatible evidence. Figure generation also refuses incomplete aggregates. Output must remain outside `memoria/` and `report/`; no thesis placeholder becomes complete until separately authorised work uses real validated campaign artifacts.
+Aggregation rejects incomplete, corrupt, failed, historical-substitute, or provenance-incompatible evidence. Figure generation also refuses incomplete aggregates. Output must remain outside the thesis source directory (`memoria/`); no thesis placeholder becomes complete until separately authorised work uses real validated campaign artifacts.
 
 ## Compatibility and historical records
 
