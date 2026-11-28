@@ -15,15 +15,15 @@ from typing import Any, Iterable
 
 import numpy as np
 
-try:
-    from src.canonical_schema import (
+if __package__:
+    from .canonical_schema import (
         CICIDS2017_TO_CANON,
         DEFAULT_IMPUTATION_VALUE,
         FEATURES_CANON,
         NUM_OBSERVATION_FEATURES,
         get_observation_feature_names,
     )
-except ModuleNotFoundError:
+else:
     from canonical_schema import (
         CICIDS2017_TO_CANON,
         DEFAULT_IMPUTATION_VALUE,
@@ -31,6 +31,12 @@ except ModuleNotFoundError:
         NUM_OBSERVATION_FEATURES,
         get_observation_feature_names,
     )
+
+
+if __package__:
+    from .cicids_csv import CICIDSLoadConfig, OFFICIAL_CSV_NAMES, list_cicids2017_csv_files, read_cicids_csvs
+else:
+    from cicids_csv import CICIDSLoadConfig, OFFICIAL_CSV_NAMES, list_cicids2017_csv_files, read_cicids_csvs
 
 
 CACHE_SCHEMA_VERSION = "1"
@@ -104,24 +110,6 @@ def resolve_worker_count(workers: int | None) -> int:
     return resolved
 
 
-def _official_names() -> tuple[str, ...]:
-    try:
-        from src.load_cicids2017 import _OFFICIAL_CICIDS2017_CSV_NAMES
-    except ModuleNotFoundError:
-        from load_cicids2017 import _OFFICIAL_CICIDS2017_CSV_NAMES
-
-    return _OFFICIAL_CICIDS2017_CSV_NAMES
-
-
-def _official_sources(dataset_root: Path) -> list[Path]:
-    try:
-        from src.load_cicids2017 import list_cicids2017_csv_files
-    except ModuleNotFoundError:
-        from load_cicids2017 import list_cicids2017_csv_files
-
-    return list_cicids2017_csv_files(dataset_root)
-
-
 def _git_metadata() -> dict[str, Any]:
     repo_root = Path(__file__).resolve().parent.parent
 
@@ -148,26 +136,8 @@ def _git_metadata() -> dict[str, Any]:
 
 
 def _process_source_csv(source_path: Path) -> tuple[np.ndarray, np.ndarray, list[str]]:
-    """Use the maintained uncached loader path to produce one canonical shard."""
-    try:
-        from src.load_cicids2017 import CICIDSLoadConfig, _load_and_process_csv_paths
-    except ModuleNotFoundError:
-        from load_cicids2017 import CICIDSLoadConfig, _load_and_process_csv_paths
-
-    config = CICIDSLoadConfig(
-        local_dir=source_path.parent,
-        max_rows=None,
-        sample_frac=None,
-        label_col="Label",
-        benign_value="BENIGN",
-        drop_identifier_cols=True,
-        scale=False,
-        use_canonical=True,
-        allow_non_official_csvs=False,
-        cache_policy="off",
-    )
-    observations, labels, features, _ = _load_and_process_csv_paths([source_path], config)
-    return observations, labels, features
+    config = CICIDSLoadConfig(local_dir=source_path.parent, scale=False)
+    return read_cicids_csvs([source_path], config)
 
 
 def _write_json_atomic(path: Path, value: dict[str, Any]) -> None:
@@ -316,7 +286,7 @@ def _manifest_from_shards(shards: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "preprocessing_version": PREPROCESSING_VERSION,
         "preprocessing_fingerprint": preprocessing_fingerprint(),
         "feature_names": get_observation_feature_names(),
-        "official_csv_order": list(_official_names()),
+        "official_csv_order": list(OFFICIAL_CSV_NAMES),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "validation_status": "valid",
         "shards": list(shards),
@@ -334,7 +304,7 @@ def build_cache(
     dataset_root = Path(dataset_root)
     cache_root = Path(cache_root)
     resolved_workers = resolve_worker_count(workers)
-    sources = _official_sources(dataset_root)
+    sources = list_cicids2017_csv_files(dataset_root)
     shards_root = cache_root / "shards"
     shards_root.mkdir(parents=True, exist_ok=True)
 
@@ -363,7 +333,7 @@ def build_cache(
             for source, metadata in zip(sources_to_build, built_metadata, strict=True):
                 metadata_by_name[source.name] = metadata
 
-    ordered_metadata = [metadata_by_name[name] for name in _official_names()]
+    ordered_metadata = [metadata_by_name[name] for name in OFFICIAL_CSV_NAMES]
     manifest = _manifest_from_shards(ordered_metadata)
     _write_json_atomic(cache_root / "cache_manifest.json", manifest)
     return validate_cache(dataset_root, cache_root)
@@ -387,14 +357,14 @@ def _validate_cache(
         "preprocessing_version": PREPROCESSING_VERSION,
         "preprocessing_fingerprint": preprocessing_fingerprint(),
         "feature_names": get_observation_feature_names(),
-        "official_csv_order": list(_official_names()),
+        "official_csv_order": list(OFFICIAL_CSV_NAMES),
         "validation_status": "valid",
     }
     for key, expected in expected_manifest_fields.items():
         if manifest.get(key) != expected:
             raise CacheValidationError(f"cache manifest is stale or incompatible ({key})")
 
-    sources = _official_sources(dataset_root)
+    sources = list_cicids2017_csv_files(dataset_root)
     manifest_shards = manifest.get("shards")
     if not isinstance(manifest_shards, list) or len(manifest_shards) != len(sources):
         raise CacheValidationError("cache manifest is corrupt (shard count)")

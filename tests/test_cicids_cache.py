@@ -7,9 +7,9 @@ import numpy as np
 import pytest
 
 import src.cicids_cache as cache
+from src.cicids_csv import OFFICIAL_CSV_NAMES
 from src.load_cicids2017 import (
     CICIDSLoadConfig,
-    _OFFICIAL_CICIDS2017_CSV_NAMES,
     load_cicids2017_binary,
     load_cicids2017_csv_split,
     load_cicids2017_exact_csv_split,
@@ -19,7 +19,7 @@ from src.load_cicids2017 import (
 
 def _write_official_csvs(dataset_root: Path) -> None:
     dataset_root.mkdir(parents=True)
-    for file_index, filename in enumerate(_OFFICIAL_CICIDS2017_CSV_NAMES):
+    for file_index, filename in enumerate(OFFICIAL_CSV_NAMES):
         rows = [
             "Flow Duration,Total Fwd Packets,Flow Bytes/s,Source IP,Label",
             f"{file_index + 1},{file_index + 2},{file_index + 3},10.0.0.1,BENIGN",
@@ -83,16 +83,16 @@ def test_build_validate_manifest_and_shard_contract(
     assert built == validated
     assert built["cache_schema_version"] == cache.CACHE_SCHEMA_VERSION
     assert built["validation_status"] == "valid"
-    assert built["official_csv_order"] == list(_OFFICIAL_CICIDS2017_CSV_NAMES)
+    assert built["official_csv_order"] == list(OFFICIAL_CSV_NAMES)
     assert [shard["source_filename"] for shard in built["shards"]] == list(
-        _OFFICIAL_CICIDS2017_CSV_NAMES
+        OFFICIAL_CSV_NAMES
     )
     assert len(built["canonical_schema_sha256"]) == 64
     assert len(built["preprocessing_fingerprint"]) == 64
 
     forbidden = {"scaler", "scaled_arrays", "predictions", "model_state", "train_split", "test_split"}
     all_keys = _nested_keys(built)
-    for filename in _OFFICIAL_CICIDS2017_CSV_NAMES:
+    for filename in OFFICIAL_CSV_NAMES:
         shard_dir = cache_root / "shards" / filename
         observations = np.load(shard_dir / "observations.npy", allow_pickle=False)
         labels = np.load(shard_dir / "labels.npy", allow_pickle=False)
@@ -130,8 +130,8 @@ def test_cached_and_uncached_loaders_are_byte_identical(
         uncached = load_cicids2017_csv_split(["Monday", "Tuesday"], ["Friday"], uncached_cfg)
         cached = load_cicids2017_csv_split(["Monday", "Tuesday"], ["Friday"], cached_cfg)
     else:
-        train = list(_OFFICIAL_CICIDS2017_CSV_NAMES[:2])
-        test = [_OFFICIAL_CICIDS2017_CSV_NAMES[-1]]
+        train = list(OFFICIAL_CSV_NAMES[:2])
+        test = [OFFICIAL_CSV_NAMES[-1]]
         uncached = load_cicids2017_exact_csv_split(train, test, uncached_cfg, max_rows_per_csv=2)
         cached = load_cicids2017_exact_csv_split(train, test, cached_cfg, max_rows_per_csv=2)
 
@@ -155,7 +155,7 @@ def test_validate_rejects_schema_preprocessing_and_array_hash_corruption(
     cache_root = tmp_path / "cache"
     cache.build_cache(synthetic_dataset, cache_root, workers=1)
     metadata_path = (
-        cache_root / "shards" / _OFFICIAL_CICIDS2017_CSV_NAMES[0] / "metadata.json"
+        cache_root / "shards" / OFFICIAL_CSV_NAMES[0] / "metadata.json"
     )
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     metadata[metadata_key] = replacement
@@ -171,7 +171,7 @@ def test_source_change_requires_explicit_rebuild(
 ) -> None:
     cache_root = tmp_path / "cache"
     cache.build_cache(synthetic_dataset, cache_root, workers=1)
-    changed_source = synthetic_dataset / _OFFICIAL_CICIDS2017_CSV_NAMES[0]
+    changed_source = synthetic_dataset / OFFICIAL_CSV_NAMES[0]
     changed_source.write_text(
         changed_source.read_text(encoding="utf-8").replace("1,2,3", "101,102,103"),
         encoding="utf-8",
@@ -287,7 +287,7 @@ def test_unified_loader_records_validated_cache_identity(
     _assert_loader_results_equal(uncached, cached)
     assert uncached[6]["cache_manifest_sha256"] is None
     assert validations == [cache_root]
-    assert len(shard_reads) == 2 * len(cache._official_names())
+    assert len(shard_reads) == 2 * len(OFFICIAL_CSV_NAMES)
     assert len(set(shard_reads)) == len(shard_reads)
     assert cached[6]["cache_manifest_sha256"] == cache.sha256_file(cache_root / "cache_manifest.json")
     for key in ("train_set_sha256", "test_set_sha256", "y_train_sha256", "y_test_sha256"):

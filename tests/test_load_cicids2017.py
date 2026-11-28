@@ -1,5 +1,4 @@
 import random
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -7,16 +6,13 @@ import pytest
 import torch
 from sklearn.preprocessing import StandardScaler
 
-import src.load_cicids2017 as lc
+from src.cicids_csv import OFFICIAL_CSV_NAMES, prepare_cicids_features
 from src.load_cicids2017 import (
     CICIDSLoadConfig,
     SUBSAMPLE_METHOD_STRATIFIED_NESTED_PREFIX,
-    _OFFICIAL_CICIDS2017_CSV_NAMES,
-    _prepare_cicids_features,
     _resolve_official_csv_selectors,
     _sha256_of_array,
     _stratified_nested_prefix_indices,
-    load_cicids2017_binary,
     load_cicids2017_split,
 )
 
@@ -29,7 +25,7 @@ def test_prepare_cicids_features_binary_labels():
     })
 
     cfg = CICIDSLoadConfig(label_col="Label", benign_value="BENIGN", drop_identifier_cols=True, use_canonical=True)
-    X, y, feats = _prepare_cicids_features(df, cfg)
+    X, y, feats = prepare_cicids_features(df, cfg)
 
     np.testing.assert_array_equal(y, [0, 1, 0])
     assert "Source IP" not in feats
@@ -53,15 +49,14 @@ def _synthetic_df(n: int = 2000, n_attack: int = 400) -> pd.DataFrame:
 
 
 @pytest.fixture
-def patched_loader(monkeypatch):
-    df = _synthetic_df()
-    monkeypatch.setattr(lc, "_list_csv_files", lambda root: [Path("synthetic.csv")])
-    monkeypatch.setattr(lc, "_load_all_csvs", lambda csvs, cfg: df.copy())
-    return df
+def split_fixture(tmp_path):
+    _synthetic_df().to_csv(tmp_path / "synthetic.csv", index=False)
+    return tmp_path
 
 
-def _split(**kwargs):
+def _split(local_dir, **kwargs):
     defaults = dict(
+        local_dir=local_dir,
         split_mode="random",
         preset="full",
         split_seed=42,
@@ -73,27 +68,18 @@ def _split(**kwargs):
     return load_cicids2017_split(**defaults)
 
 
-def test_random_loader_uses_only_official_csvs_by_default(tmp_path, monkeypatch):
-    for name in _OFFICIAL_CICIDS2017_CSV_NAMES:
-        (tmp_path / name).write_text("Label\nBENIGN\n", encoding="utf-8")
+def test_random_loader_uses_only_official_csvs_by_default(tmp_path):
+    for name in OFFICIAL_CSV_NAMES:
+        _synthetic_df(20, 4).to_csv(tmp_path / name, index=False)
     (tmp_path / "unexpected-extra.csv").write_text("Label\nATTACK\n", encoding="utf-8")
 
-    loaded_names = []
-
-    def fake_load(csvs, cfg):
-        loaded_names.extend(path.name for path in csvs)
-        return _synthetic_df(20, 4)
-
-    monkeypatch.setattr(lc, "_load_all_csvs", fake_load)
-    cfg = CICIDSLoadConfig(local_dir=tmp_path, scale=False, use_canonical=True)
-    load_cicids2017_binary(cfg)
-
-    assert loaded_names == list(_OFFICIAL_CICIDS2017_CSV_NAMES)
-    assert "unexpected-extra.csv" not in loaded_names
+    *_, metadata = load_cicids2017_split(local_dir=tmp_path, preset="full")
+    assert metadata["csv_files"] == list(OFFICIAL_CSV_NAMES)
+    assert metadata["n_train"] + metadata["n_test"] == 20 * len(OFFICIAL_CSV_NAMES)
 
 
 def test_day_aliases_resolve_to_exact_official_files(tmp_path):
-    all_csvs = [tmp_path / name for name in _OFFICIAL_CICIDS2017_CSV_NAMES]
+    all_csvs = [tmp_path / name for name in OFFICIAL_CSV_NAMES]
     resolved = _resolve_official_csv_selectors(["Thursday", "Friday"], all_csvs)
 
     assert [path.name for path in resolved] == [
@@ -106,13 +92,13 @@ def test_day_aliases_resolve_to_exact_official_files(tmp_path):
 
 
 def test_day_split_rejects_partial_arbitrary_patterns(tmp_path):
-    all_csvs = [tmp_path / name for name in _OFFICIAL_CICIDS2017_CSV_NAMES]
+    all_csvs = [tmp_path / name for name in OFFICIAL_CSV_NAMES]
     with pytest.raises(ValueError, match="official day alias or exact official filename"):
         _resolve_official_csv_selectors(["WorkingHours"], all_csvs)
 
 
 def test_day_split_rejects_duplicate_selectors(tmp_path):
-    all_csvs = [tmp_path / name for name in _OFFICIAL_CICIDS2017_CSV_NAMES]
+    all_csvs = [tmp_path / name for name in OFFICIAL_CSV_NAMES]
     with pytest.raises(ValueError, match="duplicado"):
         _resolve_official_csv_selectors(["Monday", "Monday-WorkingHours.pcap_ISCX.csv"], all_csvs)
 
@@ -143,9 +129,9 @@ def test_nested_prefix_indices_deterministic():
     assert not np.array_equal(a, c)
 
 
-def test_train_max_rows_keeps_test_set_identical(patched_loader):
-    X_tr_full, y_tr_full, X_te_full, y_te_full, _, _, meta_full = _split()
-    X_tr_sub, y_tr_sub, X_te_sub, y_te_sub, _, _, meta_sub = _split(train_max_rows=800)
+def test_train_max_rows_keeps_test_set_identical(split_fixture):
+    X_tr_full, y_tr_full, X_te_full, y_te_full, _, _, meta_full = _split(split_fixture)
+    X_tr_sub, y_tr_sub, X_te_sub, y_te_sub, _, _, meta_sub = _split(split_fixture, train_max_rows=800)
 
     np.testing.assert_array_equal(X_te_full, X_te_sub)
     np.testing.assert_array_equal(y_te_full, y_te_sub)
@@ -155,19 +141,19 @@ def test_train_max_rows_keeps_test_set_identical(patched_loader):
     assert len(y_tr_full) == meta_sub["n_train_full"]
 
 
-def test_train_max_rows_guards(patched_loader):
+def test_train_max_rows_guards(split_fixture):
     with pytest.raises(ValueError, match="train_max_rows requires the full dataset"):
-        _split(preset="fast", train_max_rows=800)
+        _split(split_fixture, preset="fast", train_max_rows=800)
     with pytest.raises(ValueError, match="train_max_rows requires the full dataset"):
-        _split(max_rows=1000, train_max_rows=800)
+        _split(split_fixture, max_rows=1000, train_max_rows=800)
     with pytest.raises(ValueError, match="train_max_rows must be in"):
-        _split(train_max_rows=0)
+        _split(split_fixture, train_max_rows=0)
     with pytest.raises(ValueError, match="train_max_rows must be in"):
-        _split(train_max_rows=1600)  # == n_train for the synthetic split
+        _split(split_fixture, train_max_rows=1600)  # == n_train for the synthetic split
 
 
-def test_metadata_new_keys(patched_loader):
-    *_, meta = _split(train_max_rows=800)
+def test_metadata_new_keys(split_fixture):
+    *_, meta = _split(split_fixture, train_max_rows=800)
     assert meta["train_max_rows"] == 800
     assert meta["n_train"] == 800
     assert meta["n_train_full"] == 1600
@@ -178,15 +164,15 @@ def test_metadata_new_keys(patched_loader):
     for key in ("test_set_sha256", "y_test_sha256", "train_set_sha256", "y_train_sha256"):
         assert isinstance(meta[key], str) and len(meta[key]) == 64
 
-    *_, meta_full = _split()
+    *_, meta_full = _split(split_fixture)
     assert meta_full["train_max_rows"] is None
     assert meta_full["subsample_method"] is None
     assert meta_full["n_train_full"] == meta_full["n_train"] == 1600
 
 
-def test_scale_true_refits_on_subsample(patched_loader):
-    X_tr_raw, _, X_te_raw, _, _, _, meta_raw = _split(train_max_rows=800)
-    X_tr_sc, _, X_te_sc, _, scaler, _, meta = _split(train_max_rows=800, scale=True)
+def test_scale_true_refits_on_subsample(split_fixture):
+    X_tr_raw, _, X_te_raw, _, _, _, meta_raw = _split(split_fixture, train_max_rows=800)
+    X_tr_sc, _, X_te_sc, _, scaler, _, meta = _split(split_fixture, train_max_rows=800, scale=True)
 
     assert meta["scale"] is True
     manual = StandardScaler().fit(X_tr_raw)
@@ -199,10 +185,10 @@ def test_scale_true_refits_on_subsample(patched_loader):
     assert meta["y_test_sha256"] == meta_raw["y_test_sha256"]
 
 
-def test_split_seed_controls_partition_and_raw_hashes(patched_loader):
-    *_, meta_42_a = _split(split_seed=42)
-    *_, meta_42_b = _split(split_seed=42)
-    *_, meta_43 = _split(split_seed=43)
+def test_split_seed_controls_partition_and_raw_hashes(split_fixture):
+    *_, meta_42_a = _split(split_fixture, split_seed=42)
+    *_, meta_42_b = _split(split_fixture, split_seed=42)
+    *_, meta_43 = _split(split_fixture, split_seed=43)
 
     assert meta_42_a["train_set_sha256"] == meta_42_b["train_set_sha256"]
     assert meta_42_a["test_set_sha256"] == meta_42_b["test_set_sha256"]
@@ -210,27 +196,27 @@ def test_split_seed_controls_partition_and_raw_hashes(patched_loader):
     assert meta_42_a["test_set_sha256"] != meta_43["test_set_sha256"]
 
 
-def test_model_seed_changes_leave_raw_partition_hashes_unchanged(patched_loader):
+def test_model_seed_changes_leave_raw_partition_hashes_unchanged(split_fixture):
     random.seed(42)
     np.random.seed(42)
     torch.manual_seed(42)
-    *_, meta_model_42 = _split(split_seed=7)
+    *_, meta_model_42 = _split(split_fixture, split_seed=7)
 
     random.seed(43)
     np.random.seed(43)
     torch.manual_seed(43)
-    *_, meta_model_43 = _split(split_seed=7)
+    *_, meta_model_43 = _split(split_fixture, split_seed=7)
 
     for key in ("train_set_sha256", "test_set_sha256", "y_train_sha256", "y_test_sha256"):
         assert meta_model_42[key] == meta_model_43[key]
 
 
-def test_legacy_loader_seed_alias_and_conflict(patched_loader):
-    *_, legacy_meta = _split(split_seed=None, seed=9)
+def test_legacy_loader_seed_alias_and_conflict(split_fixture):
+    *_, legacy_meta = _split(split_fixture, split_seed=None, seed=9)
     assert legacy_meta["split_seed"] == 9
 
     with pytest.raises(ValueError, match="seed and split_seed cannot be combined"):
-        _split(seed=9, split_seed=9)
+        _split(split_fixture, seed=9, split_seed=9)
 
 
 def test_sha256_of_array_stable():
