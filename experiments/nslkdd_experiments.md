@@ -1,10 +1,9 @@
 # NSL-KDD Historical Experiments
 
-> **Legacy / removed (2026-06-27, decision D-8):** the NSL-KDD data (`datasets/nsl_kdd/`)
-> and the trained model (`models/rf_nslkdd.joblib`) are **no longer tracked** in the
-> repository and are gitignored. The adapter `src/load_nsl_kdd.py` is retained for
-> historical reference only. NSL-KDD is **not** part of the current CICIDS2017 + Phase-2
-> model path; these notes are kept to explain the project's evolution.
+> The NSL-KDD data and trained model were removed from the tracked tree in June
+> 2026. The [legacy adapter](https://github.com/yeaight7/TFG_CYBER_AI/blob/529d6f8/src/load_nsl_kdd.py)
+> is available in the pre-cleanup revision. These historical metrics document the
+> project's original proof of concept.
 
 This document preserves the historical Phase 1 benchmark notes for NSL-KDD.
 

@@ -760,8 +760,6 @@ def test_qrdqn_cli_forwards_campaign_identity_to_single_run_api(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    if str(REPO_ROOT / "src") not in sys.path:
-        monkeypatch.syspath_prepend(str(REPO_ROOT / "src"))
     module = importlib.import_module("src.train_rl_defender")
     qrdqn_module = importlib.import_module("src.qrdqn_experiment")
     observed = []
@@ -770,7 +768,7 @@ def test_qrdqn_cli_forwards_campaign_identity_to_single_run_api(
         "run_qrdqn_experiment",
         lambda config: observed.append(config),
     )
-    args = module.parse_args(
+    module.main(
         [
             "--profile",
             "main-v1",
@@ -788,8 +786,6 @@ def test_qrdqn_cli_forwards_campaign_identity_to_single_run_api(
             "2",
         ]
     )
-
-    module._phase4_main(args)
 
     assert len(observed) == 1
     assert observed[0].campaign_id == "campaign-test"

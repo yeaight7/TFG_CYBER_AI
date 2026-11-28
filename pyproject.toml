@@ -21,10 +21,6 @@ dev = [
     "pytest==9.0.3",
     "ruff==0.15.12",
 ]
-# Optional: hyperparameter tuning (src/tune_hparams.py). Installed by CI via `uv sync --all-extras`.
-tune = [
-    "optuna==4.9.0",
-]
 
 [tool.uv.sources]
 torch = [

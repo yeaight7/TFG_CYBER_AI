@@ -20,7 +20,8 @@ from typing import Dict, Tuple
 import numpy as np
 
 _REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_REPO))
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(_REPO))
 
 from src.metrics_utils import confusion_to_metrics  # noqa: E402
 from src.artifact_integrity import (  # noqa: E402
@@ -46,27 +47,6 @@ _REPORT_KEYS = [
     "fpr",
     "fnr",
 ]
-
-_DEFAULT_RUN = "runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655"
-
-
-def _find_main_run(run_arg: str | None) -> Path:
-    """Resolve the MAIN run directory (explicit arg, else the single MAIN_* dir)."""
-    if run_arg:
-        p = (_REPO / run_arg) if not Path(run_arg).is_absolute() else Path(run_arg)
-        if not p.is_dir():
-            raise FileNotFoundError(f"--run-dir not found: {p}")
-        return p
-    default = _REPO / _DEFAULT_RUN
-    if default.is_dir():
-        return default
-    matches = sorted((_REPO / "runs" / "cicids2017").glob("MAIN_*"))
-    if len(matches) == 1:
-        return matches[0]
-    raise FileNotFoundError(
-        "Could not auto-resolve the MAIN run dir; pass --run-dir. "
-        f"Candidates: {[m.name for m in matches]}"
-    )
 
 
 def recover_confusion_counts(
@@ -158,93 +138,6 @@ def bootstrap_metrics(
             "ci95_high": round(float(hi), 6),
         }
     return out
-
-
-def verify_from_model(
-    run_dir: Path,
-    expected: Tuple[int, int, int, int],
-    *,
-    allow_unsafe_artifacts: bool = False,
-) -> Dict[str, object]:
-    """Re-run the saved MAIN model over the reproduced seed-42 test split and
-    assert the regenerated confusion matrix equals `expected`.
-
-    Heavy: loads the CICIDS2017 CSVs, builds the 2.8M-row canonical matrix,
-    applies the SAVED scaler (faithful to training), and runs the model.
-    Requires the LFS CSVs + the MAIN model.zip + sb3-contrib/torch.
-    """
-    import joblib  # noqa: PLC0415
-    from sklearn.metrics import confusion_matrix  # noqa: PLC0415
-    from sb3_contrib import QRDQN  # noqa: PLC0415
-    from src.load_cicids2017 import load_cicids2017_split  # noqa: PLC0415
-
-    model_path = _REPO / "models" / f"{run_dir.name}.zip"
-    if not model_path.exists():
-        run_copy = run_dir / "model.zip"
-        if run_copy.exists():
-            model_path = run_copy
-        else:
-            raise FileNotFoundError(f"MAIN model not found at {model_path} or {run_copy}")
-
-    print("[from-model] reproducing seed-42 split (scale=False) ...")
-    X_train, y_train, X_test, y_test, _sc, feat, split_meta = load_cicids2017_split(
-        split_mode="random", preset="full", seed=42, scale=False, use_canonical=True,
-    )
-    del X_train, y_train  # only the test split is needed
-
-    model_path = resolve_trusted_artifact(
-        run_dir,
-        "model",
-        model_path,
-        repo_root=_REPO,
-        allow_unsafe=allow_unsafe_artifacts,
-    )
-    scaler_path = resolve_trusted_artifact(
-        run_dir,
-        "scaler",
-        run_dir / "scaler.joblib",
-        repo_root=_REPO,
-        allow_unsafe=allow_unsafe_artifacts,
-    )
-    scaler = joblib.load(scaler_path)
-    X_test_scaled = scaler.transform(X_test).astype(np.float32)
-
-    print(f"[from-model] loading trusted model artifact and predicting "
-          f"({len(y_test):,} rows) ...")
-    model = QRDQN.load(str(model_path))
-    batch = 8192
-    chunks = []
-    for s in range(0, len(X_test_scaled), batch):
-        actions, _ = model.predict(X_test_scaled[s:s + batch], deterministic=True)
-        chunks.append(np.asarray(actions, dtype=np.int64).reshape(-1))
-    y_pred = np.concatenate(chunks)
-
-    cm = confusion_matrix(y_test.astype(np.int64), y_pred, labels=[0, 1])
-    tn, fp, fn, tp = (int(v) for v in cm.ravel())
-    got = (tn, fp, fn, tp)
-    matched = got == expected
-    print(f"[from-model] regenerated (tn,fp,fn,tp)={got}  expected={expected}  "
-          f"{'MATCH' if matched else 'MISMATCH'}")
-    if not matched:
-        raise AssertionError(
-            f"--from-model regenerated confusion {got} != recovered {expected}"
-        )
-
-    # Record provenance so the committed result is independently checkable.
-    h = __import__("hashlib").sha256()
-    with model_path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return {
-        # "model_file": model_path.name,
-        "model_file_sha256": __import__("hashlib").sha256(
-            model_path.name.encode("utf-8")
-        ).hexdigest(),
-        "model_sha256": h.hexdigest(),
-        "n_test_predicted": int(len(y_pred)),
-        "regenerated_counts": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
-        "matches_recovered": matched,
-    }
 
 
 def run_bootstrap_from_predictions(

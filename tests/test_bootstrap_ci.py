@@ -8,22 +8,19 @@ Guards two things:
      script relies on to avoid re-running the model.
 """
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-_REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_REPO))
-
-from scripts.bootstrap_ci import (  # noqa: E402
+from scripts.bootstrap_ci import (
     bootstrap_metrics,
     recover_confusion_counts,
     self_validate,
 )
-from src.metrics_utils import confusion_to_metrics  # noqa: E402
+from src.metrics_utils import confusion_to_metrics
 
+_REPO = Path(__file__).resolve().parents[1]
 _MAIN_RUN = _REPO / "runs" / "cicids2017" / "MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655"
 
 
