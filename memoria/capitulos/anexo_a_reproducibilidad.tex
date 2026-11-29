@@ -14,7 +14,7 @@
 \NewDocumentCommand{\reprocmd}{m}{\repro_cmd:n{#1}}
 \ExplSyntaxOff
 
-Este anexo resume el recorrido científico reproducible. La guía operativa mantenida es \path{docs/gpu_experimental_environment.md}; aquí se conservan únicamente las decisiones y órdenes necesarias para comprender cómo se obtendrá la evidencia. Ninguna orden de campaña se ejecutó durante la revisión de esta memoria.
+Este anexo resume el recorrido científico reproducible. La guía operativa mantenida es \path{docs/gpu_experimental_environment.md}; aquí se conservan únicamente las decisiones y órdenes necesarias para comprender cómo se obtuvo la evidencia. Ninguna orden de campaña se ejecutó durante la revisión de esta memoria.
 
 \section{Código, revisión y datos}
 
@@ -122,21 +122,20 @@ Solo cuando todas las ejecuciones, auxiliares y alias validan se construye el ag
 \reprocmd{python scripts/aggregate_campaign.py}\\
 \hspace*{1em}\reprocmd{--campaign-dir runs/final_campaign/<CAMPAIGN_ID>}\\
 \hspace*{1em}\reprocmd{--output-dir <AGGREGATE_DIR>}\\[3pt]
-\reprocmd{python scripts/generate_campaign_figures.py}\\
+\reprocmd{python scripts/make_final_campaign_thesis_figures.py}\\
 \hspace*{1em}\reprocmd{--aggregate-dir <AGGREGATE_DIR>}\\
 \hspace*{1em}\reprocmd{--output-dir <FIGURE_STAGING_DIR>}
 \end{quote}
 
-El agregador rechaza campañas incompletas, corruptas, incompatibles o sustituidas con evidencia histórica. Los generadores de tesis se ejecutan primero en una ruta de staging fuera de \path{memoria/}; tras revisión de procedencia y diseño, los productos seleccionados se incorporan al documento. No existe un modo de generar resultados finales con datos de ejemplo.
+El manifiesto de los gráficos publicados se encuentra en \path{memoria/figuras/final_campaign/figure_manifest.json}. Sus sumas permiten comprobar las entradas y los nueve PDF incluidos en el Capítulo~\ref{cap:resultados}.
 
 \section{Reproducción de la memoria}
 
 La construcción documental es independiente del runtime GPU:
 
-\begin{quote}\small
+\begin{flushleft}\footnotesize
 \reprocmd{cd memoria}\\
-\reprocmd{latexmk -C}\\
-\reprocmd{latexmk -pdf memoria.tex}
-\end{quote}
+\reprocmd{latexmk -pdf -outdir=../scratch/memoria-final-20261128 memoria.tex}
+\end{flushleft}
 
 La aceptación requiere además revisar advertencias, referencias, índices, tablas y páginas renderizadas. Una compilación con código de salida cero no acredita por sí sola la calidad visual.
