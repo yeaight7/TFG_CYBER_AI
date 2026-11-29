@@ -27,6 +27,15 @@ Gymnasium / SB3 / sb3-contrib & 1.2.3 / 2.9.2 / 2.9.2 \\
 
 En \path{timing.json}, el intento~1 de la MAIN registra $7\,616.40$ segundos de entrenamiento para $3\,000\,000$ de pasos (unas 2~h 7~min). El preprocesamiento se midió por separado y duró $7.52$ segundos. Estos tiempos corresponden a las fases medidas en ese equipo.
 
+La telemetría del intento registró 254 muestras durante $126.82$ minutos, con unos 30 segundos entre lecturas. La mediana de utilización de la GPU fue del 98\,\% y la de potencia fue $402.65$~W (Figura~\ref{fig:apr-gpu}). Son lecturas del dispositivo durante la ejecución. El consumo del equipo completo y las variaciones que se produjeron entre muestras quedan fuera de esta medida.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{entrenamiento/aprendizaje_gpu.pdf}
+\caption[Utilización y potencia de la GPU en la MAIN]{Mediciones de la GPU durante el intento~1 de \path{qrdqn_main_random_full_s42_m42}. Los minutos se cuentan desde la primera marca temporal. Fuente: campos \path{gpu_utilization_percent} y \path{gpu_power_watts} de \path{system_metrics.csv}.}
+\label{fig:apr-gpu}
+\end{figure}
+
 \section{Equipo de una prueba de desarrollo}
 
 La Tabla~\ref{tab:runtime-main} identifica el equipo y las versiones utilizados en la prueba de entrenamiento del 9 de junio de 2026.

@@ -32,7 +32,7 @@ Manifiesto de artefactos & inventario, tamaño y SHA-256 de los ficheros produci
 \label{tab:contrato-artefactos-final}
 \end{table}
 
-QRDQN añade \texttt{run\_summary.json}, percentiles de entrenamiento y escalares TensorBoard. Random Forest conserva sus importancias de características en JSON y CSV.
+QRDQN añade \texttt{run\_summary.json}, percentiles de entrenamiento y escalares TensorBoard. Los CSV de \path{tensorboard_scalars/} guardan el paso, la marca temporal y el valor de cada registro. Las figuras de aprendizaje se reproducen con \path{scripts/make_training_figures.py}. El directorio \path{memoria/figuras/entrenamiento/} conserva las figuras y su manifiesto. El generador comprueba las huellas de los agregados, de los intentos y de los archivos utilizados. Random Forest conserva sus importancias de características en JSON y CSV.
 
 El estado de campaña registra el identificador lógico, el intento físico, las dependencias, el estado y la exportación. Un alias conserva \texttt{reuse\_of}, el SHA-256 del manifiesto fuente y la fecha de validación. El modelo permanece en el directorio de la ejecución fuente.
 
