@@ -97,7 +97,7 @@ Estas preguntas son las más diagnósticas porque obligan a razonar, no solo a r
 
 ## Protocolo y trazabilidad
 
-1. ¿Por qué la MAIN histórica no puede ocupar la celda MAIN de la campaña final?
+1. ¿Cómo identificas la MAIN de la campaña final y sus artefactos de evaluación?
 2. ¿Qué mide la escalera de tamaños si la partición de prueba se conserva?
 3. ¿En qué se diferencia la incertidumbre del bootstrap de la sensibilidad a la semilla bajo un presupuesto fijo?
 4. ¿Qué significa que una celda de la campaña sea un alias?
