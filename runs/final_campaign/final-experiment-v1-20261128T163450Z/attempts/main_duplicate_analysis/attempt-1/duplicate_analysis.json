@@ -1,0 +1,69 @@
+{
+  "config": {
+    "n_features": 152,
+    "split_seed": 42
+  },
+  "counts": {
+    "n_test": 566149,
+    "n_total": 2830743,
+    "n_train": 2264594
+  },
+  "cross_split_leakage_feature_only": {
+    "attack_pct_of_test_attacks": 39.9161,
+    "attack_test_rows_in_train": 44518,
+    "benign_pct_of_test_benigns": 21.1583,
+    "benign_test_rows_in_train": 96190,
+    "n_test_rows_also_in_train": 140708,
+    "pct_of_test": 24.8535
+  },
+  "cross_split_leakage_feature_plus_label": {
+    "n_test_rows_also_in_train": 140664,
+    "pct_of_test": 24.8458
+  },
+  "job_type": "fresh_main_duplicate_cross_split_analysis",
+  "overall_duplicates_feature_only": {
+    "duplicate_pct": 22.3005,
+    "n_duplicate_rows": 631269,
+    "n_rows": 2830743,
+    "n_unique": 2199474
+  },
+  "overall_duplicates_feature_plus_label": {
+    "duplicate_pct": 22.2895,
+    "n_duplicate_rows": 630958,
+    "n_rows": 2830743,
+    "n_unique": 2199785
+  },
+  "per_class_duplicate_rate_full_set_feature_only": {
+    "attack": {
+      "duplicate_pct": 39.6589,
+      "n_duplicate_rows": 221156,
+      "n_rows": 557646,
+      "n_unique": 336490
+    },
+    "benign": {
+      "duplicate_pct": 18.0284,
+      "n_duplicate_rows": 409802,
+      "n_rows": 2273097,
+      "n_unique": 1863295
+    }
+  },
+  "source_cache_manifest_sha256": "27dc75f831aed0bff5b1c9bbdab2c92c2a65fe8cd52a2a242d927274c25cbd8e",
+  "source_dataset_sha256": {
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b",
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+    "Monday-WorkingHours.pcap_ISCX.csv": "852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34",
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv": "6bcda3857c2504676034e3ea57762d38393cc734cb377a726bd5cb153961b1b5",
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d",
+    "Tuesday-WorkingHours.pcap_ISCX.csv": "52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851",
+    "Wednesday-workingHours.pcap_ISCX.csv": "893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a"
+  },
+  "source_manifest_sha256": "d837fb23f73c765f42048104411b030d60edd619f327dbf0aaeb45f5da32f728",
+  "source_run_id": "attempt-1",
+  "verified_split_hashes": {
+    "test_set_sha256": "4547bef30001d8bc2c92a4c95885a07e7b60be31d908045d6c4c65931ff4d9d3",
+    "train_set_sha256": "906f992b36ebe3eb27c02702f393f2e5d91368ba5e8af9656ddbba13d5c871f3",
+    "y_test_sha256": "f447be3b9d7da083ef953e38534408b6db03635e5bb8aae8f1f8173c0aa876b2",
+    "y_train_sha256": "cc8ea3a0656c238f96423015963e433c9bad94368506da936622b64b5ed596f8"
+  }
+}

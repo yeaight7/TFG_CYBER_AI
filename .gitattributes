@@ -13,3 +13,7 @@ runs/**/events.out.tfevents.* filter=lfs diff=lfs merge=lfs -text
 # branches never produce text-merge conflicts; main is the only PDF writer.
 memoria/memoria.pdf merge=binary -text
 report/report.pdf merge=binary -text
+
+# Preserve byte-for-byte checksums for campaign evidence and aggregates.
+runs/final_campaign/** -text
+memoria/figuras/final_campaign/** -text

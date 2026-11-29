@@ -1,0 +1,16 @@
+{
+  "phases": {
+    "inference": {
+      "duration_seconds": 0.32991426496300846,
+      "throughput_per_second": 6062181.034288558,
+      "unit": "rows",
+      "units": 2000000
+    },
+    "input_preprocessing": {
+      "duration_seconds": 9.399854828952812,
+      "throughput_per_second": 212769.2433972206,
+      "unit": "rows",
+      "units": 2000000
+    }
+  }
+}

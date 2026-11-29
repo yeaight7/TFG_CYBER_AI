@@ -1,0 +1,44 @@
+[CICIDS2017] Cargando 8 archivos CSV desde /workspace/tfg-final-campaign/inputs/datasets/CICIDS2017
+Using cuda device
+Logging to runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_100k_s42_m42/attempt-1/tensorboard/attempt-1_0
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -1.14e+04 |
+|    exploration_rate | 0.02      |
+| time/               |           |
+|    episodes         | 4         |
+|    fps              | 65041     |
+|    time_elapsed     | 0         |
+|    total_timesteps  | 40000     |
+-----------------------------------
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -6.65e+03 |
+|    exploration_rate | 0.02      |
+| time/               |           |
+|    episodes         | 8         |
+|    fps              | 1011      |
+|    time_elapsed     | 79        |
+|    total_timesteps  | 80000     |
+| train/              |           |
+|    learning_rate    | 5e-05     |
+|    loss             | 7.75      |
+|    n_updates        | 5980      |
+-----------------------------------
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -3.83e+03 |
+|    exploration_rate | 0.02      |
+| time/               |           |
+|    episodes         | 12        |
+|    fps              | 658       |
+|    time_elapsed     | 182       |
+|    total_timesteps  | 120000    |
+| train/              |           |
+|    learning_rate    | 5e-05     |
+|    loss             | 6.33      |
+|    n_updates        | 13980     |
+-----------------------------------

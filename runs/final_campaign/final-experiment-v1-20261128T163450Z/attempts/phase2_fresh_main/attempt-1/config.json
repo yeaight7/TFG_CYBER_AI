@@ -1,0 +1,33 @@
+{
+  "batch_size": 4096,
+  "input": {
+    "filename": "lab_capture_traffic.csv",
+    "sha256": "0dc635ed3456006f6b155779b50db8efe550b39845df2f3523e3bfd7f2b13872",
+    "size_bytes": 864249235
+  },
+  "job_type": "phase2_fresh_main",
+  "model_class": "QRDQN",
+  "preprocessing": {
+    "clip_z": null,
+    "percentile_clipping": "training_p0.5_p99.5",
+    "scaler": "fresh_main_train_only_standard_scaler"
+  },
+  "sensitive_metadata_exported": false,
+  "source_artifact_sha256": {
+    "feature_names": "d3fbbc270e1d8170730981a28adae829a6b5acfbc4a732c7a48ab8fef473956c",
+    "manifest": "d837fb23f73c765f42048104411b030d60edd619f327dbf0aaeb45f5da32f728",
+    "model": "1bb4e240cfb5c96c931d40039963bcf56245beb1750c44dfb9e73d2322c27e7b",
+    "scaler": "c3274174f0a4e8abd525676c0f8f918d8e394456a653a55f6689baaf131b6124",
+    "train_percentiles": "db7d0565f6df1e0f1cae1806cda0bc6b876e7f72d9e115e9953dd7a250237328"
+  },
+  "source_manifest_sha256": "d837fb23f73c765f42048104411b030d60edd619f327dbf0aaeb45f5da32f728",
+  "source_run_id": "attempt-1",
+  "torch_runtime": {
+    "float32_matmul_precision": "highest",
+    "requested_torch_inter_op_threads": null,
+    "requested_torch_threads": null,
+    "torch_num_interop_threads": 128,
+    "torch_num_threads": 128
+  },
+  "truth_labels_available": true
+}

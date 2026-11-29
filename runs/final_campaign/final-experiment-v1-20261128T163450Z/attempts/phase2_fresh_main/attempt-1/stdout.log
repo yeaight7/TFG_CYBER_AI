@@ -1,0 +1,19 @@
+[units] Converted 23 time columns from seconds -> microseconds (×1e6).
+
+[diagnostics] Z abs max: 9.54 | Z abs mean: 0.3427 | count(|z|>10): 0 (0.00%)
+[diagnostics] Top 15 worst features by max |z|:
+  idle_std                                       max|z|=    9.54  count>10=0
+  avg_fwd_segment_size                           max|z|=    8.61  count>10=0
+  fwd_packet_length_mean                         max|z|=    8.61  count>10=0
+  fwd_iat_min                                    max|z|=    8.28  count>10=0
+  bwd_iat_min                                    max|z|=    8.19  count>10=0
+  fwd_packets_per_s                              max|z|=    7.82  count>10=0
+  fwd_packet_length_max                          max|z|=    7.81  count>10=0
+  flow_packets_per_s                             max|z|=    7.58  count>10=0
+  bwd_iat_mean                                   max|z|=    7.56  count>10=0
+  init_win_bytes_backward                        max|z|=    7.51  count>10=0
+  fwd_packet_length_std                          max|z|=    7.32  count>10=0
+  fwd_iat_mean                                   max|z|=    7.30  count>10=0
+  flow_iat_mean                                  max|z|=    6.61  count>10=0
+  packet_length_variance                         max|z|=    6.51  count>10=0
+  down_up_ratio                                  max|z|=    6.35  count>10=0

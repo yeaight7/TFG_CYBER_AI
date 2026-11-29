@@ -1,0 +1,181 @@
+{
+  "campaign_id": "final-experiment-v1-20261128T163450Z",
+  "group": "day_split",
+  "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+  "profile_id": "main-v1",
+  "rows": [
+    {
+      "artifact_dir": "attempts/qrdqn_day_full_s42_m42/attempt-1",
+      "attack_prevalence": 0.25050399539499213,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": null,
+      "logical_run_id": "qrdqn_day_full_s42_m42",
+      "manifest_sha256": "99ec6bc02df5e92de051818d0e405dba27eaad7a1043bbc07c3bc79ce1c173f9",
+      "metrics": {
+        "accuracy": 0.8378920215141287,
+        "balanced_accuracy": 0.7258215851617817,
+        "block_rate": 0.16272318413234063,
+        "confusion_matrix": {
+          "fn": 145212,
+          "fp": 43192,
+          "tn": 827882,
+          "tp": 145927
+        },
+        "f1_attack": 0.6077025265586414,
+        "f1_benign": 0.8978379410118817,
+        "fn": 145212,
+        "fnr": 0.49877206420300957,
+        "fp": 43192,
+        "fpr": 0.04958476547342706,
+        "mcc": 0.5301859162038391,
+        "precision_attack": 0.7716146976242472,
+        "precision_benign": 0.8507728955270508,
+        "recall_attack": 0.5012279357969904,
+        "recall_benign": 0.950415234526573,
+        "reward_per_sample": -0.5107097408134309,
+        "reward_total": -593553.5,
+        "specificity": 0.950415234526573,
+        "support": {
+          "attack": 291139,
+          "benign": 871074,
+          "n_test": 1162213
+        },
+        "tn": 827882,
+        "tp": 145927
+      },
+      "model_family": "qrdqn",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "profile_id": "main-v1",
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "day",
+      "split_seed": 42,
+      "stage": "qrdqn_day",
+      "support": {
+        "attack": 291139,
+        "benign": 871074,
+        "n_test": 1162213
+      },
+      "test_set_sha256": "a9ab9aba8be579301d5ee121913c3da997dd60ecf45ee51f02b425e8b24121c5",
+      "timesteps": 3000000,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.13767825497779995,
+            "throughput_per_second": 8441514.603648935,
+            "unit": "rows",
+            "units": 1162213
+          },
+          "preprocessing": {
+            "duration_seconds": 7.209151724004187,
+            "throughput_per_second": 392659.65100644564,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 7621.367116977926,
+            "throughput_per_second": 393.6301655534971,
+            "unit": "timesteps",
+            "units": 3000000
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 1668530,
+      "train_set_sha256": "79c875292cb760c86a872e64b115003e7278eb5fb439298235e7dfcabe6412f4",
+      "y_test_sha256": "3f2e97e09f34ee00c33341519569bd05f6f2cffcf20e61b0f72b97990de55468",
+      "y_train_sha256": "110a0cfa0df3f7287c8cf2cfc9b68b55edc77dd92b5e43ee673cff6da0053360"
+    },
+    {
+      "artifact_dir": "attempts/rf_day_full_s42_m42/attempt-1",
+      "attack_prevalence": 0.25050399539499213,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": null,
+      "logical_run_id": "rf_day_full_s42_m42",
+      "manifest_sha256": "a9793749f2e6416deae5bfcc9df7e572d609ddafece5d9d3d4aba9ede9e9e264",
+      "metrics": {
+        "accuracy": 0.7691300992158925,
+        "balanced_accuracy": 0.5401793591422875,
+        "block_rate": 0.02112435500205212,
+        "confusion_matrix": {
+          "fn": 267454,
+          "fp": 866,
+          "tn": 870208,
+          "tp": 23685
+        },
+        "f1_attack": 0.15005226646393613,
+        "f1_benign": 0.8664234623166011,
+        "fn": 267454,
+        "fnr": 0.9186471067084795,
+        "fp": 866,
+        "fpr": 0.000994175006945449,
+        "mcc": 0.24214165167678325,
+        "precision_attack": 0.9647264877194411,
+        "precision_benign": 0.7649090854752993,
+        "recall_attack": 0.08135289329152054,
+        "recall_benign": 0.9990058249930546,
+        "specificity": 0.9990058249930546,
+        "support": {
+          "attack": 291139,
+          "benign": 871074,
+          "n_test": 1162213
+        },
+        "tn": 870208,
+        "tp": 23685
+      },
+      "model_family": "random_forest",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": null,
+      "profile_id": null,
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "day",
+      "split_seed": 42,
+      "stage": "random_forest",
+      "support": {
+        "attack": 291139,
+        "benign": 871074,
+        "n_test": 1162213
+      },
+      "test_set_sha256": "a9ab9aba8be579301d5ee121913c3da997dd60ecf45ee51f02b425e8b24121c5",
+      "timesteps": null,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.5572270370321348,
+            "throughput_per_second": 2085708.1992828287,
+            "unit": "rows",
+            "units": 1162213
+          },
+          "preprocessing": {
+            "duration_seconds": 5.579732679994777,
+            "throughput_per_second": 507325.9172700456,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 17.023495965986513,
+            "throughput_per_second": 98013.35773414439,
+            "unit": "rows",
+            "units": 1668530
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 1668530,
+      "train_set_sha256": "79c875292cb760c86a872e64b115003e7278eb5fb439298235e7dfcabe6412f4",
+      "y_test_sha256": "3f2e97e09f34ee00c33341519569bd05f6f2cffcf20e61b0f72b97990de55468",
+      "y_train_sha256": "110a0cfa0df3f7287c8cf2cfc9b68b55edc77dd92b5e43ee673cff6da0053360"
+    }
+  ],
+  "schema_version": "1.0"
+}

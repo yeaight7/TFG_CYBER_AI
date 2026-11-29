@@ -1,0 +1,57 @@
+{
+  "checksum_file": {
+    "relative_path": "SHA256SUMS",
+    "sha256": "10be4afdafe4ee732e33edbf9399efcb6f056c6673442faa9abd1a791ba208cc",
+    "size_bytes": 162
+  },
+  "completed_at": "2026-11-28T18:51:08.308298+00:00",
+  "file_artifacts": {
+    "bootstrap_ci": {
+      "relative_path": "bootstrap_ci.json",
+      "sha256": "a68e1d86ed660d487d8b06e441586f13a2910fed118f0d558732796fbd29795f",
+      "size_bytes": 1763
+    },
+    "config": {
+      "relative_path": "config.json",
+      "sha256": "2381797c309c6d8889b8e76b62a15a2e9c586b6bd8d3ecd85a64ed986ae05e78",
+      "size_bytes": 344
+    }
+  },
+  "inventory": {
+    "bootstrap_ci.json": {
+      "sha256": "a68e1d86ed660d487d8b06e441586f13a2910fed118f0d558732796fbd29795f",
+      "size_bytes": 1763
+    },
+    "config.json": {
+      "sha256": "2381797c309c6d8889b8e76b62a15a2e9c586b6bd8d3ecd85a64ed986ae05e78",
+      "size_bytes": 344
+    }
+  },
+  "path_base": "run_dir",
+  "required_artifacts": {
+    "bootstrap_ci": {
+      "kind": "file",
+      "relative_path": "bootstrap_ci.json",
+      "required": true
+    },
+    "config": {
+      "kind": "file",
+      "relative_path": "config.json",
+      "required": true
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "campaign_id": "final-experiment-v1-20261128T163450Z",
+    "logical_run_id": "main_bootstrap_ci",
+    "model_seed": 42,
+    "physical_run_id": "attempt-1",
+    "source_manifest_sha256": "d837fb23f73c765f42048104411b030d60edd619f327dbf0aaeb45f5da32f728",
+    "source_run_id": "attempt-1",
+    "split_seed": 42
+  },
+  "schema_version": "3.0",
+  "started_at": "2026-11-28T18:51:08.281169+00:00",
+  "status": "completed",
+  "updated_at": "2026-11-28T18:51:08.308298+00:00"
+}

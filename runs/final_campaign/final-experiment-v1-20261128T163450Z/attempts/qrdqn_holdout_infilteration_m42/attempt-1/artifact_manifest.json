@@ -1,0 +1,288 @@
+{
+  "checksum_file": {
+    "relative_path": "SHA256SUMS",
+    "sha256": "aa5bef67a2eaf76d6cd5dd27ff7dd8a395558985125d553a52738d184fc3f409",
+    "size_bytes": 2541
+  },
+  "completed_at": "2026-11-29T05:38:52.194104+00:00",
+  "file_artifacts": {
+    "config": {
+      "relative_path": "config.json",
+      "sha256": "5a197f480180fd1db7b0d710469120b0e520d3ae025bf0db48f1d8e0d90087d3",
+      "size_bytes": 8463
+    },
+    "environment": {
+      "relative_path": "environment.json",
+      "sha256": "953561720b8fd1c3d22f90161e4ff79b8cb6b3863ac7aef4e543e3721c28d8a2",
+      "size_bytes": 5723
+    },
+    "feature_names": {
+      "relative_path": "feature_names.json",
+      "sha256": "d3fbbc270e1d8170730981a28adae829a6b5acfbc4a732c7a48ab8fef473956c",
+      "size_bytes": 3503
+    },
+    "metrics": {
+      "relative_path": "metrics.json",
+      "sha256": "cd85eb12af46c49756bd1db4dbbe842c4bef61ecf507b9ff78904e8379518411",
+      "size_bytes": 785
+    },
+    "model": {
+      "relative_path": "model.zip",
+      "sha256": "9deb45a20fd12beb1cfe0506812e23eca8d269d65f647324cf3c87d4c5a3c925",
+      "size_bytes": 31017497
+    },
+    "monitoring": {
+      "relative_path": "monitoring.json",
+      "sha256": "8bf18100ac748d9f7f912114c7689b3366efb46737f65f2f63fd2ad96a650259",
+      "size_bytes": 7770
+    },
+    "predictions": {
+      "relative_path": "predictions.npz",
+      "sha256": "e0e542d1378dddd2f784148ff6d1bbb0fbff265caa2ba201107490e53ef9d137",
+      "size_bytes": 25520
+    },
+    "run_summary": {
+      "relative_path": "run_summary.json",
+      "sha256": "d716596b7047174fe1380254da90a6049d9e8eba10a6b48e6692c73720abcbdb",
+      "size_bytes": 18096
+    },
+    "scaler": {
+      "relative_path": "scaler.joblib",
+      "sha256": "01ab7e1f5530a3e74b053017693680a931edbeef1d2ce7b7ae9571a25001e1e3",
+      "size_bytes": 4231
+    },
+    "stderr": {
+      "relative_path": "stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "stdout": {
+      "relative_path": "stdout.log",
+      "sha256": "bef0f6d7b6cf66b65ab58e6e32f101d4f7898e2fabfc3eeb81780c3149a629dc",
+      "size_bytes": 13829
+    },
+    "system_metrics": {
+      "relative_path": "system_metrics.csv",
+      "sha256": "ae083ed7af468ee929f7c52ec6774d6b01581d766de66c47a3382359676bead2",
+      "size_bytes": 27066
+    },
+    "timing": {
+      "relative_path": "timing.json",
+      "sha256": "d39b121aa489dc6defc1cb519dc2c8660611db6b08ca22a094b5a9747a391a96",
+      "size_bytes": 531
+    },
+    "train_percentiles": {
+      "relative_path": "train_percentiles.npz",
+      "sha256": "5bd957de3e6040d60be3b171aa9e069bd315b8ce6763e5d728648e26ba7678f4",
+      "size_bytes": 644
+    }
+  },
+  "inventory": {
+    "checkpoints/attempt-1_1000000_steps.zip": {
+      "sha256": "6c596e80d19202cbabe1290f6bb97fc3dbad89419db603ebc072019cd3ea91ba",
+      "size_bytes": 31017470
+    },
+    "checkpoints/attempt-1_500000_steps.zip": {
+      "sha256": "96613d620aafcf234c5deb432d98a29df76b6a95f1850ea09d16370c4c7bd45b",
+      "size_bytes": 31015404
+    },
+    "checkpoints/checkpoint_inventory.json": {
+      "sha256": "9e511f9be6b7f3890948c67a09ecb2add407e32e6031a8f6d8df8ad29a973136",
+      "size_bytes": 557
+    },
+    "config.json": {
+      "sha256": "5a197f480180fd1db7b0d710469120b0e520d3ae025bf0db48f1d8e0d90087d3",
+      "size_bytes": 8463
+    },
+    "environment.json": {
+      "sha256": "953561720b8fd1c3d22f90161e4ff79b8cb6b3863ac7aef4e543e3721c28d8a2",
+      "size_bytes": 5723
+    },
+    "feature_names.json": {
+      "sha256": "d3fbbc270e1d8170730981a28adae829a6b5acfbc4a732c7a48ab8fef473956c",
+      "size_bytes": 3503
+    },
+    "metrics.json": {
+      "sha256": "cd85eb12af46c49756bd1db4dbbe842c4bef61ecf507b9ff78904e8379518411",
+      "size_bytes": 785
+    },
+    "model.zip": {
+      "sha256": "9deb45a20fd12beb1cfe0506812e23eca8d269d65f647324cf3c87d4c5a3c925",
+      "size_bytes": 31017497
+    },
+    "monitoring.json": {
+      "sha256": "8bf18100ac748d9f7f912114c7689b3366efb46737f65f2f63fd2ad96a650259",
+      "size_bytes": 7770
+    },
+    "predictions.npz": {
+      "sha256": "e0e542d1378dddd2f784148ff6d1bbb0fbff265caa2ba201107490e53ef9d137",
+      "size_bytes": 25520
+    },
+    "run_summary.json": {
+      "sha256": "d716596b7047174fe1380254da90a6049d9e8eba10a6b48e6692c73720abcbdb",
+      "size_bytes": 18096
+    },
+    "scaler.joblib": {
+      "sha256": "01ab7e1f5530a3e74b053017693680a931edbeef1d2ce7b7ae9571a25001e1e3",
+      "size_bytes": 4231
+    },
+    "stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "stdout.log": {
+      "sha256": "bef0f6d7b6cf66b65ab58e6e32f101d4f7898e2fabfc3eeb81780c3149a629dc",
+      "size_bytes": 13829
+    },
+    "system_metrics.csv": {
+      "sha256": "ae083ed7af468ee929f7c52ec6774d6b01581d766de66c47a3382359676bead2",
+      "size_bytes": 27066
+    },
+    "tensorboard/attempt-1_0/events.out.tfevents.1795928275.6c97595e5140.55875.0": {
+      "sha256": "9506c7acdab136747104d80bd93d777a64df53ef8fc2fb40bf65b13a75aceae4",
+      "size_bytes": 8454
+    },
+    "tensorboard/run_metadata.json": {
+      "sha256": "ccd3a749778d0b2a1a38b18f91ecd79f7150ebc5f6274d2215e5f5ac73a3ba10",
+      "size_bytes": 114
+    },
+    "tensorboard_scalars/attempt-1_0__rollout__ep_len_mean.csv": {
+      "sha256": "8991ba4a6994ba6d4873a515638cd9ddbf104fea6dbb5b9de0154a716877916b",
+      "size_bytes": 865
+    },
+    "tensorboard_scalars/attempt-1_0__rollout__ep_rew_mean.csv": {
+      "sha256": "ca05a7399f695a3ea7277dd00045ec0b2eeac689be7be93c86aaa3cd03c6c1be",
+      "size_bytes": 1052
+    },
+    "tensorboard_scalars/attempt-1_0__rollout__exploration_rate.csv": {
+      "sha256": "5fef8f6a683de709fc3dbaadaec269e4b8fc629b063fc5c0adaf936ae3b57ce3",
+      "size_bytes": 1185
+    },
+    "tensorboard_scalars/attempt-1_0__time__fps.csv": {
+      "sha256": "c0653b1af2aa395b69c0aa3bcc8758f56555519743db60616ef388e048e95b81",
+      "size_bytes": 816
+    },
+    "tensorboard_scalars/attempt-1_0__train__learning_rate.csv": {
+      "sha256": "c9db17358cfc9669a8ac04a7086948ac2f9cc2629a3e50c5565b96b6ef93872f",
+      "size_bytes": 1167
+    },
+    "tensorboard_scalars/attempt-1_0__train__loss.csv": {
+      "sha256": "0746441d315906507c0f1051096601faac7b9435dfdeb149bfabc7efb98f0354",
+      "size_bytes": 1091
+    },
+    "tensorboard_scalars/tensorboard_scalar_export_manifest.json": {
+      "sha256": "ee85aa6ee17c92d74016b889d0dad893fe87998d5883ab68d9dad03b4f179cf2",
+      "size_bytes": 1978
+    },
+    "timing.json": {
+      "sha256": "d39b121aa489dc6defc1cb519dc2c8660611db6b08ca22a094b5a9747a391a96",
+      "size_bytes": 531
+    },
+    "train_percentiles.npz": {
+      "sha256": "5bd957de3e6040d60be3b171aa9e069bd315b8ce6763e5d728648e26ba7678f4",
+      "size_bytes": 644
+    }
+  },
+  "path_base": "run_dir",
+  "required_artifacts": {
+    "checkpoints": {
+      "kind": "directory",
+      "relative_path": "checkpoints",
+      "required": true
+    },
+    "config": {
+      "kind": "file",
+      "relative_path": "config.json",
+      "required": true
+    },
+    "environment": {
+      "kind": "file",
+      "relative_path": "environment.json",
+      "required": true
+    },
+    "feature_names": {
+      "kind": "file",
+      "relative_path": "feature_names.json",
+      "required": true
+    },
+    "metrics": {
+      "kind": "file",
+      "relative_path": "metrics.json",
+      "required": true
+    },
+    "model": {
+      "kind": "file",
+      "relative_path": "model.zip",
+      "required": true
+    },
+    "monitoring": {
+      "kind": "file",
+      "relative_path": "monitoring.json",
+      "required": true
+    },
+    "predictions": {
+      "kind": "file",
+      "relative_path": "predictions.npz",
+      "required": true
+    },
+    "run_summary": {
+      "kind": "file",
+      "relative_path": "run_summary.json",
+      "required": true
+    },
+    "scaler": {
+      "kind": "file",
+      "relative_path": "scaler.joblib",
+      "required": true
+    },
+    "stderr": {
+      "kind": "file",
+      "relative_path": "stderr.log",
+      "required": true
+    },
+    "stdout": {
+      "kind": "file",
+      "relative_path": "stdout.log",
+      "required": true
+    },
+    "system_metrics": {
+      "kind": "file",
+      "relative_path": "system_metrics.csv",
+      "required": true
+    },
+    "tensorboard": {
+      "kind": "directory",
+      "relative_path": "tensorboard",
+      "required": true
+    },
+    "tensorboard_scalars": {
+      "kind": "directory",
+      "relative_path": "tensorboard_scalars",
+      "required": true
+    },
+    "timing": {
+      "kind": "file",
+      "relative_path": "timing.json",
+      "required": true
+    },
+    "train_percentiles": {
+      "kind": "file",
+      "relative_path": "train_percentiles.npz",
+      "required": true
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "campaign_id": "final-experiment-v1-20261128T163450Z",
+    "logical_run_id": "qrdqn_holdout_infilteration_m42",
+    "model_seed": 42,
+    "physical_run_id": "attempt-1",
+    "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+    "profile_id": "main-v1",
+    "split_seed": 42
+  },
+  "schema_version": "3.0",
+  "started_at": "2026-11-29T04:57:37.967794+00:00",
+  "status": "completed",
+  "updated_at": "2026-11-29T05:38:52.194104+00:00"
+}

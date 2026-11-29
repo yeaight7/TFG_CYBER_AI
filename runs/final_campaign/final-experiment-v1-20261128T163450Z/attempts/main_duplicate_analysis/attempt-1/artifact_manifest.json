@@ -1,0 +1,57 @@
+{
+  "checksum_file": {
+    "relative_path": "SHA256SUMS",
+    "sha256": "8546019fb607ca28c6548879968373083afb997fea24de372cbdda4cb2c7adec",
+    "size_bytes": 168
+  },
+  "completed_at": "2026-11-28T18:51:36.178295+00:00",
+  "file_artifacts": {
+    "config": {
+      "relative_path": "config.json",
+      "sha256": "7a6dbd3df6aea784600948b4539fe19532ab3406b71d0a7e02b99d8b61660db7",
+      "size_bytes": 1310
+    },
+    "duplicate_analysis": {
+      "relative_path": "duplicate_analysis.json",
+      "sha256": "496f5d9b4b4bb158c1fc365dface0479061156b28183c224345cf73d67363834",
+      "size_bytes": 2882
+    }
+  },
+  "inventory": {
+    "config.json": {
+      "sha256": "7a6dbd3df6aea784600948b4539fe19532ab3406b71d0a7e02b99d8b61660db7",
+      "size_bytes": 1310
+    },
+    "duplicate_analysis.json": {
+      "sha256": "496f5d9b4b4bb158c1fc365dface0479061156b28183c224345cf73d67363834",
+      "size_bytes": 2882
+    }
+  },
+  "path_base": "run_dir",
+  "required_artifacts": {
+    "config": {
+      "kind": "file",
+      "relative_path": "config.json",
+      "required": true
+    },
+    "duplicate_analysis": {
+      "kind": "file",
+      "relative_path": "duplicate_analysis.json",
+      "required": true
+    }
+  },
+  "run": {
+    "attempt": 1,
+    "campaign_id": "final-experiment-v1-20261128T163450Z",
+    "logical_run_id": "main_duplicate_analysis",
+    "model_seed": 42,
+    "physical_run_id": "attempt-1",
+    "source_manifest_sha256": "d837fb23f73c765f42048104411b030d60edd619f327dbf0aaeb45f5da32f728",
+    "source_run_id": "attempt-1",
+    "split_seed": 42
+  },
+  "schema_version": "3.0",
+  "started_at": "2026-11-28T18:51:21.724682+00:00",
+  "status": "completed",
+  "updated_at": "2026-11-28T18:51:36.178295+00:00"
+}

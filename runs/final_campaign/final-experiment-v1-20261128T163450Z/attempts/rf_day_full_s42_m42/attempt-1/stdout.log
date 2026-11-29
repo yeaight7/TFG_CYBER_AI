@@ -1,0 +1,4 @@
+[CSV-split] Train CSVs (3): ['Monday-WorkingHours.pcap_ISCX.csv', 'Tuesday-WorkingHours.pcap_ISCX.csv', 'Wednesday-workingHours.pcap_ISCX.csv']
+[CSV-split] Test  CSVs (5): ['Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv', 'Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv', 'Friday-WorkingHours-Morning.pcap_ISCX.csv', 'Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv', 'Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv']
+[CSV-split] Train: (1668530, 152) (benign=1402023, attack=266507)
+[CSV-split] Test:  (1162213, 152) (benign=871074, attack=291139)

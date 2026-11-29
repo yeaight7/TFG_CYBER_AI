@@ -1,0 +1,224 @@
+{
+  "checksum_file": {
+    "relative_path": "SHA256SUMS",
+    "sha256": "bab112429de187ae3912334820d240d68b55bef6e68091c34e5aa649e799cb91",
+    "size_bytes": 1146
+  },
+  "completed_at": "2026-11-29T07:06:35.093247+00:00",
+  "file_artifacts": {
+    "config": {
+      "relative_path": "config.json",
+      "sha256": "f211e5c524b363808b5a6b14a4088a7c6edeb458c775d2842980b1421a94fc64",
+      "size_bytes": 5316
+    },
+    "environment": {
+      "relative_path": "environment.json",
+      "sha256": "df0188d1efedf0e1cb21b594350867cb63e3ac3115f1bc5d50059bed9ef95ba1",
+      "size_bytes": 4306
+    },
+    "feature_importances_csv": {
+      "relative_path": "feature_importances.csv",
+      "sha256": "38d7ea60c61131b44f3cd255d1dc3421f363f353bb258f1fa64120c13df08d87",
+      "size_bytes": 4678
+    },
+    "feature_importances_json": {
+      "relative_path": "feature_importances.json",
+      "sha256": "45d50500e44a8cd25ecb6f8afd7a0ca4c12f849526982a4fd2ca25b74873e0fe",
+      "size_bytes": 11349
+    },
+    "feature_names": {
+      "relative_path": "feature_names.json",
+      "sha256": "d3fbbc270e1d8170730981a28adae829a6b5acfbc4a732c7a48ab8fef473956c",
+      "size_bytes": 3503
+    },
+    "metrics": {
+      "relative_path": "metrics.json",
+      "sha256": "40a892193a4089889a1c8f779322ea745e82922b81b54e20595db3ff13cadaf5",
+      "size_bytes": 707
+    },
+    "model": {
+      "relative_path": "model.joblib",
+      "sha256": "a78fa49ec89aaba13b6a4111f1379366cfbf344237230c1fd0bb67e7d64c0af1",
+      "size_bytes": 99845529
+    },
+    "monitoring": {
+      "relative_path": "monitoring.json",
+      "sha256": "0a4c64fcfb35fccb4a4d0b6f5e4767674cc5a6a6581277d540fed0dec78cd62d",
+      "size_bytes": 7504
+    },
+    "predictions": {
+      "relative_path": "predictions.npz",
+      "sha256": "bedb9cddbe2927400077303f04383292863bd1200ca93435ddb19cffc7a72580",
+      "size_bytes": 10817
+    },
+    "scaler": {
+      "relative_path": "scaler.joblib",
+      "sha256": "3c618dcbd0a0ac781ac965d644a3125002737c632cb2079f4cac047d5655f555",
+      "size_bytes": 4231
+    },
+    "stderr": {
+      "relative_path": "stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "stdout": {
+      "relative_path": "stdout.log",
+      "sha256": "b400360fbd73431a6bb6bd5bef451e6f67d3c0594d1a3d99019e75123df67ed5",
+      "size_bytes": 599
+    },
+    "system_metrics": {
+      "relative_path": "system_metrics.csv",
+      "sha256": "152752a94423cbc3f596a78fe2c2c82a08a0e62054cebd8909223ffa7468a2f7",
+      "size_bytes": 1335
+    },
+    "timing": {
+      "relative_path": "timing.json",
+      "sha256": "693500da08b570f7aa7d62c059f77eb93c4760807e25c1ca891b90a26c9ed2d5",
+      "size_bytes": 525
+    }
+  },
+  "inventory": {
+    "config.json": {
+      "sha256": "f211e5c524b363808b5a6b14a4088a7c6edeb458c775d2842980b1421a94fc64",
+      "size_bytes": 5316
+    },
+    "environment.json": {
+      "sha256": "df0188d1efedf0e1cb21b594350867cb63e3ac3115f1bc5d50059bed9ef95ba1",
+      "size_bytes": 4306
+    },
+    "feature_importances.csv": {
+      "sha256": "38d7ea60c61131b44f3cd255d1dc3421f363f353bb258f1fa64120c13df08d87",
+      "size_bytes": 4678
+    },
+    "feature_importances.json": {
+      "sha256": "45d50500e44a8cd25ecb6f8afd7a0ca4c12f849526982a4fd2ca25b74873e0fe",
+      "size_bytes": 11349
+    },
+    "feature_names.json": {
+      "sha256": "d3fbbc270e1d8170730981a28adae829a6b5acfbc4a732c7a48ab8fef473956c",
+      "size_bytes": 3503
+    },
+    "metrics.json": {
+      "sha256": "40a892193a4089889a1c8f779322ea745e82922b81b54e20595db3ff13cadaf5",
+      "size_bytes": 707
+    },
+    "model.joblib": {
+      "sha256": "a78fa49ec89aaba13b6a4111f1379366cfbf344237230c1fd0bb67e7d64c0af1",
+      "size_bytes": 99845529
+    },
+    "monitoring.json": {
+      "sha256": "0a4c64fcfb35fccb4a4d0b6f5e4767674cc5a6a6581277d540fed0dec78cd62d",
+      "size_bytes": 7504
+    },
+    "predictions.npz": {
+      "sha256": "bedb9cddbe2927400077303f04383292863bd1200ca93435ddb19cffc7a72580",
+      "size_bytes": 10817
+    },
+    "scaler.joblib": {
+      "sha256": "3c618dcbd0a0ac781ac965d644a3125002737c632cb2079f4cac047d5655f555",
+      "size_bytes": 4231
+    },
+    "stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "stdout.log": {
+      "sha256": "b400360fbd73431a6bb6bd5bef451e6f67d3c0594d1a3d99019e75123df67ed5",
+      "size_bytes": 599
+    },
+    "system_metrics.csv": {
+      "sha256": "152752a94423cbc3f596a78fe2c2c82a08a0e62054cebd8909223ffa7468a2f7",
+      "size_bytes": 1335
+    },
+    "timing.json": {
+      "sha256": "693500da08b570f7aa7d62c059f77eb93c4760807e25c1ca891b90a26c9ed2d5",
+      "size_bytes": 525
+    }
+  },
+  "path_base": "run_dir",
+  "required_artifacts": {
+    "config": {
+      "kind": "file",
+      "relative_path": "config.json",
+      "required": true
+    },
+    "environment": {
+      "kind": "file",
+      "relative_path": "environment.json",
+      "required": true
+    },
+    "feature_importances_csv": {
+      "kind": "file",
+      "relative_path": "feature_importances.csv",
+      "required": true
+    },
+    "feature_importances_json": {
+      "kind": "file",
+      "relative_path": "feature_importances.json",
+      "required": true
+    },
+    "feature_names": {
+      "kind": "file",
+      "relative_path": "feature_names.json",
+      "required": true
+    },
+    "metrics": {
+      "kind": "file",
+      "relative_path": "metrics.json",
+      "required": true
+    },
+    "model": {
+      "kind": "file",
+      "relative_path": "model.joblib",
+      "required": true
+    },
+    "monitoring": {
+      "kind": "file",
+      "relative_path": "monitoring.json",
+      "required": true
+    },
+    "predictions": {
+      "kind": "file",
+      "relative_path": "predictions.npz",
+      "required": true
+    },
+    "scaler": {
+      "kind": "file",
+      "relative_path": "scaler.joblib",
+      "required": true
+    },
+    "stderr": {
+      "kind": "file",
+      "relative_path": "stderr.log",
+      "required": true
+    },
+    "stdout": {
+      "kind": "file",
+      "relative_path": "stdout.log",
+      "required": true
+    },
+    "system_metrics": {
+      "kind": "file",
+      "relative_path": "system_metrics.csv",
+      "required": true
+    },
+    "timing": {
+      "kind": "file",
+      "relative_path": "timing.json",
+      "required": true
+    }
+  },
+  "run": {
+    "algorithm": "RandomForest",
+    "attempt": 1,
+    "campaign_id": "final-experiment-v1-20261128T163450Z",
+    "logical_run_id": "rf_holdout_webattacks_m42",
+    "model_seed": 42,
+    "physical_run_id": "attempt-1",
+    "split_seed": 42
+  },
+  "schema_version": "3.0",
+  "started_at": "2026-11-29T07:05:56.333234+00:00",
+  "status": "completed",
+  "updated_at": "2026-11-29T07:06:35.093247+00:00"
+}
