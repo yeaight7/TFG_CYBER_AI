@@ -1,7 +1,9 @@
 # Thesis figure audit
 
 Date: 2026-09-01
-Scope: current supervision draft; quantitative campaign outputs remain pending
+Scope: September supervision draft, before the November campaign.
+
+The [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json) records the generated campaign figures. Manuscript integration remains open in the [thesis finalization register](FINALIZATION_REGISTER.md).
 
 | Figure or asset | Decision | Reason / action |
 |---|---|---|
@@ -27,9 +29,9 @@ Scope: current supervision draft; quantitative campaign outputs remain pending
 | F18 final campaign overview | ADD | Explains MAIN, day, ladder, seeds, holdouts, RF, aliases, and auxiliaries more clearly than prose alone. |
 | F19 evidence traceability | ADD | Shows the fail-closed route from frozen specification to a thesis claim. |
 
-## Pending final-data figures
+## Figures proposed in the September draft
 
-These figures are deliberately not generated until a complete aggregate exists:
+The supervision draft deferred these figures until a complete aggregate existed:
 
 - fresh MAIN training curves and confusion matrix;
 - fresh MAIN bootstrap intervals and duplicate analysis;
@@ -41,3 +43,10 @@ These figures are deliberately not generated until a complete aggregate exists:
 - fresh Phase 2 metrics and distribution diagnostics.
 
 All quantitative geometry must be rendered programmatically from validated JSON/CSV/run artifacts. Conceptual figures F1--F5 and F16--F19 encode design or relationships, not measured values.
+
+## Provenance and verification
+
+- Historical data figures come from the committed artifacts via [make_thesis_figures.py](../../scripts/make_thesis_figures.py). The [figure manifest](../../memoria/figuras/figures_manifest.json) records source files and plotted values. Verify each retained entry exists and review the values against its source. F8 uses the exported TensorBoard scalar CSVs for the historical MAIN.
+- Final figures come from the validated aggregate via [make_final_campaign_thesis_figures.py](../../scripts/make_final_campaign_thesis_figures.py). Render to staging, inspect figures there, and bring them into the manuscript after verifying their inputs and claim scope.
+- Use the documented palette for comparisons when feasible. QRDQN uses blue `#2a78d6`, Random Forest uses green `#1baf7a`, benign uses blue and attack uses red `#e34948`. Direct labels carry the values for low-contrast marks. Confusion matrices use a row-normalised blue ramp and annotate both counts and row percentages.
+- Inspect caption provenance, readable direct labels and typography in the built PDF. Verify that historical, pending and fresh results are described in their respective contexts.

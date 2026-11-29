@@ -2,7 +2,7 @@
 
 These are **exploratory runs from before the experimental design was fixed** — they are **not** part of the official trunk and must **not** be presented as official results. They are kept tracked only for traceability.
 
-The official run is `runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/` (profile `main-experiment`, full data, fixed test partition). See `docs/results.md` and `docs/audits/repo_cleanup_implementation_guide_2026-06-25.md` (decision 1, §4).
+The historical MAIN is `runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/` (profile `main-experiment`, full data, fixed test partition). See the [results snapshot](../../docs/results.md).
 
 ## Contents
 

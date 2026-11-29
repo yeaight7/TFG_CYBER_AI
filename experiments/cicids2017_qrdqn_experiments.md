@@ -4,11 +4,11 @@ This document archives the committed CICIDS2017 training, validation, and Phase 
 
 > **Historical MAIN:** `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` is the project's committed historical result (full data, fixed 566,149-row test partition, 3,000,000 timesteps). It is not the future fresh campaign MAIN. Runs C01–C03 are **pre-design probes** — exploration runs from before the experimental design was fixed — and have been archived under `runs/archive/cicids2017/`. They are not official results and their metrics are not comparable to the historical MAIN's fixed test partition.
 
-> **Hyperparameter provenance:** the MAIN hyperparameters (`gamma=0.0`, `net_arch=[1024,1024,512]`, `n_quantiles=200`, `lr=5e-5`, `gradient_steps=20`, 3M steps) are a **hand-set fixed profile**, not an Optuna output. The repo's Optuna probe (`src/tune_hparams.py`) searches `gamma∈[0.95,0.999]`, `net_arch∈{[256,128],[512,256],[256,256]}`, `gradient_steps∈{10,50,100}` — which **excludes** the MAIN values, so MAIN could not have come from that search. The profile is frozen by `tests/` (`test_main_experiment_profile_resolves_fixed_config`).
+> **Hyperparameter provenance:** the MAIN hyperparameters (`gamma=0.0`, `net_arch=[1024,1024,512]`, `n_quantiles=200`, `lr=5e-5`, `gradient_steps=20`, 3M steps) were set manually. The [exploratory Optuna probe](https://github.com/yeaight7/TFG_CYBER_AI/blob/529d6f8/src/tune_hparams.py) used a search space that excluded those settings. The frozen campaign profile is defined in [the experiment profiles](../src/experiment_profiles.py).
 
 ## Approved future protocol
 
-The locked future campaign is defined by [`final_experiment_campaign.json`](final_experiment_campaign.json) and operated through [the provider-neutral GPU environment guide](../docs/gpu_experimental_environment.md). It contains:
+The locked future campaign is defined by [`final_experiment_campaign.json`](final_experiment_campaign.json) and operated through [the GPU operating guide](../docs/gpu_experimental_environment.md). It contains:
 
 - a fresh 3,000,000-timestep campaign MAIN, separate from all historical evidence;
 - a full 3,000,000-timestep Monday–Wednesday to Thursday–Friday QRDQN run;
@@ -65,7 +65,7 @@ The CICIDS2017 + QRDQN branch is the maintained Phase 1 baseline because it intr
 | C01 full | `C01_qrdqn_cicids2017_canonical_full_20260212_200218` | 250,000 | 100,000 | random | `tp=1.5, fp=-1.0, fn=-5.0, om=0.0` | `0.99618` | `0.99980` | `0.99628` | First larger random-split run showing the approach scaled cleanly. |
 | C02 fast | `C02_qrdqn_cicids2017_canonical_fast_random_20260223_181122` | 100,000 | 10,000 | random | `tp=1.5, fp=-1.0, fn=-5.0, om=0.0` | `0.9766` | `0.99959` | `0.98123` | Faster preset retained strong attack recall while trading off some benign recall. |
 | C03 full | `C03_qrdqn_cicids2017_canonical_full_random_20260223_232439` | 500,000 | 100,000 | random | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` | `0.99859` | `0.99945` | `0.99876` | Strongest pre-design probe (not official); measured on a 100,000-row capped test set with a distorted class mix — not comparable to MAIN's fixed test partition. |
-| MAIN full | `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` | 2,830,743 | 3,000,000 | random | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` | `0.99381` | `0.99536` | `0.98445` | Completed full-data canonical main experiment (max_rows=null, seed 42, RunPod RTX 3090 Ti). Its 566,149-row test set is the reference benchmark; not comparable to the smaller capped C01-C03 test sets. |
+| MAIN full | `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` | 2,830,743 | 3,000,000 | random | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` | `0.99381` | `0.99536` | `0.98445` | Completed full-data canonical main experiment (max_rows=null, seed 42, NVIDIA GeForce RTX 3090 Ti). Its 566,149-row test set is the historical reference benchmark; not comparable to the smaller capped C01-C03 test sets. |
 
 ## Strongest Pre-Design Probe (C03, not official)
 
@@ -104,11 +104,7 @@ Measured metrics from `metrics.json`:
 
 ## Partial Or Unreportable Runs
 
-The folder:
-
-- `runs/archive/cicids2017/C03_qrdqn_cicids2017_canonical_fast_day_20260223_231440_0/`
-
-currently contains only a TensorBoard event file and does not include a committed `config.json` or `metrics.json`. It should therefore be treated as an exploratory or incomplete retained run, not as a measured result.
+The exploratory fast day-split run `C03_qrdqn_cicids2017_canonical_fast_day_20260223_231440_0` has no committed configuration or metrics. The results below use the retained Check C artifact for the historical day-split comparison.
 
 ## Validation History
 
@@ -132,13 +128,10 @@ The CICIDS2017 branch became much more credible once validation moved beyond ran
 
 This artifact is important because it demonstrates that excellent random-split metrics do not automatically imply robust day-to-day generalisation.
 
-### leave-one-CSV-out
+### Targeted CSV holdouts
 
-The repository now includes the implementation:
-
-- `src/validate_leave_one_csv_out.py`
-
-but no committed full aggregate artifact exists yet under `runs/validation/`. That means the workflow is implemented, documented, and ready to run, but it is not yet reportable here as a measured result.
+The [QRDQN holdout entry point](../src/validate_leave_one_csv_out.py) implements
+the four scenarios specified by the campaign. See the [accepted holdout results](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/targeted_holdouts.json).
 
 ## Training-Size Benchmark (Fixed Test Partition)
 
@@ -146,37 +139,35 @@ Internal benchmark protocol used to justify the full-data main experiment. **Not
 
 ### Motivation
 
-The historical `--max-rows` knob caps rows at CSV-read time, *before* the stratified split, so it changes both the test-set size and its class mix. Evidence: the committed C03 artifact (`max_rows=500000`) has a test set of only 100,000 rows with `test_benign_rate ≈ 0.434`, versus 566,149 rows with `test_benign_rate ≈ 0.803` in the full main run — the sequential read starts with the all-benign Monday CSV. Results across `max_rows` values are therefore not comparable.
+The historical `--max-rows` option caps rows at CSV-read time, before the stratified split, so it changes both the test-set size and its class mix. The committed C03 artifact (`max_rows=500000`) has a test set of 100,000 rows with `test_benign_rate ≈ 0.434`, versus 566,149 rows with `test_benign_rate ≈ 0.803` in the full main run.
 
 ### Method
 
-- `--train-max-rows N` subsamples **only the train partition after the split**; the test partition is byte-identical to the full run (566,149 rows; benign 454,620 / attack 111,529; seed 42), verified by `split_metadata.test_set_sha256`.
+- `--train-max-rows N` subsamples only the train partition after the split. The ladder uses the fresh full-data run's unscaled test observations and labels, verified by `split_metadata.test_set_sha256` and `split_metadata.y_test_sha256`.
 - Subsampling: `stratified_nested_prefix_v1` — deterministic, stratified to the full-train class ratio (±1 row), and nested (500k ⊂ 1M ⊂ full for the same seed).
 - Timestep budget **scales proportionally with train size**: `timesteps = round(3,000,000 × N / 2,264,594)` (1M → ≈1,324,741; 500k → ≈662,370). The benchmark therefore measures proportional data+compute, not data size alone.
-- Reference manifest: will live at `runs/cicids2017/test_partition_reference_seed42.json` once minted by `scripts/verify_fixed_test_split.py` in the same environment as the main run (pending). Once minted, every benchmark run's `split_metadata.test_set_sha256` must match it.
-- Cross-environment proof: a local run of the verification script (scikit-learn 1.8.0) reproduced the exact split of the RunPod main run (scikit-learn 1.9.0) — `StandardScaler` `mean_`/`scale_` fit on the reproduced full train partition match the committed `scaler.joblib` of `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655`.
+- Use the campaign’s recorded test observation and label hashes to describe the comparison across training sizes. The [Git revision and hash comparison](../docs/reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign) explains how to reproduce the June file order.
 
-### Commands
+### Verification
 
 ```bash
-# 1M train rows (same fixed test partition as the main run):
-python src/train_rl_defender.py --preset full --split-mode random --train-max-rows 1000000 --timesteps 1324741 --seed 42 --training-profile main-experiment
-
-# 500k train rows:
-python src/train_rl_defender.py --preset full --split-mode random --train-max-rows 500000 --timesteps 662370 --seed 42 --training-profile main-experiment
-
-# Verification (load-only, no training):
-python scripts/verify_fixed_test_split.py --sizes 500000 1000000 --seed 42 \
-    --check-scaler runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/scaler.joblib
+uv run --locked python scripts/verify_fixed_test_split.py --sizes 500000 1000000 --seed 42
 ```
 
-No benchmark training runs are committed yet; results will be reported here and in `docs/results.md` once their artifacts exist under `runs/cicids2017/`.
+The verifier prints the current CSV order and test hashes. The optional
+`--write-reference` records them in a separate file. An optional scaler
+comparison reports whether the fitted means and scales agree within
+tolerance. For training, use the ladder jobs in the
+[final campaign guide](../docs/gpu_experimental_environment.md).
 
 ## Link To Phase 2
 
 The CICIDS2017 QRDQN branch is also the foundation for the maintained Phase 2 offline inference path.
 
-The Phase 2 entry point `scripts/predict_real_traffic_v2.py` takes the model/scaler/percentiles as required arguments (no hardcoded default). The earliest committed Phase 2 v2 runs used the C03 assets, but the newest committed run (`P2v2_pred_20260610_161231_MAIN`, 2026-06-10) used the full-data main model:
+The maintained [Phase 2 guide](../docs/phase%202/phase2_plan.md) describes
+manifest-verified inputs. Early committed Phase 2 v2 runs used the C03 assets.
+The historical labelled run (`P2v2_pred_20260610_161231_MAIN`, 2026-06-10)
+used these full-data MAIN artifacts:
 
 - model: `models/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655.zip`
 - scaler: `runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/scaler.joblib`

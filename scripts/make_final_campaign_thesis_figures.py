@@ -25,6 +25,7 @@ from src.campaign_aggregation import (  # noqa: E402
     AGGREGATE_FILES,
     CampaignAggregationError,
     validate_aggregate_directory,
+    validate_output_path,
 )
 
 
@@ -409,21 +410,13 @@ def _load_data(aggregate_dir: Path) -> dict[str, Any]:
     }
 
 
-def _check_destination(output_dir: Path) -> None:
-    resolved = output_dir.resolve()
-    repo = Path(__file__).resolve().parent.parent
-    forbidden = ((repo / "memoria").resolve(), (repo / "report").resolve())
-    if any(resolved == root or root in resolved.parents for root in forbidden):
-        raise CampaignAggregationError("Render to a staging directory outside memoria/ and report/")
-    if resolved.exists():
-        raise CampaignAggregationError("Output directory must not already exist")
-
-
 def render(aggregate_dir: Path, output_dir: Path) -> dict[str, Any]:
     aggregate_dir = aggregate_dir.resolve()
     output_dir = output_dir.resolve()
     summary = validate_aggregate_directory(aggregate_dir)
-    _check_destination(output_dir)
+    output_dir = validate_output_path(
+        output_dir, repo_root=Path(__file__).resolve().parent.parent, source_dir=aggregate_dir,
+    )
     data = _load_data(aggregate_dir)
 
     os.environ.setdefault("SOURCE_DATE_EPOCH", "0")

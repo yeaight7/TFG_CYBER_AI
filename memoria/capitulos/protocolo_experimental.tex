@@ -62,6 +62,8 @@ El perfil MAIN fija la representación de 152 dimensiones, la arquitectura \text
 
 La MAIN final \texttt{qrdqn\_main\_random\_full\_s42\_m42} usa el conjunto completo, partición aleatoria estratificada, \texttt{split\_seed=42}, \texttt{model\_seed=42} y $3\,000\,000$ de pasos. Es una ejecución fresca: la MAIN histórica de 2026 no se promueve ni se copia para ocupar esta celda.
 
+La referencia de junio de 2026 ordenaba los CSV por nombre antes de aplicar la partición aleatoria. El protocolo actual los ordena por día. Con la misma semilla y los mismos recuentos de etiquetas, los contenidos de prueba tienen hashes distintos. En la campaña, el registro de la MAIN coincide con la huella de los datos de prueba obtenida al reproducir el orden por día. Las parejas QRDQN y Random Forest se comparan sobre sus respectivos escenarios. La referencia histórica se conserva para reproducir su protocolo original.
+
 \section{Matriz primaria}
 
 \subsection{Partición aleatoria y día completo}
@@ -136,20 +138,12 @@ Los diagnósticos incluyen presencia de características, valores no finitos, va
 
 \section{Contrato de artefactos y cierre de campaña}
 
-Cada ejecución primaria del esquema~3.0 persiste, como mínimo, \texttt{config.json}, \texttt{metrics.json}, \texttt{environment.json}, \texttt{run\_summary.json}, \texttt{timings.json}, monitorización, modelo, escalador, percentiles, nombres de características, manifiesto y sumas SHA-256. Los trabajos auxiliares usan contratos equivalentes adaptados a su salida. El \texttt{RUN\_ID} identifica el directorio y enlaza configuración, evidencia y agregado.
+Cada intento primario del esquema~3.0 conserva configuración, métricas, entorno, \texttt{timing.json}, monitorización, modelo, escalador, nombres de características y predicciones. QRDQN añade percentiles de entrenamiento, escalares TensorBoard y \texttt{run\_summary.json}. Random Forest añade importancias de características. Cada intento aceptado sella sus artefactos con un manifiesto y sumas SHA-256. El estado de campaña relaciona cada identificador lógico con su intento físico y con los artefactos que consume el agregado. Los trabajos auxiliares usan contratos adaptados a sus salidas.
 
 La campaña ejecuta 22 trabajos primarios físicos que representan 24 puntos lógicos mediante dos alias, más cinco trabajos auxiliares. El cierre exige que todos estén completos, sean coherentes con \texttt{main-v1} y pasen la agregación. Los alias no duplican modelos ni exportaciones.
 
 Los artefactos sellados se copian al destino de evidencia junto con un archivo comprimido y su suma. Git conserva especificación, índices, métricas y manifiestos adecuados para revisión; Git LFS se reserva para binarios rastreados que exceden el flujo normal. Los datos originales, cachés grandes, directorios de ejecución activos y exportaciones voluminosas no se incorporan por defecto al historial.
 
-\section{Plataforma experimental y preflight}
+\section{Equipo de entrenamiento}
 
-La metodología final utiliza lenguaje neutral: \emph{plataforma GPU experimental}. Antes de ejecutar se comprueban commit, limpieza del árbol, disponibilidad de datos y LFS, firma del perfil, caché, espacio, memoria, CUDA, importaciones, capacidad de crear artefactos y un ensayo corto no científico. Esta verificación determina si la plataforma puede ejecutar el protocolo; no produce resultados de tesis.
-
-El hardware, sistema operativo, controlador, CUDA, GPU, CPU, RAM y paquetes finales solo se describirán desde los \texttt{environment.json} de las ejecuciones aceptadas. No se anticipa un proveedor ni una GPU concreta. Los detalles de la plataforma histórica permanecen únicamente en el Anexo~\ref{cap:anexo-entorno} como procedencia de evidencia previa.
-
-\section{Estado del protocolo}
-
-El diseño, la implementación y los contratos de artefactos están preparados. La ejecución científica permanece pendiente. Esta separación permite redactar el método como texto casi final y, al mismo tiempo, impide que una orden preparada, un \emph{dry-run} o un artefacto histórico se conviertan en evidencia final.
-
-\evidencenote{La campaña no se ha ejecutado durante esta revisión de la memoria. El Capítulo de Resultados solo podrá poblarse después de validar el conjunto completo de artefactos contra la especificación congelada.}
+Para el entrenamiento principal (MAIN) se dispuso de un equipo con procesador AMD EPYC 9575F y una GPU NVIDIA RTX PRO 6000 Blackwell Workstation Edition. El agente se entrenó con PyTorch~2.15.0 y CUDA~13.2. El Anexo~\ref{cap:anexo-entorno} recoge las especificaciones registradas en esa ejecución.

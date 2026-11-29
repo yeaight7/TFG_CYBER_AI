@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 from pathlib import Path
 
@@ -72,3 +74,15 @@ def test_existing_prediction_csvs_remain_in_the_index() -> None:
     existing = "runs/phase2/P2v2_pred_20260224_004121/predictions.csv"
     result = _git("ls-files", "--error-unmatch", existing)
     assert result.returncode == 0, result.stderr
+
+def test_historical_main_manifest_survives_a_git_checkout_with_autocrlf_off() -> None:
+    artifacts = REPO_ROOT / "runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655"
+    manifest = json.loads((artifacts / "artifact_manifest.json").read_text(encoding="utf-8"))
+    for item in manifest["file_artifacts"].values():
+        path = item["relative_path"]
+        if path and path.endswith(".json"):
+            contents = subprocess.check_output(
+                ["git", "-c", "core.autocrlf=false", "cat-file", "--filters", f"HEAD:{path}"],
+                cwd=REPO_ROOT,
+            )
+            assert hashlib.sha256(contents).hexdigest() == item["sha256"], path

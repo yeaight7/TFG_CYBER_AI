@@ -686,13 +686,11 @@ def test_aggregation_rejects_historical_auxiliary_substitute(tmp_path: Path):
         aggregate_campaign(campaign_dir, tmp_path / "aggregates", repo_root=tmp_path)
 
 
-@pytest.mark.parametrize("protected", ["memoria", "report"])
 def test_aggregation_and_figures_refuse_protected_output_paths(
     tmp_path: Path,
-    protected: str,
 ):
     campaign_dir = _synthetic_campaign(tmp_path / "source")
-    protected_output = tmp_path / protected / "campaign"
+    protected_output = tmp_path / "memoria" / "campaign"
 
     with pytest.raises(CampaignAggregationError, match="protected"):
         aggregate_campaign(campaign_dir, protected_output, repo_root=tmp_path)
@@ -702,7 +700,7 @@ def test_aggregation_and_figures_refuse_protected_output_paths(
     with pytest.raises(CampaignAggregationError, match="protected"):
         generate_campaign_figures(
             aggregate_dir,
-            tmp_path / protected / "figures",
+            tmp_path / "memoria" / "figures",
             repo_root=tmp_path,
         )
 

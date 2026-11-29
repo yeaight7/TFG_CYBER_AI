@@ -325,7 +325,7 @@ donde $L_\kappa$ es la pérdida de Huber elemento a elemento con umbral $\kappa$
 \]
 A diferencia de C51, que representa los retornos sobre un soporte categórico fijo, QRDQN no impone ninguna restricción sobre el soporte de la distribución del retorno y se adapta automáticamente a la escala de las recompensas \parencite{Bellemare2017DistributionalRL}. En el entorno de recompensa asimétrica de esta tesis, la distribución del retorno puede desarrollar colas negativas pronunciadas cuando los eventos de falso negativo son frecuentes, lo que hace que una visión distribucional sea más informativa que una estimación escalar de la media para comprender el comportamiento del agente en torno a la frontera de decisión PERMIT/BLOCK.
 
-\subsection{Factor de descuento $\gamma = 0$: formulación de un solo paso}
+\subsection{Factor de descuento \texorpdfstring{$\gamma = 0$}{gamma = 0}: formulación de un solo paso}
 En todas las ejecuciones de esta tesis, incluida la ejecución oficial, el factor de descuento se fija en $\gamma = 0$ (valor registrado en el artefacto de configuración de la ejecución). La elección es deliberada y coherente con la formulación conjunto-de-datos-como-entorno: dado que el entorno es un conjunto de datos estático y las acciones del agente no afectan a los estados futuros, no existe dependencia temporal entre flujos que un factor de descuento positivo pudiera explotar.
 
 Con $\gamma = 0$, el error de diferencia temporal definido más arriba se reduce a

@@ -26,7 +26,7 @@ Random Forest no se incluye como adversario débil, sino como prueba de necesida
 
 La evidencia histórica muestra que RF puede dominar la partición aleatoria y fallar ante una separación temporal concreta. Ese contraste es indicativo, pero está desbalanceado porque el QRDQN temporal histórico era un proxy. La campaña final corrige esta asimetría con pares equivalentes en MAIN, un millón de filas, día completo y cuatro escenarios retenidos. Si RF y QRDQN se degradan de forma parecida, la limitación principal apuntará a datos y dominio. Si difieren de forma consistente, podrá discutirse una sensibilidad específica de la familia de modelo. Un resultado favorable aislado no justificará superioridad general.
 
-\section{Conjunto de datos como entorno y $\gamma=0$}
+\section{Conjunto de datos como entorno y \texorpdfstring{$\gamma=0$}{gamma = 0}}
 
 El uso de un conjunto tabular como entorno aporta una interfaz explícita de acciones y recompensas, compatibilidad con instrumentación de RL y una base para estudiar políticas sensibles al coste. A la vez, con $\gamma=0$ la devolución no incorpora consecuencias futuras: cada decisión depende de la observación actual y de su recompensa inmediata. La distribución cuantílica modelada por QRDQN describe la devolución de esa decisión, no una secuencia causal de estados de red.
 

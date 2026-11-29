@@ -217,7 +217,7 @@ def _inside(path: Path, parent: Path) -> bool:
     return True
 
 
-def _validate_output_path(
+def validate_output_path(
     output_dir: Path,
     *,
     repo_root: Path,
@@ -226,12 +226,8 @@ def _validate_output_path(
     output_dir = output_dir.resolve()
     if output_dir.exists():
         raise CampaignAggregationError(f"Output directory already exists: {output_dir}")
-    for protected_name in ("memoria", "report"):
-        protected = (repo_root / protected_name).resolve()
-        if _inside(output_dir, protected):
-            raise CampaignAggregationError(
-                f"Output path is inside protected {protected_name}/: {output_dir}"
-            )
+    if _inside(output_dir, (repo_root / "memoria").resolve()):
+        raise CampaignAggregationError(f"Output path is inside protected memoria/: {output_dir}")
     if source_dir is not None and _inside(output_dir, source_dir):
         raise CampaignAggregationError("Output directory must be outside source evidence")
     return output_dir
@@ -1095,7 +1091,7 @@ def aggregate_campaign(
 ) -> dict[str, Any]:
     """Validate a complete campaign and atomically write all aggregate groups."""
     campaign_dir = Path(campaign_dir)
-    output_dir = _validate_output_path(
+    output_dir = validate_output_path(
         Path(output_dir),
         repo_root=Path(repo_root),
         source_dir=campaign_dir,
@@ -1325,7 +1321,7 @@ def generate_campaign_figures(
     """Render deterministic future SVGs only from a verified complete aggregate."""
     aggregate_dir = Path(aggregate_dir).resolve()
     summary = validate_aggregate_directory(aggregate_dir)
-    output_dir = _validate_output_path(
+    output_dir = validate_output_path(
         Path(output_dir),
         repo_root=Path(repo_root),
         source_dir=aggregate_dir,

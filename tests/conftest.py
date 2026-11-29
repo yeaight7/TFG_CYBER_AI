@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import numpy as np
 import pytest
-from torch.utils.tensorboard import SummaryWriter
 
-from src.qrdqn_experiment import PreparedSplit, QRDQNRunConfig, run_qrdqn_experiment
+if TYPE_CHECKING:
+    import numpy as np
+
+    from src.qrdqn_experiment import PreparedSplit
 
 
 class FakeQRDQN:
@@ -16,6 +18,8 @@ class FakeQRDQN:
         self.num_timesteps = 0
 
     def learn(self, *, total_timesteps: int, callback=None, tb_log_name: str, **_kwargs):
+        from torch.utils.tensorboard import SummaryWriter
+
         if self.fail:
             raise RuntimeError("synthetic training failure")
         self.num_timesteps = total_timesteps + 8
@@ -42,12 +46,18 @@ class FakeQRDQN:
         target.write_bytes(b"synthetic-qrdqn-model")
 
     def predict(self, observations: np.ndarray, deterministic: bool = True):
+        import numpy as np
+
         del deterministic
         return (observations[:, 0] > 0).astype(np.int64), None
 
 
 @pytest.fixture
 def synthetic_split() -> PreparedSplit:
+    import numpy as np
+
+    from src.qrdqn_experiment import PreparedSplit
+
     train_first = np.array([-6, -5, -4, 2, 3, 4], dtype=np.float32)
     test_first = np.array([-7, -1, 1, 8], dtype=np.float32)
     X_train = np.zeros((6, 152), dtype=np.float32)
@@ -80,6 +90,8 @@ def fake_model_factory():
 
 @pytest.fixture
 def fresh_main_run(tmp_path: Path, synthetic_split: PreparedSplit, fake_model_factory) -> Path:
+    from src.qrdqn_experiment import QRDQNRunConfig, run_qrdqn_experiment
+
     config = QRDQNRunConfig(
         artifact_root=tmp_path / "runs",
         run_id="qrdqn_main_synthetic",

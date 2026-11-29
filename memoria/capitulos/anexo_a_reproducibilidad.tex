@@ -27,7 +27,7 @@ La reproducción comienza desde un commit identificado del repositorio y una esp
     \item[Datos] ocho CSV de CICIDS2017 y entrada etiquetada de laboratorio, todos verificados antes de ejecutar.
 \end{description}
 
-Los datos originales, credenciales, cachés generadas y exportaciones voluminosas no se incorporan al historial normal de Git. La disponibilidad de un fichero local no lo convierte en evidencia: su hash debe quedar enlazado al preflight y a la ejecución que lo consume.
+Los datos originales, credenciales, cachés generadas y exportaciones voluminosas se mantienen fuera del historial de Git. El runner registra el hash de la entrada de Fase~2 y verifica que coincide con el valor indicado al ejecutar la campaña.
 
 \section{Entorno de software}
 
@@ -60,32 +60,28 @@ La política oficial es \texttt{cache\_policy=require}. Un fragmento ausente o o
 
 \section{Preflight de la plataforma experimental}
 
-El preflight se ejecuta en el mismo entorno y con las mismas rutas que la campaña:
-
-\begin{quote}\small
-\reprocmd{python scripts/preflight_gpu_environment.py}\\
-\hspace*{1em}\reprocmd{--dataset-root <DATASET_ROOT>}\\
-\hspace*{1em}\reprocmd{--cache-root <CACHE_ROOT>}\\
-\hspace*{1em}\reprocmd{--artifact-root runs/final_campaign}\\
-\hspace*{1em}\reprocmd{--snapshot-root <SNAPSHOT_ROOT>}\\
-\hspace*{1em}\reprocmd{--campaign-spec} \path{experiments/final_experiment_campaign.json}\\
-\hspace*{1em}\reprocmd{--output runs/final_campaign/preflight_report.json}
-\end{quote}
-
-La comprobación cubre CPU, RAM, GPU/VRAM, espacio, CUDA, datos y LFS, caché, entrada de Fase~2, escritura de artefactos y un smoke sintético no científico. Un informe ausente, fallido, obsoleto o incompatible con la caché impide una ejecución real. El smoke solo valida el recorrido y el contrato de artefactos; no se incorpora a Resultados.
+Antes de lanzar la campaña se comprueban el entorno CUDA, los datos materializados
+mediante LFS, la caché y el espacio disponible para artefactos y exportaciones.
+La guía \path{docs/gpu_experimental_environment.md} describe también un
+ensayo sintético opcional para diagnosticar el entorno de entrenamiento.
+Sus artefactos documentan el funcionamiento de la plataforma.
 
 \section{Campaña seca y ejecución controlada}
 
-Antes de entrenar se revisa una resolución seca de toda la matriz. La ejecución real usa exactamente el mismo identificador, rutas e informe y añade \texttt{--resume}. La campaña permanece secuencial aunque haya recursos libres.
+Antes de entrenar se revisa una resolución seca de toda la matriz. La
+ejecución usa el mismo identificador, rutas y hash de entrada de Fase~2.
+La campaña permanece secuencial.
 
 \begin{quote}\small
 \reprocmd{python scripts/run_campaign.py} \texttt{\textbackslash}\\
 \hspace*{1em}\path{experiments/final_experiment_campaign.json} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--campaign-id <CAMPAIGN_ID>}\\
-\hspace*{1em}\reprocmd{--artifact-root runs/final_campaign}\\
-\hspace*{1em}\reprocmd{--cache-root <CACHE_ROOT>}\\
-\hspace*{1em}\reprocmd{--snapshot-root <SNAPSHOT_ROOT>}\\
-\hspace*{1em}\reprocmd{--preflight-report <PREFLIGHT_JSON>}\\
+\hspace*{1em}\reprocmd{--campaign-id <CAMPAIGN_ID>} \texttt{\textbackslash}\\
+\hspace*{1em}\reprocmd{--dataset-root <DATASET_ROOT>} \texttt{\textbackslash}\\
+\hspace*{1em}\reprocmd{--artifact-root runs/final_campaign} \texttt{\textbackslash}\\
+\hspace*{1em}\reprocmd{--cache-root <CACHE_ROOT>} \texttt{\textbackslash}\\
+\hspace*{1em}\reprocmd{--snapshot-root <SNAPSHOT_ROOT>} \texttt{\textbackslash}\\
+\hspace*{1em}\reprocmd{--phase2-input <FLOW_CSV>} \texttt{\textbackslash}\\
+\hspace*{1em}\reprocmd{--phase2-input-sha256 <SHA256>} \texttt{\textbackslash}\\
 \hspace*{1em}\reprocmd{--dry-run}
 \end{quote}
 
@@ -93,7 +89,7 @@ Después de revisar la salida, la misma orden se ejecuta sin \texttt{--dry-run} 
 
 \section{Semillas y subconjuntos}
 
-Todos los puntos registran \texttt{split\_seed} y \texttt{model\_seed}; se usa \texttt{null} solo cuando la selección por nombre de fichero hace que una semilla no sea aplicable. La MAIN usa 42/42. La escalera mantiene 42/42 y subconjuntos anidados. El estudio de estabilidad fija \texttt{split\_seed=42}, un millón de filas y $1\,324\,741$ pasos, y cambia \texttt{model\_seed=42--46}. Los cuatro holdouts se seleccionan por nombre exacto y no forman un barrido exhaustivo.
+Las ejecuciones primarias registran \texttt{split\_seed} y \texttt{model\_seed}. En las particiones por día y por fichero exacto, la semilla de partición se registra como 42 y la especificación indica que no interviene en la selección. La MAIN usa 42/42. La escalera mantiene 42/42 y subconjuntos anidados. El estudio de estabilidad fija \texttt{split\_seed=42}, un millón de filas y $1\,324\,741$ pasos, y cambia \texttt{model\_seed=42--46}. Los cuatro holdouts se seleccionan por nombre exacto y no forman un barrido exhaustivo.
 
 Cada configuración conserva hashes de filas, etiquetas, fuentes, caché y perfil. Así se puede verificar que cambiar \texttt{model\_seed} no alteró la partición y que un alias reutiliza exactamente la ejecución física declarada.
 
@@ -103,14 +99,14 @@ Una ejecución primaria aceptable conserva como mínimo:
 
 \begin{itemize}[leftmargin=*]
     \item configuración y resultados: \texttt{config.json} y \texttt{metrics.json};
-    \item entorno y tiempos: \texttt{environment.json}, \texttt{timings.json} y \texttt{run\_summary.json};
-    \item monitorización y escalares TensorBoard exportados;
-    \item modelo, escalador, percentiles y nombres de características;
-    \item predicciones o evidencia suficiente para validación directa;
+    \item entorno, tiempos y monitorización: \texttt{environment.json}, \texttt{timing.json}, \texttt{system\_metrics.csv} y \texttt{monitoring.json};
+    \item modelo, escalador, nombres de características y \texttt{predictions.npz};
     \item \texttt{artifact\_manifest.json} y sumas SHA-256.
 \end{itemize}
 
-Los trabajos auxiliares enlazan la MAIN física y los hashes exactos de los artefactos que consumen. El control de etiquetas barajadas permanece en un grupo separado y nunca se agrega como rendimiento MAIN. Los valores de una métrica no definida se conservan como nulos; no se sustituyen por cero.
+QRDQN añade percentiles de entrenamiento, escalares TensorBoard y \texttt{run\_summary.json}. Random Forest añade importancias de características en JSON y CSV.
+
+Los trabajos auxiliares que dependen de MAIN enlazan su ejecución física con el SHA-256 del manifiesto y registran los hashes de los insumos que consumen. El control de etiquetas barajadas usa la partición fija y se conserva por separado. Los valores de una métrica no definida se conservan como nulos.
 
 \section{Exportación y recuperación}
 

@@ -30,10 +30,6 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --all-extras
 
-      - name: Check Canonical Schema Dimension
-        run: |
-          uv run python -c "from src.canonical_schema import FEATURES_CANON; assert len(FEATURES_CANON) == 76, 'Invalid schema length'"
-
       - name: Run Tests
         run: uv run pytest tests/
 

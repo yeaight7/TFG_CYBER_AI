@@ -3,8 +3,8 @@ TFG_CYBER_AI — Notice of license scope and third-party data attribution
 
 1. Original work
    The ORIGINAL code and documentation authored for this project (src/,
-   scripts/, tests/, lab/, docs/, experiments/, and the thesis texts under
-   memoria/ and report/) are licensed under the GNU Affero General Public
+   scripts/, tests/, docs/, experiments/, and the thesis text under
+   memoria/) are licensed under the GNU Affero General Public
    License v3.0 — see LICENSE. The AGPL-3.0 choice was made by the author
    for the original code; it is recorded here because it was previously
    undocumented in the repository.
@@ -28,5 +28,5 @@ TFG_CYBER_AI — Notice of license scope and third-party data attribution
    point 2 with respect to the underlying data.
 
 4. Thesis texts
-   The thesis documents (memoria/, report/) are the academic work of the
+   The Spanish thesis (memoria/) is the academic work of the
    author, provided in this repository for evaluation and reference.

@@ -5,7 +5,7 @@ Every numeric value plotted by this script is READ from a committed artifact
 (JSON / exported TensorBoard CSV / dataset CSV) -- no hand-typed metrics.
 Each figure writes a PDF (included by LaTeX) and a PNG (preview), plus an entry
 in memoria/figuras/figures_manifest.json recording its sources and the exact
-values plotted (gates G4/G7 of docs/thesis/THESIS_IMPROVEMENT_PLAN.md).
+values plotted. See docs/thesis/FIGURE_AUDIT.md for provenance and figure checks.
 
 Usage:
     uv run python scripts/make_thesis_figures.py               # all figures

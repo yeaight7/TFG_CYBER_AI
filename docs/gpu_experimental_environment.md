@@ -1,8 +1,6 @@
 # GPU Experimental Environment
 
-This is the maintained setup and operating guide for the final experiment campaign. It is provider-neutral: host rental, remote access, account, hostname, and mount details are operational choices and are not scientific-method fields.
-
-The campaign has not been executed yet. Commands in this guide prepare, validate, dry-run, execute, snapshot, and aggregate future evidence; they do not describe measured campaign results.
+Use this guide to prepare the compute environment, validate inputs, run the campaign and aggregate its evidence. Accepted measurements belong in the [results index](results.md).
 
 ## Scientific contract
 
@@ -17,7 +15,7 @@ The campaign has not been executed yet. Commands in this guide prepare, validate
 
 ## Fresh campaign MAIN versus historical MAIN
 
-`qrdqn_main_random_full_s42_m42` will be the fresh campaign MAIN: a new 3,000,000-timestep physical execution using the final GPU experimental environment, `split_seed=42`, and `model_seed=42`.
+`qrdqn_main_random_full_s42_m42` will be the fresh campaign MAIN: a new 3,000,000-timestep physical execution using the recorded compute environment, `split_seed=42`, and `model_seed=42`.
 
 The committed `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` is the historical MAIN. Its artifacts and metrics remain historical evidence. It is not the fresh campaign MAIN, not an alias target, and not one of the campaign's 22 new primary model-training executions. See [results.md](results.md) for measured historical results.
 
@@ -81,7 +79,7 @@ Bootstrap intervals measure fixed-test sampling precision for one trained model,
 
 ## Environment setup
 
-The locked Linux campaign environment uses Python 3.12, PyTorch 2.15.0+cu132, and SB3/sb3-contrib 2.9.2. Use a CUDA 13.2-compatible host and install the project environment from the lock.
+The locked Linux campaign environment uses Python 3.12, PyTorch 2.15.0+cu132, and SB3/sb3-contrib 2.9.2. Use a machine with a CUDA 13.2-compatible driver and install the project environment from the lock.
 
 ```bash
 git clone https://github.com/yeaight7/TFG_CYBER_AI.git
@@ -90,9 +88,9 @@ uv sync --locked --python 3.12
 source .venv/bin/activate
 ```
 
-Each run records the environment it actually uses. See [reproducibility.md](reproducibility.md) for dev extras and the earlier CUDA 13.0 comparison stack.
+Each run records its measured hardware and software environment. See the [recorded environments and dependency setup](reproducibility.md#gpu-experimental-environment).
 
-Materialise the eight curated official CSVs under `datasets/CICIDS2017/` and verify their hashes against [the repository dataset table](../README.md#provenance-and-integrity). Do not commit local raw datasets, generated caches, or provider credentials.
+Materialise the eight curated official CSVs under `datasets/CICIDS2017/` and verify their hashes against [the repository dataset table](reproducibility.md#curated-cicids2017-checksums). Keep raw datasets, generated caches and credentials outside version control.
 
 Keep the official campaign artifacts beneath the clone. Dataset/cache inputs and the external export destination remain configurable filesystem paths:
 
@@ -130,7 +128,7 @@ python scripts/benchmark_experimental_runtime.py \
   --thread-config 1:1 4:1 8:1 16:1
 ```
 
-Run the probe with the locked campaign environment to measure the real training path. To compare stacks, repeat it in the CUDA 13.0 reference environment on the same allocation:
+Run the probe with the locked campaign environment to measure the training path. To compare software stacks, repeat it in the CUDA 13.0 reference environment on the same machine:
 
 ```bash
 python scripts/benchmark_experimental_runtime.py --campaign-qrdqn --device auto \
@@ -142,7 +140,7 @@ This uses a seeded synthetic dataset, the frozen MAIN QRDQN profile, and 50,400 
 
 For a fixed trained model, append `--inference-run-dir <verified-model-run-dir>`. Add `--inference-observations <prepared-float32.npy>` to reuse an evaluation or Phase 2 input after its normal preprocessing. Use the same model and observation hashes for both stacks. Consider only parity-passing batch sizes and keep the default when the timing spread obscures the difference.
 
-The 15 primary QRDQN runs request 20,399,216 timesteps. SB3 rounds these to 20,399,600 steps across the runs, including 750,000 steps before learning begins, and makes 3,929,920 optimizer updates. Estimate the QRDQN loop time from the sum of warm-up steps, learned-policy steps, and updates divided by their respective measured rates. Then add preprocessing, evaluation, checkpointing, exports, the seven Random Forest runs, and five auxiliary jobs. Use native host timings for disk- and CPU-heavy work. The 200-quantile loss alone has 81,920,000 pairwise elements per update, so VRAM size and advertised FLOPS give limited information about campaign wall time.
+The 15 primary QRDQN runs request 20,399,216 timesteps. SB3 rounds these to 20,399,600 steps across the runs, including 750,000 steps before learning begins, and makes 3,929,920 optimizer updates. Estimate the QRDQN loop time from the sum of warm-up steps, learned-policy steps, and updates divided by their respective measured rates. Then add preprocessing, evaluation, checkpointing, exports, the seven Random Forest runs, and five auxiliary jobs. Measure disk- and CPU-heavy work on the machine used for the estimate. The 200-quantile loss alone has 81,920,000 pairwise elements per update, so VRAM size and advertised FLOPS give limited information about campaign wall time.
 
 ## Optional QRDQN smoke and run telemetry
 
@@ -183,7 +181,7 @@ python -m json.tool "$RUN_DIR/run_summary.json"
 column -s, -t < <(head -n 6 "$RUN_DIR/system_metrics.csv")
 ```
 
-On WSL2, CPU counts, RAM, cgroup limits, and filesystem capacity describe the Linux runtime allocation available to the experiment, not unallocated Windows host resources. The same rule applies to container-visible resources on a GPU provider.
+Interpret CPU counts, memory and storage according to the resources visible to the experiment process.
 
 ## Campaign dry-run and execution
 
@@ -277,9 +275,4 @@ python scripts/generate_campaign_figures.py \
   --output-dir /path/to/future-figures
 ```
 
-Aggregation rejects incomplete, corrupt, failed, historical-substitute, or provenance-incompatible evidence. Figure generation also refuses incomplete aggregates. Output must remain outside `memoria/` and `report/`; no thesis placeholder becomes complete until separately authorised work uses real validated campaign artifacts.
-
-## Compatibility and historical records
-
-- [runpod_main_experiment.md](runpod_main_experiment.md) is retained only as a historical compatibility pointer for the committed historical MAIN.
-- Historical artifacts keep their original environment and hardware metadata unchanged.
+Aggregation rejects incomplete, corrupt, failed, historical-substitute, or provenance-incompatible evidence. Figure generation also refuses incomplete aggregates. Output must remain outside the thesis source directory (`memoria/`); no thesis placeholder becomes complete until separately authorised work uses real validated campaign artifacts.

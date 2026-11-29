@@ -8,7 +8,9 @@ The final campaign uses Python 3.12, PyTorch 2.15.0+cu132, and SB3/sb3-contrib 2
 uv sync --locked --python 3.12
 ```
 
-Use `uv sync --locked --all-extras` for development and tuning tools. The [GPU environment guide](gpu_experimental_environment.md) covers the campaign and artifact workflow. Per-run environment metadata records the installed packages, hardware, host driver, CUDA runtime, and storage alongside the input and artifact hashes.
+Use `uv sync --locked --extra dev` for tests and lint. The original campaign dependency files, including the exploratory tuning extra, are available at revision `529d6f8`. The [GPU environment guide](gpu_experimental_environment.md) covers the campaign and artifact workflow. Per-run environment metadata records the installed packages, hardware, host driver, CUDA runtime, and storage alongside the input and artifact hashes. Use the original run’s recorded revision and environment for exact historical replay.
+
+The archived MAIN attempt for campaign `final-experiment-v1-20261128T163450Z` records an AMD EPYC 9575F CPU, an NVIDIA RTX PRO 6000 Blackwell Workstation Edition GPU, PyTorch 2.15.0+cu132 and CUDA 13.2 in `environment.json`. Consult the environment of each attempt when interpreting hardware or timing.
 
 For pip-only installations, run `python -m pip install -r requirements.txt` with Python 3.12. The file lists locked runtime dependencies. Regenerate it after updating `uv.lock`:
 
@@ -21,7 +23,7 @@ uv export --locked --format requirements-txt --no-emit-project --no-default-grou
 
 For a same-host comparison, create an isolated environment from the `pyproject.toml` and `uv.lock` at commit `baa7257`. That revision pins Python 3.12, PyTorch 2.12.1+cu130, and SB3/sb3-contrib 2.8.0. Use its Python interpreter to run the benchmark from the current checkout. Keep the checkpoint, prepared observations, runtime options, and FP32 matmul precision consistent across comparisons.
 
-Both stacks completed QRDQN smoke updates on the RTX 5090 Laptop GPU under WSL and produced identical actions from the fixed checkpoint. Short throughput measurements overlapped between stacks. Measure throughput on the selected native GPU for the allocation estimate.
+Both stacks completed the QRDQN smoke test on a GeForce RTX 5090 Laptop GPU and produced identical actions from the fixed checkpoint. The short throughput measurements overlapped.
 
 PyTorch 2.15 publishes CUDA 13.2 wheels for Python 3.12. Use NVIDIA's CUDA compatibility guidance when checking the actual host driver. [PyTorch release notes](https://github.com/pytorch/pytorch/releases/tag/v2.15.0) · [PyTorch wheel index](https://download.pytorch.org/whl/cu132/torch/) · [NVIDIA CUDA 13.2.2 release notes](https://docs.nvidia.com/cuda/archive/13.2.2/cuda-toolkit-release-notes/index.html)
 
@@ -43,7 +45,9 @@ The committed historical MAIN environment remains recorded in:
 runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/environment.json
 ```
 
-That artifact records the original RunPod execution and its measured hardware/software metadata. It is evidence for the historical MAIN only; it does not verify or constrain the future campaign host.
+Git checks out the four manifest-backed JSON files in this historical MAIN with CRLF on all platforms, matching their checksums. Other runs retain their own declared integrity contracts.
+
+That run used a machine with an NVIDIA GeForce RTX 3090 Ti and Linux. The artifact records Python 3.12.11, PyTorch 2.12.1+cu130, CUDA 13.0 and SB3/sb3-contrib 2.8.0.
 
 ## PyTorch Advisory Handling
 
@@ -59,38 +63,48 @@ Repository scan status:
 
 ## Preprocessing: training vs Phase-2 inference
 
-Training and the internal CICIDS2017 test evaluation use **StandardScaler only, with no clipping**: `src/train_rl_defender.py` computes the `p0.5 / p99.5` train percentiles and persists them, but the model is fit and evaluated on un-clipped, standardized features.
+Training and the internal CICIDS2017 test evaluation use **StandardScaler only, with no clipping**: `src/qrdqn_experiment.py` computes the `p0.5 / p99.5` train percentiles and persists them, but the model is fit and evaluated on un-clipped, standardized features.
 
-Phase-2 offline inference (`scripts/predict_real_traffic_v2.py`) optionally adds **percentile clipping** (to the persisted train percentiles) and **z-score clipping** (`--clip-z`, e.g. `10.0`) around that same persisted scaler. These are a **deliberate inference-time domain-shift mitigation** for out-of-distribution lab traffic (extreme `|z|` values), not part of the training preprocessing.
-
-Implication: a Phase-2 run that uses `--percentiles` / `--clip-z` applies a transform the model did not see at train time, so its metrics are **not byte-for-byte comparable** with the internal CICIDS2017 test metrics. For a strictly comparable Phase-2 run, omit `--percentiles` and `--clip-z` (matching the un-clipped training preprocessing). The MAIN Phase-2 artifact (`runs/phase2/P2v2_pred_20260610_161231_MAIN/`) used `--clip-z 10.0`, recorded in its `config.json`. In practice the operator observed training and lab-inference accuracy to be close (~0.98–0.99), so the clipping was retained as-is; this paragraph documents the asymmetry rather than hiding it.
+The fresh campaign Phase 2 entry uses the fresh MAIN's saved percentile bounds before scaling and the configured z-score clipping after scaling. The standalone historical inference path uses the supplied train-percentile file when requested. The historical [labeled Phase 2 config](../runs/phase2/P2v2_pred_20260610_161231_MAIN/config.json) records its clipping settings. Changing clipping changes the features presented to the policy. Even with identical transforms, the internal CICIDS2017 partition and the labeled lab capture remain separate evaluation populations.
 
 ## Dataset attribution, terms, and provenance
 
-- **CICIDS2017** — Canadian Institute for Cybersecurity (CIC), University of New Brunswick. Official page: <https://www.unb.ca/cic/datasets/ids-2017.html>. The dataset is provided for **research use** and requires **citation/attribution**; redistribution is not explicitly granted. The curated CSVs in `datasets/CICIDS2017/` (git LFS) are a reproducibility convenience (this repo's derivative after pre-ingestion column removal); per-file SHA-256 hashes are in `README.md` (§ Provenance and integrity). Prefer fetching from the official source where possible, and cite CIC/UNB in any derived work.
-- **NSL-KDD** (legacy) was **removed** from the repository on 2026-06-27 (decision D-8): `datasets/nsl_kdd/` and `models/rf_nslkdd.joblib` are no longer tracked and are now gitignored. The adapter `src/load_nsl_kdd.py` is kept for historical reference only (Phase-1 benchmark); it is not part of the current CICIDS2017 + Phase-2 model path.
+CICIDS2017 is attributed to the Canadian Institute for Cybersecurity, University of New Brunswick. Consult the [project notice](../NOTICE) and [original dataset terms](https://www.unb.ca/cic/datasets/ids-2017.html). The repository contains the curated flow CSVs under Git LFS. Original exports are kept locally. Historical NSL-KDD benchmark notes are in the [experiment archive](../experiments/nslkdd_experiments.md).
 
-## Git history note (institutional email)
+### Curated CICIDS2017 checksums
 
-Commits **before 2026-06-27** were authored with an institutional email (`…@al.uloyola.es`). Going forward, commits use the author's GitHub `noreply` address (decision D-6). Per D-6 the existing history is **accepted and not rewritten** (no `git filter-repo` / force-push): the historical address remains in past commits by design, documented here rather than scrubbed.
+These SHA-256 values identify the curated inputs used in this project. The upstream CSVs have different columns and hashes.
 
-## Continuous integration: what CI does and does not verify
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `Monday-WorkingHours.pcap_ISCX.csv` | 176,927,918 | `852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34` |
+| `Tuesday-WorkingHours.pcap_ISCX.csv` | 135,078,995 | `52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851` |
+| `Wednesday-workingHours.pcap_ISCX.csv` | 225,166,395 | `893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a` |
+| `Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv` | 52,023,263 | `d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d` |
+| `Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv` | 83,102,436 | `6bcda3857c2504676034e3ea57762d38393cc734cb377a726bd5cb153961b1b5` |
+| `Friday-WorkingHours-Morning.pcap_ISCX.csv` | 58,316,725 | `53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000` |
+| `Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv` | 76,906,168 | `ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b` |
+| `Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv` | 77,123,859 | `6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee` |
 
-CI (`.github/workflows/ci.yml`) runs on Python **3.12** (matching the MAIN training environment, `environment.json` 3.12.11), installs the locked dependencies with `uv sync --locked --all-extras`, and runs the unit tests, the canonical-schema dimension check, and Ruff. The uv download/build store is cached (`enable-cache: true`) to reuse PyTorch and CUDA wheels across runs.
+Verify locally with `sha256sum datasets/CICIDS2017/*.csv` (or `Get-FileHash -Algorithm SHA256`).
 
-**What CI cannot verify:** the byte-identical **SHA-256 of the fixed seed-42 test partition** (`runs/cicids2017/test_partition_reference_seed42.json`) can only be checked against the real CICIDS2017 CSVs, which live in **git LFS and are not pulled in CI** (large, and gated by dataset terms). So the reproducibility hash is a **local** check.
+## Verification
 
-**What CI does verify (the split/hash logic, on synthetic data):** `tests/test_load_cicids2017.py` exercises split determinism and invariants without the real dataset — `test_nested_prefix_indices_deterministic`, `test_train_max_rows_keeps_test_set_identical`, `test_scale_true_refits_on_subsample`, and `test_sha256_of_array_stable`. These run in CI, so a regression in the partition/scaler/hashing logic would be caught even though the real-data hash is not recomputed.
+CI installs the locked development environment on Python 3.12, runs pytest and runs Ruff. Synthetic CSV fixtures exercise the schema, seed-controlled splits, raw/cache parity, nested train sets and train-only scaling.
 
-**To verify the real-data hash locally:** `git lfs pull`, then run
+To reproduce the training-size protocol locally, materialize the curated LFS files and run `uv run python scripts/verify_fixed_test_split.py`. This optional command checks that taking a subset of the training rows leaves the test split intact. Campaign recording, resume and scientific validation use the campaign’s own configuration, run manifests and recorded observations.
 
-```bash
-python scripts/verify_fixed_test_split.py            # counts + SHA-256 + scaler match
-python scripts/verify_fixed_test_split.py --skip-count-check   # hash/scaler only (still needs the CSVs)
-```
+### Why the seed-42 reference differs from the campaign
 
-## Thesis language: canonical source (ES) vs translation (EN)
+The June [seed-42 manifest](../runs/cicids2017/test_partition_reference_seed42.json) records the code at `02b1fd28`, where the random-split loader sorted the CSVs by filename. The campaign baseline at `529d6f8` reads the same files in weekday order before the stratified split. Both have 566,149 test labels, including 111,529 attacks. Assigning the same shuffled indices to differently ordered inputs selects different observations.
 
-`memoria/` (Spanish) is the **canonical** thesis — it is the most complete and current version (the defended document) and carries all audit-remediation corrections. `report/` (English) is a **secondary translation** that is re-synced *after* the Spanish source is corrected. When the two disagree, `memoria/` is authoritative.
+| Source order | Unscaled 566,149-row test observation SHA-256 |
+| --- | --- |
+| Alphabetical (June reference) | `cb175377f462672b3aeb3ad3dd8bff3ab506d8663755cb336d40f3ef9765035b` |
+| Official weekday order (local campaign baseline and cleanup) | `4547bef30001d8bc2c92a4c95885a07e7b60be31d908045d6c4c65931ff4d9d3` |
 
-As of the Phase-4 remediation, `memoria/` adds the Resultados, Discusión, Limitaciones and Consideraciones éticas chapters and the gamma=0 / hyperparameter-provenance / mask-constant-on-CICIDS / closed-lab-Phase-2 corrections. The English `report/` re-sync of these items is pending.
+The archived fresh MAIN from campaign `final-experiment-v1-20261128T163450Z` (logical run `qrdqn_main_random_full_s42_m42`, attempt 1) records the same test observation hash as the weekday-order reproduction. Its `config.json` records the eight source CSVs, `main-v1`, split and model seeds 42, and the `canonical_unscaled_v1` hash contract. Its test label hash is `f447be3b9d7da083ef953e38534408b6db03635e5bb8aae8f1f8173c0aa876b2`, which also matches the June reference.
+
+The June hashes document the historical protocol. The campaign’s direct validation uses its own fresh MAIN as the reference. For matched QRDQN and Random Forest pairs the existing aggregation checks compare the two runs’ test hashes. Day splits, targeted holdouts and the Phase 2 capture use their own inputs. The historical difference requires no migration, training repeat or change to run status.
+
+The [Spanish thesis build checklist](thesis/FINALIZATION_REGISTER.md) covers the PDF and its evidence. Retired training commands, the NSL-KDD adapter and tuning tools remain available at revision `529d6f8`. Research notes and drafts are recoverable from Git history.

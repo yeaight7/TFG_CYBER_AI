@@ -1,7 +1,8 @@
-# docs/thesis/
+# Thesis preparation
 
-Planning and tracking documents for the improvement of the canonical Spanish thesis (`memoria/`).
+- [Canonical Spanish source](../../memoria/memoria.tex) and [downloadable PDF](../../memoria/memoria.pdf)
+- [Finalization register](FINALIZATION_REGISTER.md) for open work, evidence boundaries and submission checks
+- [Figure audit](FIGURE_AUDIT.md) for historical inputs, planned replacements and visual checks
+- [Defense resources](../defensa/README.md)
 
-- [THESIS_IMPROVEMENT_PLAN.md](THESIS_IMPROVEMENT_PLAN.md) — phased plan & live execution tracker (phases F0–F13, verification gates, honesty invariants, deferred-GPU register). **Start here to resume work**: follow its "HOW TO RESUME" header.
-
-Related: `docs/audits/` (read-only audit history), `docs/results.md` (ground-truth metrics), `docs/reproducibility.md` (environment/build notes).
+The working manuscript uses the LaTeX `report` class, biblatex with Biber, and a manual glossary table. The system design and experimental protocol are separate chapters. The degree, tutor and acknowledgements were confirmed in July 2026. The author will adjust the cover date manually if needed.
