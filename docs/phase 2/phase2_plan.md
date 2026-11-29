@@ -8,7 +8,7 @@ offline evaluation.
 
 ## Inputs and provenance
 
-The historical evaluation used two million labelled flows derived from packets
+The June development evaluation of this TFG used two million labelled flows derived from packets
 captured in an isolated, operator-controlled home lab. The labels represent
 the operator's intent. The result measures performance on that particular
 capture. The flow CSV is local and ignored by Git. See the
@@ -40,6 +40,8 @@ The immutable [historical run configuration](../../runs/phase2/P2v2_pred_2026061
 records the capture's original filename. A replay produces its own run ID.
 
 ## Evaluate the fresh campaign model
+
+The final campaign is `final-experiment-v1-20261128T163450Z`.
 
 Follow the [campaign guide](../gpu_experimental_environment.md#campaign-dry-run-and-execution)
 to pass the local flow CSV and its SHA-256 to the campaign runner. The Phase 2

@@ -1,14 +1,14 @@
-# CICIDS2017 + QRDQN Historical Evidence and Future Protocol
+# CICIDS2017 + QRDQN Development Evidence and Final Protocol
 
 This document archives the committed CICIDS2017 training, validation, and Phase 2-facing runs built around the current QRDQN pipeline.
 
-> **Historical MAIN:** `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` is the project's committed historical result (full data, fixed 566,149-row test partition, 3,000,000 timesteps). It is not the future fresh campaign MAIN. Runs C01–C03 are **pre-design probes** — exploration runs from before the experimental design was fixed — and have been archived under `runs/archive/cicids2017/`. They are not official results and their metrics are not comparable to the historical MAIN's fixed test partition.
+> **Development test.** `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` used the full dataset, a fixed 566,149-row test partition and 3,000,000 timesteps. Runs C01–C03 explored other settings during development. Their archived records are under `runs/archive/cicids2017/` and their test partitions differ.
 
 > **Hyperparameter provenance:** the MAIN hyperparameters (`gamma=0.0`, `net_arch=[1024,1024,512]`, `n_quantiles=200`, `lr=5e-5`, `gradient_steps=20`, 3M steps) were set manually. The [exploratory Optuna probe](https://github.com/yeaight7/TFG_CYBER_AI/blob/529d6f8/src/tune_hparams.py) used a search space that excluded those settings. The frozen campaign profile is defined in [the experiment profiles](../src/experiment_profiles.py).
 
-## Approved future protocol
+## Final protocol
 
-The locked future campaign is defined by [`final_experiment_campaign.json`](final_experiment_campaign.json) and operated through [the GPU operating guide](../docs/gpu_experimental_environment.md). It contains:
+The locked final campaign `final-experiment-v1-20261128T163450Z` is defined by [`final_experiment_campaign.json`](final_experiment_campaign.json) and operated through [the GPU operating guide](../docs/gpu_experimental_environment.md). It contains:
 
 - a fresh 3,000,000-timestep campaign MAIN, separate from all historical evidence;
 - a full 3,000,000-timestep Monday–Wednesday to Thursday–Friday QRDQN run;
@@ -18,7 +18,7 @@ The locked future campaign is defined by [`final_experiment_campaign.json`](fina
 - Random Forest full-random, 1M-random, and full-day runs;
 - five separate auxiliary jobs: direct validation, bootstrap confidence intervals, duplicate analysis, shuffled-label validation, and fresh-MAIN Phase 2 inference.
 
-This is exactly 22 new primary model-training executions, five auxiliary jobs, two aliases, and 24 logical primary-training result points. No new campaign result is reported in this document until checksum-validated artifacts exist.
+This is exactly 22 new primary model-training executions, five auxiliary jobs, two aliases, and 24 logical primary-training result points. Validated campaign results are indexed in [results.md](../docs/results.md).
 
 The four holdouts are a targeted four-holdout generalisation study, not exhaustive eight-fold leave-one-CSV-out, and are not claimed to be the only CICIDS2017 files containing attacks. The seed block measures **seed sensitivity under a fixed 1M-row / 1,324,741-timestep budget**; it is not variance of the 3M fresh campaign MAIN.
 
@@ -65,7 +65,7 @@ The CICIDS2017 + QRDQN branch is the maintained Phase 1 baseline because it intr
 | C01 full | `C01_qrdqn_cicids2017_canonical_full_20260212_200218` | 250,000 | 100,000 | random | `tp=1.5, fp=-1.0, fn=-5.0, om=0.0` | `0.99618` | `0.99980` | `0.99628` | First larger random-split run showing the approach scaled cleanly. |
 | C02 fast | `C02_qrdqn_cicids2017_canonical_fast_random_20260223_181122` | 100,000 | 10,000 | random | `tp=1.5, fp=-1.0, fn=-5.0, om=0.0` | `0.9766` | `0.99959` | `0.98123` | Faster preset retained strong attack recall while trading off some benign recall. |
 | C03 full | `C03_qrdqn_cicids2017_canonical_full_random_20260223_232439` | 500,000 | 100,000 | random | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` | `0.99859` | `0.99945` | `0.99876` | Strongest pre-design probe (not official); measured on a 100,000-row capped test set with a distorted class mix — not comparable to MAIN's fixed test partition. |
-| MAIN full | `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` | 2,830,743 | 3,000,000 | random | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` | `0.99381` | `0.99536` | `0.98445` | Completed full-data canonical main experiment (max_rows=null, seed 42, NVIDIA GeForce RTX 3090 Ti). Its 566,149-row test set is the historical reference benchmark; not comparable to the smaller capped C01-C03 test sets. |
+| MAIN full | `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` | 2,830,743 | 3,000,000 | random | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` | `0.99381` | `0.99536` | `0.98445` | Completed full-data canonical main experiment (max_rows=null, seed 42, NVIDIA GeForce RTX 3090 Ti). The test has 566,149 rows. C01–C03 used smaller capped test sets. |
 
 ## Strongest Pre-Design Probe (C03, not official)
 

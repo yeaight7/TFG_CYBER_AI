@@ -37,9 +37,9 @@ Future per-row `runs/**/predictions*.csv` exports and downloaded `.tar.gz` bundl
 
 After each validated physical campaign run, the generic filesystem exporter copies the complete sealed run directory outside the repository and creates a verified per-run `.tar.gz` plus SHA-256 sidecar. The copy includes Git, Git LFS, ignored, untracked, checkpoint, TensorBoard, log, monitoring, and prediction outputs because the complete physical run directory is the source. This is manual download/recovery convenience, not proof of off-host or independent durability; a same-filesystem sibling destination is valid. A mounted volume, network share, or other mounted external destination works through the same filesystem-path interface.
 
-## Historical MAIN environment
+## Environment of the June development test
 
-The committed historical MAIN environment remains recorded in:
+The June development test recorded its hardware and software in the following file.
 
 ```text
 runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/environment.json

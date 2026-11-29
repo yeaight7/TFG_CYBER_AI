@@ -11,11 +11,25 @@ This document summarises **artifact-backed** results currently present under `ru
 
 ## Final campaign evidence
 
-Campaign `final-experiment-v1-20261128T163450Z` completed with 22 primary training executions, five auxiliary jobs and two aliases. Its 3,000,000-timestep MAIN is `qrdqn_main_random_full_s42_m42`. The [campaign summary](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/campaign_summary.json) records completion and aggregate checksums. See the [accepted run artifacts](../runs/final_campaign/final-experiment-v1-20261128T163450Z/), [validated aggregates](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) and [generated quantitative figures](../memoria/figuras/final_campaign/).
+Campaign `final-experiment-v1-20261128T163450Z` completed with 22 primary training executions, five auxiliary jobs and two aliases. The manuscript calls its full-random-partition QRDQN “QRDQN principal”. Its 3,000,000-timestep training record is `qrdqn_main_random_full_s42_m42`. The [campaign summary](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/campaign_summary.json) records completion and aggregate checksums. See the [accepted run artifacts](../runs/final_campaign/final-experiment-v1-20261128T163450Z/), [validated aggregates](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) and [generated quantitative figures](../memoria/figuras/final_campaign/).
 
 The four CSV holdouts form a targeted generalisation study. The model-seed block measures sensitivity at a fixed 1M-row and 1,324,741-timestep budget. See the [GPU operating guide](gpu_experimental_environment.md) for the matrix and operating contract.
 
-The numerical results below describe historical runs. The June MAIN is `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655`. The NSL-KDD section summarizes the earlier experiment notes. Integration of the November campaign into the Spanish manuscript is tracked in the [thesis finalization register](thesis/FINALIZATION_REGISTER.md).
+The manuscript uses the following names. The JSON and CSV tables in the aggregate directory link each measurement to its original training or evaluation record.
+
+| Name in the manuscript | Archived aggregate or specification |
+|---|---|
+| Configuración de QRDQN | Fixed hyperparameter profile `main-v1` in the experimental specification |
+| QRDQN principal · partición aleatoria completa | `main.json` |
+| Partición por días | `day_split.json` |
+| Cuatro capturas reservadas | `targeted_holdouts.json` |
+| Comparación con Random Forest | `qrdqn_vs_rf.csv` |
+| Tamaño de entrenamiento · semilla del modelo | `size_ladder.json` and `seed_sensitivity.json` |
+| Inferencia en la captura de laboratorio | `phase2_fresh_main.json` |
+
+The final campaign supplies the results reported in the current Spanish manuscript. See the [figure audit](thesis/FIGURE_AUDIT.md) and [thesis finalization register](thesis/FINALIZATION_REGISTER.md).
+
+The following sections retain measurements from development runs and link to the campaign aggregates where relevant. The NSL-KDD section summarizes the earlier experiment notes.
 
 ## Current Code Defaults vs Historical Run Settings
 
@@ -32,15 +46,15 @@ REWARD_CONFIG = {
 
 ## CICIDS2017 Training Runs
 
-The committed June MAIN is the historical full-data baseline. The earlier `C0x` runs are pre-design probes and are retained below as historical context.
+The June run used the full dataset during development. The earlier `C0x` runs are pre-design probes.
 
-### Historical MAIN
+### June development run
 
 | Run | Train/test rows | Timesteps | Split | Accuracy | Recall attack | F1 attack | Reward config |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **MAIN full** | 2,264,594/566,149 | 3,000,000 | random (fixed test) | **0.99381** | **0.99536** | **0.98445** | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` |
+| `MAIN` (June) | 2,264,594/566,149 | 3,000,000 | random (fixed test) | **0.99381** | **0.99536** | **0.98445** | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` |
 
-### Historical Main Committed Run (full data)
+#### Archived configuration
 
 | Field | Value |
 |---|---|
@@ -94,14 +108,14 @@ Operational metrics (derived from the confirmed test confusion matrix `tn=451,63
 | Accuracy | `0.99381` | `[0.99360, 0.99401]` |
 
 The [bootstrap artifact](../runs/validation/bootstrap_ci_seed42.json) records the
-saved MAIN model's SHA-256 and an end-to-end replay whose confusion matrix
+saved June model's SHA-256 and an end-to-end replay whose confusion matrix
 matched `(451631, 2989, 518, 111011)`. The replay used the
 [historical `--from-model` interface](https://github.com/yeaight7/TFG_CYBER_AI/blob/1473ecb/scripts/bootstrap_ci.py).
 The intervals quantify test-set sampling precision for this fixed model. The
 bootstrap holds the stratified class totals fixed (N⁻=454,620 benign,
 N⁺=111,529 attack).
 
-### Historical pre-design probes (C0x) — not part of the official trunk
+### Historical pre-design probes (C0x)
 
 These exploratory probes predate the fixed experimental design. They used
 different `max_rows` and timesteps, and C01/C02 used a different false-positive
@@ -118,7 +132,7 @@ The `Rows` column lists total rows loaded before the split (the historical `max_
 
 #### C03 (best historical probe)
 
-C03 used `max_rows=500000`; its 100,000-row test set has a distorted class mix (benign rate ≈0.434) and is NOT comparable with the main run's 566,149-row test set (benign rate ≈0.803).
+C03 used `max_rows=500000`. Its 100,000-row test set has a benign rate of about 0.434. The June development run used a 566,149-row test set with a benign rate of about 0.803. The different test populations prevent direct comparison.
 
 | Field | Value |
 |---|---|
@@ -151,9 +165,10 @@ The final campaign varied the training-set size using `--train-max-rows` after
 the split and recorded test observation and label hashes in the training
 configuration for each ladder run. Timesteps scaled proportionally with train size.
 
-The June benchmark and the current protocol use different CSV orders. Their
-566,149 test labels have the same hash and class counts, but the test observations
-differ. The historical MAIN config predates observation hashes. See the
+The June development run used alphabetical CSV order. The final campaign used
+weekday order. Their 566,149 test labels have the same hash and class counts.
+The order change produces different test observations. The June configuration
+predates observation hashes. See the
 [reproduction details and full hashes](reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign).
 
 These results are an **internal CICIDS2017 benchmark only** — random stratified split with a fixed held-out test partition. They are not comparable to, and must not be mixed with, the Phase 2 offline-inference results, which measure distribution shift on operator-generated lab traffic (real captured packets, closed home lab; limited external validity).
@@ -254,7 +269,7 @@ Artifact:
 
 This later artifact shows that Phase 2 behaviour is sensitive to configuration and run conditions, which is exactly why documentation must cite the specific run artifact.
 
-### Labeled Lab-Capture Artifact (main model)
+### June lab-capture development run
 
 Artifact:
 
@@ -294,7 +309,7 @@ NSL-KDD remains historical benchmarking material only.
 
 ### Training
 
-- `runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/` (official run)
+- `runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/` (June development run)
 - Historical pre-design probes (C0x):
   - `runs/archive/cicids2017/C01_qrdqn_cicids2017_canonical_smoke_20260212_195959/`
   - `runs/archive/cicids2017/C01_qrdqn_cicids2017_canonical_full_20260212_200218/`
@@ -318,30 +333,30 @@ NSL-KDD remains historical benchmarking material only.
 - `models/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655.zip`
 - `models/rf_cicids2017_canonical_20260628_024735.joblib`
 
-## Random Forest Baseline
+## Random Forest development runs
 
-The supervised Random Forest baseline uses canonical observations, scaling
-and `class_weight="balanced"`. Its **Random Split** records the same seed
-and class counts as historical MAIN. The **Day Split** uses the same
+The supervised Random Forest development runs use canonical observations, scaling
+and `class_weight="balanced"`. The **Random Split** records the same seed
+and class counts as the June QRDQN development run. The **Day Split** uses the same
 Mon/Tue/Wed → Thu/Fri file groups as QRDQN Check C. The committed RF run is
 `rf_cicids2017_canonical_20260628_024735` (`config.json` and
 `metrics.json` per sweep).
 
-The historical baseline records three balanced/scaled sweeps across the canonical
+The archived run records three balanced/scaled sweeps across the canonical
 schema. The retained configurations record the historical splits. See the
 [campaign guide](gpu_experimental_environment.md) for the maintained
 per-execution workflow.
 
-1. **Random Split (full)** — the saved configuration uses the same seed-42 random split protocol as MAIN. Its test contains **566,149 rows (benign 454,620 / attack 111,529)**. The historical configurations predate persisted per-run split hashes.
+1. **Random Split (full)** — the saved configuration uses the same seed-42 random split protocol as the June QRDQN run. Its test contains **566,149 rows (benign 454,620 / attack 111,529)**. The historical configurations predate persisted per-run split hashes.
 2. **Day Split** — train on Mon/Tue/Wed CSVs (1,668,530 rows), test on Thu/Fri CSVs (1,162,213 rows) — **identical to QRDQN Check C's partition**.
 3. **Leave-One-Out (Wednesday test)** — train on 7 CSVs (2,138,040 rows), test on Wednesday (692,703 rows). No QRDQN counterpart artifact committed → RF-only.
 
 Per-sweep artifacts are in [baseline_random_forest_comparison](../runs/cicids2017/baseline_random_forest_comparison/).
 
-### Baseline Metrics (balanced/scaled, `rf_cicids2017_canonical_20260628_024735`)
+### Archived metrics (balanced/scaled, `rf_cicids2017_canonical_20260628_024735`)
 
 | Split | Test rows | Accuracy | F1 Attack | Precision Attack | Recall Attack | Notes |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Random | 566,149 | 0.99872 | 0.99676 | 0.99501 | 0.99853 | Same seed and class counts as historical MAIN (F1 attack 0.98445). No per-run row hashes were recorded. |
+| Random | 566,149 | 0.99872 | 0.99676 | 0.99501 | 0.99853 | Same seed and class counts as the June QRDQN run (F1 attack 0.98445). No per-run row hashes were recorded. |
 | Day Split | 1,162,213 (Thu+Fri) | 0.76913 | 0.15005 | 0.96473 | 0.08135 | **Same partition as QRDQN Check C** (train Mon–Wed). Directly comparable: QRDQN Check C recall attack 0.52954 / F1 0.62578 — RF attack recall collapses far more under day-shift. |
 | Leave-One-Out | 692,703 (Wed) | 0.63782 | 0.01427 | 0.98482 | 0.00719 | Wednesday held-out; domain-shift stress. RF-only (no committed QRDQN LOO artifact). |

@@ -1,28 +1,28 @@
 \chapter{Protocolo experimental}
 \label{cap:protocolo-experimental}
 
-El protocolo distingue entre el diseño aprobado y la evidencia ya ejecutada. La especificación autoritativa de la campaña final es \path{experiments/final_experiment_campaign.json}; los artefactos históricos se conservan para contexto, pero no satisfacen una celda final por coincidencia aproximada. El perfil científico \texttt{main-v1} está congelado y la campaña no modifica arquitectura, recompensa, contrato canónico ni hiperparámetros MAIN.
+El diseño experimental fija la arquitectura, la función de recompensa, las características de entrada y los hiperparámetros de QRDQN. Los ensayos cambian la selección de datos, el número de pasos o la semilla según la pregunta que se estudia.
 
 \section{Preguntas experimentales}
 
 La campaña responde a siete preguntas ordenadas:
 
 \begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*]
-    \item ¿reproduce una MAIN fresca la capacidad de aprendizaje intradistribución del pipeline actual?;
-    \item ¿coinciden la evaluación persistida y una validación directa e independiente del modelo?;
-    \item ¿qué parte del resultado aleatorio puede asociarse a duplicados y cuánto cambia al separar días?;
-    \item ¿cómo varía el comportamiento al aumentar el tamaño de entrenamiento y su presupuesto proporcional?;
-    \item ¿cuánto cambia al variar solo la semilla del modelo sobre una partición fija?;
-    \item ¿qué sensibilidad aparece al retener cuatro escenarios dirigidos?;
-    \item ¿los patrones observados son específicos de QRDQN o también aparecen en Random Forest, y cómo se transfieren a la captura de laboratorio?
+    \item ¿Con qué precisión y sensibilidad detecta ataques QRDQN en una partición aleatoria de CICIDS2017?
+    \item ¿Coinciden la evaluación persistida y una reevaluación directa del mismo modelo sobre el mismo test?
+    \item ¿Qué parte del resultado aleatorio puede asociarse a duplicados y cuánto cambia al separar días?
+    \item ¿Cómo varía el comportamiento al aumentar el tamaño de entrenamiento y su presupuesto proporcional?
+    \item ¿Cuánto cambia al variar solo la semilla del modelo sobre una partición fija?
+    \item ¿Qué proporción de ataques se detecta en cada una de las cuatro capturas reservadas?
+    \item ¿Los patrones observados son específicos de QRDQN o también aparecen en Random Forest, y cómo se transfieren a la captura de laboratorio?
 \end{enumerate}
 
-La Figura~\ref{fig:campana-final} muestra las dependencias entre bloques. MAIN es a la vez experimento primario y fuente de los controles auxiliares; los alias reutilizan una ejecución física solo cuando la especificación declara identidad exacta.
+La Figura~\ref{fig:campana-final} reúne los ensayos. Los 15 entrenamientos de QRDQN y los siete de Random Forest cubren 24 puntos del diseño. El QRDQN principal, entrenado con toda la porción de entrenamiento de la partición aleatoria, aporta también el último punto de la escala de tamaños. El modelo de un millón de filas con semilla 42 aporta el primer punto del estudio de semillas.
 
 \begin{figure}[htbp]
 \centering
 \input{figuras/f18_campana_final}
-\caption[Visión general de la campaña experimental final]{Relación entre la MAIN fresca, la partición completa por días, la escalera de tamaños, la sensibilidad a semilla, los cuatro escenarios retenidos, las comparaciones RF y las validaciones auxiliares. Las flechas indican reutilización de artefactos o comparación emparejada, no resultados. Fuente: elaboración propia a partir de \path{experiments/final_experiment_campaign.json}.}
+\caption[Diseño de la evaluación experimental]{Diseño de la evaluación en CICIDS2017 según la especificación experimental. Las filas y las semillas se refieren al entrenamiento de QRDQN. Random Forest utiliza las mismas particiones en siete comparaciones. La Fase~2 evalúa el QRDQN principal sobre una captura de laboratorio.}
 \label{fig:campana-final}
 \end{figure}
 
@@ -30,7 +30,7 @@ La Figura~\ref{fig:campana-final} muestra las dependencias entre bloques. MAIN e
 
 La unidad es una fila de flujo. La Fase~1 emplea los ocho CSV de CICIDS2017 después de limpieza, mapeo binario y transformación al esquema canónico. La Fase~2 aplica el modelo final de forma offline a una captura etiquetada del laboratorio del autor. En ningún caso se actúa sobre una red ni se retroalimenta el entorno con la decisión.
 
-La composición por día de CICIDS2017 se mantiene como contexto del protocolo porque explica por qué una separación temporal modifica simultáneamente prevalencia y repertorio de ataques. La Figura~\ref{fig:composicion-dia} procede de conteos comprometidos, no de la futura campaña.
+La composición por día de CICIDS2017 se mantiene como contexto del protocolo porque explica por qué una separación temporal modifica simultáneamente prevalencia y repertorio de ataques. La Figura~\ref{fig:composicion-dia} procede de los conteos por día de los CSV curados.
 
 \begin{figure}[htbp]
 \centering
@@ -56,52 +56,52 @@ Para una ejecución dada, el orden es:
 
 La separación entre semillas evita que un estudio de estabilidad del modelo cambie inadvertidamente el test. Los identificadores de flujo, IP, tiempo y puertos específicos excluidos por el contrato canónico no se reintroducen desde la caché. Los controles de manifiesto y firma impiden reutilizar una caché creada con otro conjunto de fuentes o versión de esquema.
 
-\section{Perfil congelado \texttt{main-v1}}
+\section{Configuración de QRDQN}
 
-El perfil MAIN fija la representación de 152 dimensiones, la arquitectura \texttt{[1024,1024,512]}, 200 cuantiles, tasa de aprendizaje $5\times10^{-5}$, $\gamma=0$, 20 pasos de gradiente por ciclo y la recompensa \texttt{tp=1.5}, \texttt{fp=-2.0}, \texttt{fn=-5.0}, \texttt{omission=0.0}. La ejecución completa usa $3\,000\,000$ de pasos. Estos valores proceden del perfil congelado, cuya firma se registra en la especificación; no se vuelven a ajustar durante la campaña.
+La red recibe 152 valores de entrada, tiene tres capas ocultas de 1024, 1024 y 512 unidades, y estima 200 cuantiles por acción. Se fijaron una tasa de aprendizaje de $5\times10^{-5}$, $\gamma=0$ y 20 pasos de gradiente por ciclo. La recompensa asigna $1.5$ al ataque detectado, $-2.0$ al falso positivo, $-5.0$ al ataque omitido y $0.0$ al tráfico benigno permitido. La Tabla~\ref{tab:hiperparametros-main} recoge la configuración utilizada en los entrenamientos.
 
-La MAIN final \texttt{qrdqn\_main\_random\_full\_s42\_m42} usa el conjunto completo, partición aleatoria estratificada, \texttt{split\_seed=42}, \texttt{model\_seed=42} y $3\,000\,000$ de pasos. Es una ejecución fresca: la MAIN histórica de 2026 no se promueve ni se copia para ocupar esta celda.
+El QRDQN principal se entrenó durante $3\,000\,000$ de pasos con todas las filas de entrenamiento de la partición aleatoria estratificada. Se fijó en 42 tanto la semilla de partición como la del modelo.
 
-La referencia de junio de 2026 ordenaba los CSV por nombre antes de aplicar la partición aleatoria. El protocolo actual los ordena por día. Con la misma semilla y los mismos recuentos de etiquetas, los contenidos de prueba tienen hashes distintos. En la campaña, el registro de la MAIN coincide con la huella de los datos de prueba obtenida al reproducir el orden por día. Las parejas QRDQN y Random Forest se comparan sobre sus respectivos escenarios. La referencia histórica se conserva para reproducir su protocolo original.
+Para reproducir la partición hay que concatenar los CSV en el orden de los días. La semilla y los recuentos por clase pueden coincidir incluso cuando cambian los flujos seleccionados. El protocolo verifica la huella de las observaciones de prueba de cada pareja QRDQN--Random Forest (Anexo~\ref{cap:anexo-artefactos}).
 
-\section{Matriz primaria}
+\section{Comparaciones experimentales}
 
-\subsection{Partición aleatoria y día completo}
+\subsection{Partición aleatoria y partición por días}
 
-La MAIN usa una división aleatoria estratificada 80/20. Este diseño conserva la prevalencia aproximada y ofrece el punto intradistribución común para QRDQN y RF. Su objetivo es verificar capacidad de aprendizaje, no generalización externa.
+La partición aleatoria estratificada asigna el 80\,\% de las filas al entrenamiento y el 20\,\% a la prueba. Conserva aproximadamente la prevalencia de ataque y permite medir la capacidad de ambos modelos para reconocer flujos de la misma población.
 
-El contraste temporal \texttt{qrdqn\_day\_full\_s42\_m42} entrena con lunes, martes y miércoles y prueba con jueves y viernes. Usa el perfil completo y $3\,000\,000$ de pasos. Sustituye como evidencia temporal principal a la Comprobación~C histórica, que era una red proxy de $30\,000$ pasos.
+En la partición por días, los modelos se entrenan con el tráfico de lunes a miércoles y se evalúan con el de jueves y viernes. QRDQN mantiene la misma configuración y recibe $3\,000\,000$ de pasos.
 
 \subsection{Escalera de tamaños}
 
-La escalera mantiene la partición aleatoria y fija ambas semillas en 42. Incluye $100\,000$, $250\,000$, $500\,000$, $1\,000\,000$, $2\,000\,000$ de filas de entrenamiento y el conjunto completo. Los presupuestos son, respectivamente, $132\,474$, $331\,185$, $662\,370$, $1\,324\,741$, $2\,649\,482$ y $3\,000\,000$ de pasos. El punto completo es un alias de MAIN y no requiere una segunda ejecución física.
+La escalera mantiene la partición aleatoria y fija ambas semillas en 42. Incluye $100\,000$, $250\,000$, $500\,000$, $1\,000\,000$, $2\,000\,000$ de filas de entrenamiento y el conjunto completo. Los presupuestos son, respectivamente, $132\,474$, $331\,185$, $662\,370$, $1\,324\,741$, $2\,649\,482$ y $3\,000\,000$ de pasos. El punto de mayor tamaño reutiliza el entrenamiento del QRDQN principal.
 
-La curva permitirá describir eficiencia dentro de este protocolo. Como tamaño y pasos cambian juntos, no se interpretará como efecto causal puro del número de filas.
+La curva describe la respuesta conjunta a dos recursos que aumentan a la vez, el número de filas y los pasos.
 
 \subsection{Sensibilidad a la semilla del modelo}
 
-El estudio fija $1\,000\,000$ de filas, $1\,324\,741$ pasos y \texttt{split\_seed=42}. Solo cambia \texttt{model\_seed} entre 42, 43, 44, 45 y 46. El punto 42 es alias del peldaño de un millón. La salida final reportará la distribución y los puntos individuales, no solo una media.
+El estudio fija $1\,000\,000$ de filas, $1\,324\,741$ pasos y \texttt{split\_seed=42}. Solo cambia \texttt{model\_seed} entre 42, 43, 44, 45 y 46. El punto con semilla 42 reutiliza el modelo de un millón de filas de la escala de tamaños. La Tabla~\ref{tab:campana-semillas} recoge los puntos individuales.
 
-\subsection{Cuatro escenarios retenidos dirigidos}
+\subsection{Cuatro capturas reservadas}
 
-El estudio retiene exactamente cuatro CSV: Web Attacks, Infiltration, PortScan y DDoS. Cada QRDQN se entrena durante $1\,000\,000$ de pasos sobre los restantes CSV, con semillas de partición y modelo fijadas en 42. El propósito es cubrir escenarios de naturaleza distinta con un coste experimental controlado. No se presenta como leave-one-CSV-out exhaustivo de los ocho ficheros.
+Se eligieron cuatro de los ocho archivos de captura de CICIDS2017: Web Attacks, Infiltration, PortScan y DDoS. En cada ensayo se reservó un archivo completo para la prueba y se entrenó con los otros siete. Cada QRDQN recibió $1\,000\,000$ de pasos y utilizó la semilla de modelo 42. La identidad del archivo reservado determina la partición.
 
 \section{Random Forest emparejado}
 
-Random Forest utiliza la misma representación canónica, filas de entrenamiento, conjunto de prueba y métricas de cada contraste. La campaña incluye RF para la MAIN aleatoria completa, el punto aleatorio de un millón, la partición completa por días y los cuatro escenarios retenidos. No recibe presupuesto de pasos, pero sí un contrato de partición y semillas explícito.
+Random Forest utiliza la misma representación, las mismas filas de entrenamiento y prueba y las mismas métricas que QRDQN en siete comparaciones: la partición aleatoria completa, el subconjunto aleatorio de un millón de filas de entrenamiento, la partición por días y las cuatro capturas reservadas. El presupuesto en pasos se aplica únicamente a QRDQN.
 
-Esta línea base permite separar una dificultad del dominio de un efecto específico de QRDQN. Las comparaciones se realizarán por pares; no se mezclan con puntuaciones publicadas bajo otros filtros o particiones.
+Esta línea base permite separar una dificultad del dominio de un efecto específico de QRDQN. Las comparaciones verifican los hashes de la partición de cada pareja.
 
 \section{Controles auxiliares}
 
-La MAIN fresca alimenta cinco trabajos auxiliares:
+La campaña incluyó cinco trabajos auxiliares:
 
 \begin{itemize}[leftmargin=*]
     \item \textbf{validación directa}: recarga modelo y preprocesamiento, reproduce la partición y verifica predicciones y conteos;
     \item \textbf{bootstrap}: $10\,000$ remuestreos estratificados con semilla 12345 sobre el test fijo;
     \item \textbf{duplicados}: cuantifica duplicados internos y coincidencias exactas entre entrenamiento y prueba;
     \item \textbf{etiquetas barajadas}: control breve de $10\,000$ pasos que debe perder la señal predictiva cuando se destruye la relación con la etiqueta;
-    \item \textbf{Fase 2 fresca}: aplica MAIN, escalador y percentiles finales a la captura de laboratorio.
+    \item \textbf{evaluación de laboratorio (Fase~2)}: aplica a la captura el QRDQN principal con el escalador y los percentiles obtenidos en entrenamiento.
 \end{itemize}
 
 El \emph{bootstrap} no reentrena el modelo y no mide varianza entre semillas. El análisis de duplicados tampoco atribuye por sí mismo causalidad al rendimiento. Ambos se interpretan junto con los contrastes que cambian la distribución.
@@ -113,7 +113,7 @@ La Figura~\ref{fig:escalera-validacion} organiza las afirmaciones posibles. El n
 \begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{\input{figuras/f16_escalera_validacion}}
-\caption[Jerarquía de evaluación y generalización]{Jerarquía de evidencia: control intradistribución, separación por día, escenarios retenidos y transferencia a laboratorio. La sensibilidad a tamaño y semilla caracteriza estabilidad, pero no constituye por sí misma un nivel de validez externa. Fuente: elaboración propia.}
+\caption[Jerarquía de evaluación y generalización]{Jerarquía de evidencia: control intradistribución, partición por días, capturas reservadas y transferencia a laboratorio. La sensibilidad a tamaño y semilla caracteriza estabilidad, pero no constituye por sí misma un nivel de validez externa. Fuente: elaboración propia.}
 \label{fig:escalera-validacion}
 \end{figure}
 
@@ -125,25 +125,25 @@ Las curvas de entrenamiento describen optimización, no evaluación. Los interva
 
 \section{Fase 2: inferencia offline y diagnósticos}
 
-La inferencia fresca carga el modelo, escalador, percentiles y nombres de características de MAIN. El mapeo construye la observación canónica, registra qué columnas fuente están disponibles, sanea valores no finitos de acuerdo con el contrato y aplica el escalador persistido. No vuelve a ajustar ningún estado con la captura de laboratorio.
+La inferencia de la campaña carga el modelo, escalador, percentiles y nombres de características del QRDQN principal. El mapeo construye la observación canónica, registra qué columnas fuente están disponibles, sanea valores no finitos de acuerdo con el contrato y aplica el escalador persistido. No vuelve a ajustar ningún estado con la captura de laboratorio.
 
-Los diagnósticos incluyen presencia de características, valores no finitos, valores estandarizados extremos, recorte respecto a percentiles de entrenamiento y tasa de bloqueo. Si existen etiquetas válidas se calculan las mismas métricas binarias. La Figura~\ref{fig:pipeline-fase2} refleja que la fuente del modelo será la MAIN final y que las salidas mantienen procedencia.
+Los diagnósticos incluyen presencia de características, valores no finitos, valores estandarizados extremos, recorte respecto a percentiles de entrenamiento y tasa de bloqueo. Si existen etiquetas válidas se calculan las mismas métricas binarias. La Figura~\ref{fig:pipeline-fase2} refleja que cómo se enlazan las predicciones con el modelo y la captura de origen.
 
 \begin{figure}[htbp]
 \centering
 \input{figuras/f17_pipeline_fase2}
-\caption[Pipeline de inferencia offline de la Fase 2]{La MAIN final proporciona modelo, escalador, percentiles y contrato; la captura de laboratorio proporciona flujos y, cuando procede, etiquetas. La salida incluye predicciones, métricas y diagnósticos, sin actuar sobre la red. Fuente: elaboración propia a partir del pipeline actual de Fase~2.}
+\caption[Inferencia de laboratorio de la Fase 2]{La inferencia offline combina los flujos de laboratorio con el QRDQN principal y el preprocesamiento ajustado en CICIDS2017. Las etiquetas disponibles permiten contrastar las predicciones. El diagrama sigue el procedimiento que generó las predicciones y los diagnósticos de la Fase~2.}
 \label{fig:pipeline-fase2}
 \end{figure}
 
-\section{Contrato de artefactos y cierre de campaña}
+\section{Respaldo y verificación de los resultados}
 
-Cada intento primario del esquema~3.0 conserva configuración, métricas, entorno, \texttt{timing.json}, monitorización, modelo, escalador, nombres de características y predicciones. QRDQN añade percentiles de entrenamiento, escalares TensorBoard y \texttt{run\_summary.json}. Random Forest añade importancias de características. Cada intento aceptado sella sus artefactos con un manifiesto y sumas SHA-256. El estado de campaña relaciona cada identificador lógico con su intento físico y con los artefactos que consume el agregado. Los trabajos auxiliares usan contratos adaptados a sus salidas.
+Cada entrenamiento conserva su configuración, entorno, tiempos, modelo, escalador, nombres de características, predicciones y métricas. QRDQN guarda además los percentiles y los escalares de TensorBoard. Random Forest guarda la importancia de cada característica. Un manifiesto con sumas SHA-256 permite verificar estos archivos. Cada validación identifica el modelo y los archivos que utilizó.
 
-La campaña ejecuta 22 trabajos primarios físicos que representan 24 puntos lógicos mediante dos alias, más cinco trabajos auxiliares. El cierre exige que todos estén completos, sean coherentes con \texttt{main-v1} y pasen la agregación. Los alias no duplican modelos ni exportaciones.
+La comprobación final abarcó los 22 entrenamientos y los cinco trabajos auxiliares. Los dos resultados reutilizados en la escala de tamaños y el estudio de semillas remiten a sus predicciones originales. El Anexo~\ref{cap:anexo-artefactos} describe cómo localizar las métricas y comprobar su origen.
 
 Los artefactos sellados se copian al destino de evidencia junto con un archivo comprimido y su suma. Git conserva especificación, índices, métricas y manifiestos adecuados para revisión; Git LFS se reserva para binarios rastreados que exceden el flujo normal. Los datos originales, cachés grandes, directorios de ejecución activos y exportaciones voluminosas no se incorporan por defecto al historial.
 
 \section{Equipo de entrenamiento}
 
-Para el entrenamiento principal (MAIN) se dispuso de un equipo con procesador AMD EPYC 9575F y una GPU NVIDIA RTX PRO 6000 Blackwell Workstation Edition. El agente se entrenó con PyTorch~2.15.0 y CUDA~13.2. El Anexo~\ref{cap:anexo-entorno} recoge las especificaciones registradas en esa ejecución.
+Para entrenar el QRDQN principal se dispuso de un equipo con procesador AMD EPYC 9575F y una GPU NVIDIA RTX PRO 6000 Blackwell Workstation Edition. El agente se entrenó con PyTorch~2.15.0 y CUDA~13.2. El Anexo~\ref{cap:anexo-entorno} recoge las especificaciones registradas en esa ejecución.

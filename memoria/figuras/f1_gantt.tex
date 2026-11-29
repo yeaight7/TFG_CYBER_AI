@@ -4,7 +4,7 @@
 % calendario contractual y de entregas parciales del TFG.
 \ganttset{
   time slot format=isodate,
-  x unit=0.43mm,
+  x unit=0.34mm,
   y unit chart=6mm,
   y unit title=6mm,
   bar height=0.6,
@@ -17,11 +17,10 @@
   title label font=\scriptsize\sffamily,
 }
 \begin{ganttchart}[
-    vgrid={draw=tesisRejilla},
     hgrid={draw=tesisRejilla},
-  ]{2025-11-01}{2026-09-01}
+  ]{2025-11-01}{2026-11-29}
   \gantttitle{2025}{61}
-  \gantttitle{2026}{244} \\
+  \gantttitle{2026}{333} \\
   \gantttitle{nov}{30}
   \gantttitle{dic}{31}
   \gantttitle{ene}{31}
@@ -32,17 +31,20 @@
   \gantttitle{jun}{30}
   \gantttitle{jul}{31}
   \gantttitle{ago}{31}
-  \gantttitle{sep}{1} \\
+  \gantttitle{sep}{30}
+  \gantttitle{oct}{31}
+  \gantttitle{nov}{29} \\
   \ganttmilestone{Firma del contrato}{2025-11-11} \\
   \ganttmilestone{Reunión de inicio}{2025-11-18} \\
-  \ganttbar{Desarrollo e implementación}{2025-12-11}{2026-06-09} \\
-  \ganttbar{Redacción de la memoria}{2025-12-12}{2026-07-06} \\
+  \ganttbar{Implementación inicial}{2025-12-11}{2026-06-09} \\
+  \ganttbar{Redacción y revisión de la memoria}{2025-12-12}{2026-11-29} \\
   \ganttbar{Experimentos preliminares A/B/C}{2026-02-12}{2026-02-23} \\
-  \ganttbar{Fase 2: captura e inferencia en laboratorio}{2026-02-23}{2026-06-10} \\
-  \ganttmilestone{Entrenamiento del modelo MAIN}{2026-06-09} \\
-  \ganttbar{Auditoría histórica y RF}{2026-06-27}{2026-06-28} \\
-  \ganttbar{Preparación de campaña final}{2026-07-07}{2026-08-31} \\
-  \ganttmilestone{Borrador de supervisión}{2026-09-01} \\
+  \ganttbar{Captura y pruebas de laboratorio}{2026-02-23}{2026-06-10} \\
+  \ganttmilestone{Prueba de entrenamiento de QRDQN}{2026-06-09} \\
+  \ganttbar{Pruebas de validación y de Random Forest}{2026-06-27}{2026-06-28} \\
+  \ganttbar{Diseño experimental}{2026-07-07}{2026-08-31} \\
+  \ganttmilestone{Revisión del borrador}{2026-09-01} \\
+  \ganttmilestone{Cierre de campaña}{2026-11-29} \\
   \ganttmilestone{Entregas parciales 1--5}{2025-12-15}
   \ganttmilestone{}{2026-02-02}
   \ganttmilestone{}{2026-03-17}

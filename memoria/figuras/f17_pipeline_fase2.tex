@@ -2,7 +2,7 @@
 % Fuente: scripts/predict_real_traffic_v2.py y contrato de campaña.
 \begin{tikzpicture}[node distance=5mm and 8mm]
   \node[cajaModelo, text width=5.2cm] (main)
-    {\textbf{MAIN final validada}\\modelo + scaler train-only + percentiles + nombres de características};
+    {\textbf{QRDQN principal}\\modelo, escalador y percentiles de entrenamiento, nombres de características};
   \node[cajaDato, text width=5.2cm, right=of main] (lab)
     {\textbf{Captura de laboratorio}\\flujos + hash de entrada + etiquetas cuando están disponibles};
 
