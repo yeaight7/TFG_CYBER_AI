@@ -1,7 +1,9 @@
 # Thesis figure audit
 
 Date: 2026-09-01
-Scope: current supervision draft; quantitative campaign outputs remain pending
+Scope: September supervision draft, before the November campaign.
+
+The [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json) records the generated campaign figures. Manuscript integration remains open in the [thesis finalization register](FINALIZATION_REGISTER.md).
 
 | Figure or asset | Decision | Reason / action |
 |---|---|---|
@@ -27,9 +29,9 @@ Scope: current supervision draft; quantitative campaign outputs remain pending
 | F18 final campaign overview | ADD | Explains MAIN, day, ladder, seeds, holdouts, RF, aliases, and auxiliaries more clearly than prose alone. |
 | F19 evidence traceability | ADD | Shows the fail-closed route from frozen specification to a thesis claim. |
 
-## Pending final-data figures
+## Figures proposed in the September draft
 
-These figures are deliberately not generated until a complete aggregate exists:
+The supervision draft deferred these figures until a complete aggregate existed:
 
 - fresh MAIN training curves and confusion matrix;
 - fresh MAIN bootstrap intervals and duplicate analysis;

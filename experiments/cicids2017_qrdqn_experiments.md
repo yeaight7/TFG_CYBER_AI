@@ -131,7 +131,7 @@ This artifact is important because it demonstrates that excellent random-split m
 ### Targeted CSV holdouts
 
 The [QRDQN holdout entry point](../src/validate_leave_one_csv_out.py) implements
-the four scenarios specified by the campaign. Their results remain pending.
+the four scenarios specified by the campaign. See the [accepted holdout results](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/targeted_holdouts.json).
 
 ## Training-Size Benchmark (Fixed Test Partition)
 

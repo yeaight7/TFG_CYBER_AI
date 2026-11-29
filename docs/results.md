@@ -7,15 +7,15 @@ This document summarises **artifact-backed** results currently present under `ru
 - If a metric comes from a committed artifact, it is presented as a measured result.
 - If a behaviour changed across runs, the result is tied to the exact `RUN_ID`.
 - Historical run metadata must not be confused with the **current code defaults**.
-- No future final-campaign value is reported until its complete artifact set and checksums validate.
+- Use the validated aggregates for final-campaign measurements.
 
-## Historical evidence versus the future final campaign
+## Final campaign evidence
 
-The CICIDS2017 and Phase 2 measurements below come from committed historical runs. The NSL-KDD section summarizes the earlier experiment notes. The committed `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` is the historical MAIN. The fresh campaign will produce its own MAIN execution and supply its own auxiliary jobs.
+Campaign `final-experiment-v1-20261128T163450Z` completed with 22 primary training executions, five auxiliary jobs and two aliases. Its 3,000,000-timestep MAIN is `qrdqn_main_random_full_s42_m42`. The [campaign summary](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/campaign_summary.json) records completion and aggregate checksums. See the [accepted run artifacts](../runs/final_campaign/final-experiment-v1-20261128T163450Z/), [validated aggregates](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) and [generated quantitative figures](../memoria/figuras/final_campaign/).
 
-The approved future campaign contains 22 new primary model-training executions, five auxiliary validation, analysis, and inference jobs, and two aliases. Its fresh MAIN will be `qrdqn_main_random_full_s42_m42`, a new 3,000,000-timestep run. No final-campaign metrics or aggregates exist yet.
+The four CSV holdouts form a targeted generalisation study. The model-seed block measures sensitivity at a fixed 1M-row and 1,324,741-timestep budget. See the [GPU operating guide](gpu_experimental_environment.md) for the matrix and operating contract.
 
-The four future CSV holdouts form a targeted four-holdout generalisation study, not exhaustive eight-fold leave-one-CSV-out. The future model-seed block measures **seed sensitivity under a fixed 1M-row / 1,324,741-timestep budget** and does not estimate variance of the 3M MAIN execution. See [GPU Experimental Environment](gpu_experimental_environment.md) for the exact matrix and operating contract.
+The numerical results below describe historical runs. The June MAIN is `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655`. The NSL-KDD section summarizes the earlier experiment notes. Integration of the November campaign into the Spanish manuscript is tracked in the [thesis finalization register](thesis/FINALIZATION_REGISTER.md).
 
 ## Current Code Defaults vs Historical Run Settings
 
@@ -32,16 +32,13 @@ REWARD_CONFIG = {
 
 ## CICIDS2017 Training Runs
 
-The historical result trunk is the committed MAIN run (full data, fixed test partition). Secondary runs (same design, fewer training rows) form the historical training-size benchmark proposal (pending). The earlier `C0x` runs were **pre-design probes** (exploration before the experimental design was fixed); they are kept below as a historical appendix only and are **not** part of the official historical result.
+The committed June MAIN is the historical full-data baseline. The earlier `C0x` runs are pre-design probes and are retained below as historical context.
 
 ### Historical MAIN
 
 | Run | Train/test rows | Timesteps | Split | Accuracy | Recall attack | F1 attack | Reward config |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **MAIN full** | 2,264,594/566,149 | 3,000,000 | random (fixed test) | **0.99381** | **0.99536** | **0.98445** | `tp=1.5, fp=-2.0, fn=-5.0, om=0.0` |
-
-The pending [training-size benchmark](#training-size-benchmark-fixed-test-partition)
-will keep the fresh campaign test partition fixed.
 
 ### Historical Main Committed Run (full data)
 
@@ -150,9 +147,9 @@ Metrics from `runs/archive/cicids2017/C03_qrdqn_cicids2017_canonical_full_random
 
 ### Training-Size Benchmark (Fixed Test Partition)
 
-This benchmark will vary the training-set size using `--train-max-rows` after
-the split. The campaign records test observation and label hashes in the
-training configuration for each ladder run. Timesteps scale proportionally with train size.
+The final campaign varied the training-set size using `--train-max-rows` after
+the split and recorded test observation and label hashes in the training
+configuration for each ladder run. Timesteps scaled proportionally with train size.
 
 The June benchmark and the current protocol use different CSV orders. Their
 566,149 test labels have the same hash and class counts, but the test observations
@@ -161,11 +158,7 @@ differ. The historical MAIN config predates observation hashes. See the
 
 These results are an **internal CICIDS2017 benchmark only** — random stratified split with a fixed held-out test partition. They are not comparable to, and must not be mixed with, the Phase 2 offline-inference results, which measure distribution shift on operator-generated lab traffic (real captured packets, closed home lab; limited external validity).
 
-The benchmark table will be filled from validated final campaign artifacts.
-
-| Run | Train rows | Timesteps | test_set_sha256 match | Accuracy | Recall attack | F1 attack |
-|---|---|---|---|---|---|---|
-| *(pending)* | — | — | — | — | — | — |
+See the [validated size-ladder aggregate](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/size_ladder.json).
 
 ## Validation Artifacts
 
@@ -223,13 +216,7 @@ This historical QRDQN run tests generalisation to different capture days.
 
 ### Targeted four-holdout campaign workflow
 
-Status:
-
-- implemented in `src/validate_leave_one_csv_out.py` under its compatibility filename
-- locked to WebAttacks, Infilteration, PortScan, and DDoS holdouts
-- the fresh campaign attempts are pending
-
-Because there is no committed fresh campaign artifact for this targeted study, no measured metrics are reported here. It must not be described as exhaustive eight-fold leave-one-CSV-out.
+The campaign used `src/validate_leave_one_csv_out.py` for the four locked holdouts: WebAttacks, Infilteration, PortScan, and DDoS. See the [validated targeted-holdout aggregate](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/targeted_holdouts.json).
 
 ## Phase 2 Offline Inference
 
@@ -358,7 +345,3 @@ Per-sweep artifacts are in [baseline_random_forest_comparison](../runs/cicids201
 | Random | 566,149 | 0.99872 | 0.99676 | 0.99501 | 0.99853 | Same seed and class counts as historical MAIN (F1 attack 0.98445). No per-run row hashes were recorded. |
 | Day Split | 1,162,213 (Thu+Fri) | 0.76913 | 0.15005 | 0.96473 | 0.08135 | **Same partition as QRDQN Check C** (train Mon–Wed). Directly comparable: QRDQN Check C recall attack 0.52954 / F1 0.62578 — RF attack recall collapses far more under day-shift. |
 | Leave-One-Out | 692,703 (Wed) | 0.63782 | 0.01427 | 0.98482 | 0.00719 | Wednesday held-out; domain-shift stress. RF-only (no committed QRDQN LOO artifact). |
-
-## Pending Future Evidence
-
-Fresh campaign MAIN, direct validation, bootstrap, duplicate analysis, shuffled-label control, Phase 2 inference, day split, ladder, seed-sensitivity, targeted-holdout, and Random Forest outputs remain pending. This page must not add those metrics until validated campaign artifacts and hashes exist.

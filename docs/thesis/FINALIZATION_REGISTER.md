@@ -1,17 +1,15 @@
 # Thesis finalization register
 
-What remains before submission:
+## Campaign evidence
 
-- [ ] Run the approved final experimental campaign without changing `main-v1` or the matrix.
-- [ ] Validate and ingest the fresh MAIN artifacts and direct validation.
-- [ ] Regenerate and ingest fresh bootstrap, duplicate, and shuffled-label controls.
-- [ ] Populate the complete 3M day-split results.
-- [ ] Populate the training-size ladder from the campaign’s results after the existing aggregation checks pass. Use the [recorded split provenance](../reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign) for the explanation of the shared seed-42 split.
-- [ ] Populate the 1M-row model-seed study for seeds 42--46.
-- [ ] Populate the four targeted QRDQN holdouts and matched RF holdouts.
-- [ ] Populate the remaining matched RF comparisons (full random, 1M random, day).
-- [ ] Run and ingest Phase 2 inference from the fresh MAIN.
-- [ ] Regenerate all final quantitative figures from the validated aggregate.
+- [x] Complete the final campaign, including the fresh MAIN and its Phase 2 inference. See the [accepted evidence and validated aggregates](../results.md#final-campaign-evidence).
+- [x] Generate the campaign figures recorded in the [figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json).
+
+## Manuscript work before submission
+
+- [ ] Integrate the fresh MAIN, direct validation, bootstrap, duplicate and shuffled-label controls, and the full 3M day split.
+- [ ] Integrate the training-size ladder, 1M-row model-seed study, four targeted holdouts and matched RF comparisons. Use the [recorded split provenance](../reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign) to explain the shared seed-42 split.
+- [ ] Integrate the campaign’s Phase 2 inference and review the generated figures for inclusion.
 - [ ] Replace or relegate historical MAIN, Check C, RF, bootstrap, duplicate, and Phase 2 result references where appropriate.
 - [ ] Update the numeric result paragraph in the Abstract.
 - [ ] Finalize Results, Discussion, Limitations, and Conclusions from campaign evidence.
@@ -25,7 +23,7 @@ What remains before submission:
 - Treat the June decision to leave the historical MAIN intact as separate from the later approved final campaign. The historical random-split results and duplicate analysis remain reproducible evidence for that split. The historical small Check C proxy motivated the full day study.
 - Use the [locked campaign matrix](../../experiments/final_experiment_campaign.json) and [operating guide](../gpu_experimental_environment.md) for the final campaign. The full ladder aliases the fresh MAIN. Seed 42 aliases the 1M ladder cell. The seed study uses a fixed 1M-row and 1,324,741-timestep budget and describes sensitivity at that budget. The four held-out CSVs form a targeted generalisation study. Keep fold support, undefined metrics and the distinction between macro and pooled results visible.
 - Derive the direct validation, bootstrap, duplicate analysis and lab inference from or verify them against the fresh MAIN. The 10,000-timestep shuffled-label control tests for leakage. A model checkpoint supports run-level recovery and is distinct from exact continuation of training. Report the runtime and actual host resources from the run evidence.
-- Describe Phase 2 separately from CICIDS2017. It uses packets captured in an isolated home lab, with labels based on what the operator intended to generate. [Capture provenance](../../pcaps/README.md) records the details still needed for a fully replayable capture-to-label process.
+- Describe Phase 2 separately from CICIDS2017. The campaign used packets captured in an isolated home lab, with labels based on what the operator intended to generate. Any later inference is a separate run. [Capture provenance](../../pcaps/README.md) records the details still needed for a fully replayable capture-to-label process.
 - Use the [canonical bibliography](../../memoria/memoria.bib). Verify metadata against original publications, especially closely related RL–IDS work and ambiguous survey entries. Review whether the manuscript distinguishes the original CICIDS2017 dataset from relabelled versions and limits novelty claims to the scoped experimental contribution.
 
 ## Final PDF checks

@@ -13,7 +13,7 @@ This undergraduate thesis evaluates an offline network-flow defender. A QRDQN po
 
 The defender receives 76 canonical flow features and 76 presence indicators. It never observes the ground-truth label. Identifiers, timestamps and ports that can reveal the label are excluded. The random split measures in-dataset performance. Day splits and four targeted file holdouts test generalization across captures. Lab results use operator-labeled traffic and have limited external validity.
 
-For an example of the evidence trail, open the historical MAIN [configuration](runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/config.json) and [metrics](runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/metrics.json). The [final campaign matrix](experiments/final_experiment_campaign.json) specifies a fresh MAIN and its comparisons. Use the results page for measurements accepted from each experiment.
+The completed November campaign is indexed on the [results page](docs/results.md#final-campaign-evidence). The [campaign matrix](experiments/final_experiment_campaign.json) defines its MAIN run and comparisons. The June MAIN remains a historical baseline with its own [configuration](runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/config.json) and [metrics](runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/metrics.json).
 
 ## Reproduce the workflow
 
