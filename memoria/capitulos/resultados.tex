@@ -6,12 +6,12 @@
 
 La campaña \path{final-experiment-v1-20261128T163450Z} se ejecutó los días 28 y 29 de noviembre de 2026. El resumen \path{campaign_summary.json} registra 22 entrenamientos físicos (15 QRDQN y siete Random Forest), cinco trabajos auxiliares y dos alias. La escalera de tamaños reutiliza la MAIN como último punto y el estudio de semillas reutiliza el peldaño de un millón de filas como semilla~42. Por tanto, los 24 puntos lógicos de entrenamiento proceden de 22 modelos.
 
-Las tablas y figuras de este capítulo se refieren a los agregados de esa campaña. El Anexo~\ref{cap:anexo-artefactos} localiza los archivos originales y el manifiesto de los nueve gráficos. La Figura~\ref{fig:trazabilidad-evidencia} muestra cómo se llega desde cada resultado al intento que lo produjo. La clase positiva es ataque. La precisión indica qué fracción de los flujos clasificados como ataque llevaba esa etiqueta. La sensibilidad (\emph{recall}) indica qué fracción de los ataques se detectó. La tasa de falsos positivos (FPR) usa como denominador los flujos benignos. Las tablas de rendimiento expresan las cuatro métricas en porcentaje.
+Las tablas y figuras de este capítulo se refieren a los agregados de esa campaña. El Anexo~\ref{cap:anexo-artefactos} localiza los archivos originales y el manifiesto de los nueve gráficos originales. La Figura~\ref{fig:trazabilidad-evidencia} muestra cómo se llega desde cada resultado al intento que lo produjo. La clase positiva es ataque. La precisión indica qué fracción de los flujos clasificados como ataque llevaba esa etiqueta. La sensibilidad (\emph{recall}) indica qué fracción de los ataques se detectó. La tasa de falsos positivos (FPR) usa como denominador los flujos benignos. Las tablas de rendimiento expresan las cuatro métricas en porcentaje.
 
 \begin{figure}[htbp]
 \centering
 \resizebox{0.98\textwidth}{!}{\input{figuras/f19_trazabilidad_evidencia}}
-\caption[Trazabilidad de la evidencia]{Cada cifra se vincula con una ejecución identificada y sus artefactos mediante el agregado de campaña. El manifiesto de figuras registra los archivos utilizados y sus huellas SHA-256.}
+\caption[Trazabilidad de la evidencia]{Cada cifra se vincula con una ejecución identificada y sus artefactos mediante el agregado de campaña. El manifiesto de figuras registra las fuentes y las huellas SHA-256 de los gráficos originales.}
 \label{fig:trazabilidad-evidencia}
 \end{figure}
 
@@ -237,7 +237,7 @@ La semilla~45 alcanzó la sensibilidad más alta y la mayor FPR. La semilla~46 o
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.94\linewidth]{final_campaign/final_seed_sensitivity.pdf}
+\includegraphics[width=0.94\linewidth]{semillas_modelo.pdf}
 \caption[Dispersión entre cinco semillas de modelo]{Cinco entrenamientos a un millón de filas con idéntica partición. Los círculos azules indican F1 y los cuadrados verdes, sensibilidad. El eje vertical amplía las diferencias. Los valores individuales figuran en la Tabla~\ref{tab:campana-semillas}. Datos de \path{seed_sensitivity.json}.}
 \label{fig:campana-semillas}
 \end{figure}

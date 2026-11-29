@@ -2,7 +2,7 @@
 
 ## November campaign manuscript figures
 
-The manuscript uses nine PDFs from campaign `final-experiment-v1-20261128T163450Z`. The renderer reads the validated campaign aggregates, and the figure manifest records the input and output checksums. [Renderer](../../scripts/make_final_campaign_thesis_figures.py) · [Validated aggregates](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) · [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json)
+The manuscript shows nine figures from campaign `final-experiment-v1-20261128T163450Z`. The renderer reads the validated campaign aggregates, and the figure manifest records the input and output checksums. [Renderer](../../scripts/make_final_campaign_thesis_figures.py) · [Validated aggregates](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) · [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json)
 
 | Manuscript figure | Plotted data and source |
 |---|---|
@@ -11,7 +11,7 @@ The manuscript uses nine PDFs from campaign `final-experiment-v1-20261128T163450
 | [MAIN duplicate analysis](../../memoria/figuras/final_campaign/final_main_duplicate_analysis.pdf) | Exact feature duplicates and training/test overlap from `main_duplicate_analysis.json`. |
 | [Full day split](../../memoria/figuras/final_campaign/final_day_generalisation.pdf) | Matched attack recall, attack F1 and balanced accuracy from `day_split.json`. |
 | [Training-size ladder](../../memoria/figuras/final_campaign/final_size_ladder.pdf) | QRDQN attack F1 and recall under the proportional training budgets in `size_ladder.json`. |
-| [Model-seed sensitivity](../../memoria/figuras/final_campaign/final_seed_sensitivity.pdf) | Attack F1 and recall for seeds 42–46 at 1M training rows from `seed_sensitivity.json`. |
+| [Model-seed sensitivity](../../memoria/figuras/semillas_modelo.pdf) | Attack F1 and recall for seeds 42–46 at 1M training rows from `seed_sensitivity.json`. The manuscript renderer places the legend above the axes. The [archived figure](../../memoria/figuras/final_campaign/final_seed_sensitivity.pdf) retains the campaign checksum. |
 | [Targeted holdouts](../../memoria/figuras/final_campaign/final_targeted_holdouts.pdf) | Matched attack F1 across the four retained CSVs from `qrdqn_vs_rf.csv`. |
 | [Matched QRDQN and Random Forest](../../memoria/figuras/final_campaign/final_qrdqn_vs_rf.pdf) | Attack recall and F1 across all matched partitions from `qrdqn_vs_rf.csv`. |
 | [Phase 2 offline inference](../../memoria/figuras/final_campaign/final_phase2_diagnostics.pdf) | Lab-capture metrics and available scaling diagnostics from `phase2_fresh_main.json`. |

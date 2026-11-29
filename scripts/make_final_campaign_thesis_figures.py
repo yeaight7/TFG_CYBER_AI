@@ -337,8 +337,8 @@ def _fig_seeds(plt: Any, data: Mapping[str, Any]) -> Any:
     ax.set_ylim(max(0, lower - margin), min(1.003, upper + margin))
     ax.set_xlabel("Semilla del modelo (split seed = 42)")
     ax.set_ylabel("Métrica")
-    ax.set_title("QRDQN · sensibilidad a semilla en 1M de filas")
-    ax.legend(loc="lower right")
+    ax.set_title("QRDQN · sensibilidad a semilla en 1M de filas", pad=22)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, borderaxespad=0)
     _despine(ax)
     return fig
 
