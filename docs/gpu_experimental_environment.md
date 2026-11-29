@@ -13,11 +13,11 @@ Use this guide to prepare the compute environment, validate inputs, run the camp
 - Execute one experiment at a time. QRDQN and Random Forest campaign jobs remain sequential.
 - Treat model-only checkpoints as recovery diagnostics. Interrupted official training starts a new physical attempt; it is not exact mid-training continuation.
 
-## Campaign MAIN
+## Principal QRDQN model
 
-`qrdqn_main_random_full_s42_m42` is the MAIN of final campaign `final-experiment-v1-20261128T163450Z`: a 3,000,000-timestep physical execution using the recorded compute environment, `split_seed=42`, and `model_seed=42`.
+The [principal QRDQN result](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main.json) identifies training run `qrdqn_main_random_full_s42_m42`. It used the complete random training partition, 3,000,000 timesteps, `split_seed=42` and `model_seed=42`.
 
-The June development test is archived as `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655`. The results index records its configuration and identifies the 22 model-training runs in the campaign. [Results index](results.md)
+The [June development test](../runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/config.json) has its own archived configuration. The [results index](results.md) identifies the 22 training runs in the campaign.
 
 ## Exact campaign matrix
 
@@ -27,14 +27,14 @@ The locked specification is [final_experiment_campaign.json](../experiments/fina
 
 | Logical ID | Partition / subset | Split seed | Model seed | Timesteps | Execution |
 |---|---|---:|---:|---:|---|
-| `qrdqn_main_random_full_s42_m42` | Full random train / fixed random test | 42 | 42 | 3,000,000 | New; fresh campaign MAIN |
+| `qrdqn_main_random_full_s42_m42` | Full random train / fixed random test | 42 | 42 | 3,000,000 | Principal QRDQN model |
 | `qrdqn_day_full_s42_m42` | Monday–Wednesday / Thursday–Friday | N/A to file selection | 42 | 3,000,000 | New |
 | `qrdqn_ladder_100k_s42_m42` | Nested 100,000-row train / fixed random test | 42 | 42 | 132,474 | New |
 | `qrdqn_ladder_250k_s42_m42` | Nested 250,000-row train / fixed random test | 42 | 42 | 331,185 | New |
 | `qrdqn_ladder_500k_s42_m42` | Nested 500,000-row train / fixed random test | 42 | 42 | 662,370 | New |
 | `qrdqn_ladder_1m_s42_m42` | Nested 1,000,000-row train / fixed random test | 42 | 42 | 1,324,741 | New |
 | `qrdqn_ladder_2m_s42_m42` | Nested 2,000,000-row train / fixed random test | 42 | 42 | 2,649,482 | New |
-| `qrdqn_ladder_full_s42_m42` | Full random train / fixed random test | 42 | 42 | 3,000,000 | Alias of fresh campaign MAIN |
+| `qrdqn_ladder_full_s42_m42` | Full random train / fixed random test | 42 | 42 | 3,000,000 | Reuses the principal QRDQN model |
 | `qrdqn_seed_1m_s42_m42` | Same nested 1,000,000 rows / fixed random test | 42 | 42 | 1,324,741 | Alias of 1M ladder run |
 | `qrdqn_seed_1m_s42_m43` | Same nested 1,000,000 rows / fixed random test | 42 | 43 | 1,324,741 | New |
 | `qrdqn_seed_1m_s42_m44` | Same nested 1,000,000 rows / fixed random test | 42 | 44 | 1,324,741 | New |
@@ -63,17 +63,17 @@ There is no Random Forest six-point ladder and no Random Forest multi-seed study
 
 | Logical ID | Purpose | Training budget |
 |---|---|---:|
-| `main_direct_validation` | Directly compare fresh MAIN predictions with persisted fixed-test labels | None |
-| `main_bootstrap_ci` | Fixed-test sampling confidence intervals from fresh MAIN predictions | None |
-| `main_duplicate_analysis` | Exact duplicate and cross-split analysis for the fresh MAIN partition | None |
+| `main_direct_validation` | Check the principal model's predictions against the saved test labels | None |
+| `main_bootstrap_ci` | Fixed-test sampling intervals for the principal model's predictions | None |
+| `main_duplicate_analysis` | Count exact duplicates within and across the random training and test partitions | None |
 | `shuffled_label_validation_s42_m42` | Lightweight anti-leakage control | 10,000 timesteps |
-| `phase2_fresh_main` | Offline laboratory-flow inference using fresh MAIN artifacts | None |
+| `phase2_fresh_main` | Classify laboratory flows with the principal model and its saved preprocessing | None |
 
 ## Mandatory interpretation caveats
 
 The four selected CSV holdouts are a targeted four-holdout generalisation study, not exhaustive eight-fold leave-one-CSV-out. They are not claimed to be the only CICIDS2017 CSVs containing attacks.
 
-The model-seed block measures **seed sensitivity under a fixed 1M-row / 1,324,741-timestep budget** for model seeds 42–46. It does not estimate variance of the 3M MAIN execution; seed 42 reuses the 1M ladder physical execution.
+The model-seed block measures **seed sensitivity under a fixed 1M-row / 1,324,741-timestep budget** for model seeds 42–46. The principal QRDQN model was trained with one seed at 3,000,000 timesteps, so its training-seed variance is unknown. Seed 42 reuses the one-million-row training run.
 
 Bootstrap intervals measure fixed-test sampling precision for one trained model, not training-seed variability. Random-split results measure in-distribution performance and do not replace day or targeted-holdout generalisation evidence. Phase 2 remains a separate offline laboratory-domain evaluation and must not be merged with CICIDS2017 internal-test metrics.
 

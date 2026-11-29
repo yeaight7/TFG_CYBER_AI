@@ -4,9 +4,12 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NEUTRAL_GUIDE = REPO_ROOT / "docs" / "gpu_experimental_environment.md"
+COMPATIBILITY_POINTER = REPO_ROOT / "docs" / "runpod_main_experiment.md"
 CAMPAIGN_SPEC = REPO_ROOT / "experiments" / "final_experiment_campaign.json"
 
 ACTIVE_NEUTRAL_DOCS = (
@@ -64,12 +67,28 @@ def test_neutral_guide_documents_exact_campaign_and_required_caveats() -> None:
     assert "two aliases" in guide
     assert all(entry["logical_id"] in guide for entry in entries)
 
-    assert "fresh campaign MAIN" in guide
-    assert "historical MAIN" in guide
     assert "targeted four-holdout generalisation study" in guide
     assert "not exhaustive eight-fold leave-one-CSV-out" in guide
     assert "seed sensitivity under a fixed 1M-row / 1,324,741-timestep budget" in guide
-    assert "does not estimate variance of the 3M MAIN execution" in guide
+    assert "training-seed variance is unknown" in guide
+
+
+@pytest.mark.parametrize("document", [NEUTRAL_GUIDE, COMPATIBILITY_POINTER], ids=lambda p: p.stem)
+def test_guides_distinguish_campaign_and_development_evidence(document: Path) -> None:
+    markdown = document.read_text(encoding="utf-8")
+    links = {
+        (document.parent / target).resolve(): label.casefold()
+        for label, target in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", markdown)
+        if target.startswith("../runs/")
+    }
+    runs = REPO_ROOT / "runs"
+    official = runs / "final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main.json"
+    development = runs / "cicids2017" / "MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655"
+    for record, role in ((official, "principal qrdqn"), (development / "config.json", "development test")):
+        assert record.is_file()
+        assert role in links.get(record, ""), record
+    (principal_run,) = json.loads(official.read_text(encoding="utf-8"))["rows"]
+    assert principal_run["logical_run_id"] in markdown
 
 
 def test_documentation_paths_and_compatibility_pointer_are_valid() -> None:
@@ -87,8 +106,7 @@ def test_documentation_paths_and_compatibility_pointer_are_valid() -> None:
     )
     assert all(path.exists() for path in required_paths)
 
-    pointer = (REPO_ROOT / "docs" / "runpod_main_experiment.md").read_text(encoding="utf-8")
+    pointer = COMPATIBILITY_POINTER.read_text(encoding="utf-8")
     assert pointer.startswith("# Historical compatibility pointer")
     assert "gpu_experimental_environment.md" in pointer
-    assert "historical MAIN" in pointer
     assert "python src/train_rl_defender.py" not in pointer
