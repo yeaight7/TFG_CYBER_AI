@@ -258,8 +258,3 @@ El modelo detectó $491\,796$ ataques y omitió $8\,204$. De los flujos benignos
 \end{figure}
 
 La inferencia reutilizó el escalador y los percentiles 0.5 y 99.5 de entrenamiento, ligados por hash a la MAIN. Tras aplicar esos límites y estandarizar, la media de $|z|$ fue $0.343$ y el máximo $9.535$, sin recorte adicional de $z$. Estos diagnósticos describen la entrada transformada. El resultado pertenece a la ejecución archivada de noviembre. Una evaluación posterior con los modelos congelados tendrá su propio identificador, entrada y resultados.
-
-\section{Antecedente de junio y comparabilidad}
-\label{sec:evidencia-historica}
-
-La MAIN de junio de 2026 alcanzó una F1 de ataque de $0.98445$ en su propia partición aleatoria. Los CSV se concatenaron por nombre en junio y por orden de día en noviembre. Aunque coinciden la semilla~42, el número de ataques y el hash de las etiquetas de prueba, las huellas de las observaciones comienzan por \texttt{cb175377f462} en junio y por \texttt{4547bef30001} en noviembre. Aplicar los mismos índices a filas ordenadas de otra manera selecciona otros flujos. La diferencia entre las dos F1 carece de interpretación emparejada. El proxy temporal histórico de $30\,000$ pasos motivó el contraste completo por días. El Anexo~\ref{cap:anexo-artefactos} conserva las fuentes de ambos antecedentes.

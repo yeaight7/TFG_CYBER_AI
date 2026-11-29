@@ -1,7 +1,7 @@
 \chapter{Catálogo de artefactos}
 \label{cap:anexo-artefactos}
 
-El catálogo distingue evidencia histórica, contratos finales y productos agregados. Un nombre de ejecución no basta para acreditar una cifra: debe poder seguirse hasta configuración, datos, modelo, evaluación y manifiesto.
+Este catálogo permite rastrear cada cifra de la campaña hasta sus datos, configuración, modelo, evaluación y manifiesto.
 
 \section{Esquema de ejecución final}
 
@@ -45,14 +45,14 @@ El estado de campaña registra el identificador lógico, el intento físico, las
 \toprule
 Trabajo & Dependencia & Producto \\
 \midrule
-Validación directa & MAIN física fresca & predicciones, conteos y comparación con métricas persistidas \\
+Validación directa & modelo principal (MAIN) & predicciones, conteos y comparación con métricas persistidas \\
 Bootstrap MAIN & predicciones finales de MAIN & intervalos estratificados, $10\,000$ remuestreos, semilla 12345 \\
 Duplicados MAIN & partición y caché canónica de MAIN & duplicados internos y coincidencias train/test \\
 Etiquetas barajadas & perfil, caché y split fijo & control separado de $10\,000$ pasos \\
-Fase~2 fresca & modelo, escalador y percentiles de MAIN & predicciones, métricas y diagnósticos de dominio \\
+Evaluación de laboratorio & modelo, escalador y percentiles de MAIN & predicciones, métricas y diagnósticos de dominio \\
 \bottomrule
 \end{tabular}
-\caption[Trabajos auxiliares de la campaña]{Dependencias y salidas de los cinco trabajos auxiliares. Ninguno puede sustituirse por un artefacto histórico. Fuente: especificación final de campaña.}
+\caption[Trabajos auxiliares de la campaña]{Dependencias y salidas de los cinco trabajos auxiliares. Fuente: especificación final de campaña.}
 \label{tab:auxiliares-campana}
 \end{table}
 
@@ -64,32 +64,30 @@ El agregador final produce resúmenes para MAIN, día completo, escalera de tama
 
 La Figura~\ref{fig:trazabilidad-evidencia} representa la ruta hasta la tesis. El manifiesto \path{memoria/figuras/final_campaign/figure_manifest.json} relaciona los agregados de entrada y los archivos gráficos publicados con sus tamaños y sumas SHA-256.
 
-\section{Catálogo histórico previo a campaña}
+\section{Archivos de las pruebas de desarrollo}
 
-La Tabla~\ref{tab:catalogo-artefactos} conserva los antecedentes de la campaña, incluidas las ejecuciones que motivaron el contraste por días.
+La Tabla~\ref{tab:catalogo-artefactos} identifica los archivos de trabajo conservados durante el desarrollo. En la prueba de junio, los CSV se concatenaban por nombre. Con la semilla 42, ese orden y el orden por día de la campaña producen los mismos recuentos de clase y distintas observaciones de prueba. Las huellas de las observaciones comienzan por \texttt{cb175377f462} y \texttt{4547bef30001}, respectivamente.
 
 \begin{longtable}{p{3.0cm}p{6.7cm}p{3.0cm}}
-\caption[Catálogo de evidencia histórica]{Artefactos previos a la campaña de noviembre. Fuente: repositorio.}
+\caption[Archivos de las pruebas de desarrollo]{Archivos de trabajo conservados en el repositorio y finalidad de cada prueba.}
 \label{tab:catalogo-artefactos}\\
 \toprule
-Objeto & Ruta o identificador & Uso permitido \\
+Objeto & Ruta o identificador & Finalidad \\
 \midrule
 \endfirsthead
 \toprule
-Objeto & Ruta o identificador & Uso permitido \\
+Objeto & Ruta o identificador & Finalidad \\
 \midrule
 \endhead
-MAIN QRDQN histórica & \path{runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/} & Capacidad intradistribución y procedencia histórica \\
-Referencia de test & \path{runs/cicids2017/test_partition_reference_seed42.json} & Reproducción de la partición histórica \\
-Checks A/B/C & \path{runs/validation/VAL_checks_A_20260212_235443}, \path{VAL_checks_B_20260212_235736}, \path{VAL_checks_C_20260213_004847} & Controles y proxy temporal históricos \\
-Bootstrap & \path{runs/validation/bootstrap_ci_seed42.json} & Precisión de muestreo histórica \\
-Duplicados & \path{runs/validation/duplicate_analysis_seed42.json} & Continuidad de la partición histórica \\
-Random Forest & \path{runs/cicids2017/baseline_random_forest_comparison/} & Comparación histórica \\
-Fase~2 histórica & \path{runs/phase2/P2v2_pred_20260610_161231_MAIN/} & Inferencia sobre una captura concreta con MAIN histórica \\
+Prueba de QRDQN & \path{runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/} & Entrenamiento con partición aleatoria \\
+Referencia de test & \path{runs/cicids2017/test_partition_reference_seed42.json} & Reproducción del orden de las filas \\
+Checks A/B/C & \path{runs/validation/VAL_checks_A_20260212_235443}, \path{VAL_checks_B_20260212_235736}, \path{VAL_checks_C_20260213_004847} & Controles y ensayo por días \\
+Bootstrap & \path{runs/validation/bootstrap_ci_seed42.json} & Ensayo de remuestreo \\
+Duplicados & \path{runs/validation/duplicate_analysis_seed42.json} & Comprobación de filas repetidas \\
+Random Forest & \path{runs/cicids2017/baseline_random_forest_comparison/} & Prueba de la comparación supervisada \\
+Prueba de Fase~2 & \path{runs/phase2/P2v2_pred_20260610_161231_MAIN/} & Prueba de inferencia en laboratorio \\
 \bottomrule
 \end{longtable}
-
-Los modelos exploratorios, sondas rápidas y ejecuciones fallidas no se citan como evidencia científica. Los artefactos históricos no se modifican durante la campaña ni durante la escritura de la memoria.
 
 \section{Git, LFS y exportación}
 

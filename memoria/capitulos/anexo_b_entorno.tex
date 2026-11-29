@@ -27,16 +27,16 @@ Gymnasium / SB3 / sb3-contrib & 1.2.3 / 2.9.2 / 2.9.2 \\
 
 En \path{timing.json}, el intento~1 de la MAIN registra $7\,616.40$ segundos de entrenamiento para $3\,000\,000$ de pasos (unas 2~h 7~min). El preprocesamiento se midió por separado y duró $7.52$ segundos. Estos tiempos corresponden a las fases medidas en ese equipo.
 
-\section{Entorno histórico de la MAIN previa}
+\section{Equipo de una prueba de desarrollo}
 
-El documento de entorno de la MAIN histórica recoge las versiones y el equipo que produjeron las métricas de junio de 2026 (véase la Sección~\ref{sec:evidencia-historica}).
+La Tabla~\ref{tab:runtime-main} identifica el equipo y las versiones utilizados en la prueba de entrenamiento del 9 de junio de 2026.
 
 \begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{p{4.0cm}p{7.8cm}}
 \toprule
-Componente & Valor observado en la MAIN histórica \\
+Componente & Valor registrado en la prueba \\
 \midrule
 Sistema & Linux 6.8.0-110-generic, x86\_64; glibc 2.39 \\
 Python & 3.12.11 \\
@@ -48,7 +48,7 @@ scikit-learn / joblib & 1.9.0 / 1.5.3 \\
 Gymnasium / SB3 / sb3-contrib & 1.2.3 / 2.8.0 / 2.8.0 \\
 \bottomrule
 \end{tabular}
-\caption[Runtime de la MAIN histórica]{Versiones observadas durante la MAIN histórica. No describen la campaña final. Fuente: \texttt{environment.json} de \path{MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655}.}
+\caption[Entorno de la prueba de desarrollo]{Entorno de la prueba de entrenamiento de junio. Fuente: \texttt{environment.json} de \path{MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655}.}
 \label{tab:runtime-main}
 \end{table}
 
