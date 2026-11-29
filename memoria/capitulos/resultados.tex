@@ -6,13 +6,40 @@
 
 La campaña \path{final-experiment-v1-20261128T163450Z} se ejecutó los días 28 y 29 de noviembre de 2026. El resumen \path{campaign_summary.json} registra 22 entrenamientos físicos (15 QRDQN y siete Random Forest), cinco trabajos auxiliares y dos alias. La escalera de tamaños reutiliza la MAIN como último punto y el estudio de semillas reutiliza el peldaño de un millón de filas como semilla~42. Por tanto, los 24 puntos lógicos de entrenamiento proceden de 22 modelos.
 
-Las tablas y figuras de este capítulo se refieren a los agregados de esa campaña. El Anexo~\ref{cap:anexo-artefactos} localiza los archivos originales y el manifiesto de los nueve gráficos originales. La Figura~\ref{fig:trazabilidad-evidencia} muestra cómo se llega desde cada resultado al intento que lo produjo. La clase positiva es ataque. La precisión indica qué fracción de los flujos clasificados como ataque llevaba esa etiqueta. La sensibilidad (\emph{recall}) indica qué fracción de los ataques se detectó. La tasa de falsos positivos (FPR) usa como denominador los flujos benignos. Las tablas de rendimiento expresan las cuatro métricas en porcentaje.
+Las tablas de rendimiento proceden de los agregados de la campaña. Las curvas de aprendizaje se han reconstruido a partir de los registros de TensorBoard de los mismos intentos. El Anexo~\ref{cap:anexo-artefactos} localiza los archivos originales y el manifiesto de los nueve gráficos originales. La Figura~\ref{fig:trazabilidad-evidencia} muestra cómo se llega desde cada resultado al intento que lo produjo. La clase positiva es ataque. La precisión indica qué fracción de los flujos clasificados como ataque llevaba esa etiqueta. La sensibilidad (\emph{recall}) indica qué fracción de los ataques se detectó. La tasa de falsos positivos (FPR) usa como denominador los flujos benignos. Las tablas de rendimiento expresan las cuatro métricas en porcentaje.
 
 \begin{figure}[htbp]
 \centering
 \resizebox{0.98\textwidth}{!}{\input{figuras/f19_trazabilidad_evidencia}}
 \caption[Trazabilidad de la evidencia]{Cada cifra se vincula con una ejecución identificada y sus artefactos mediante el agregado de campaña. El manifiesto de figuras registra las fuentes y las huellas SHA-256 de los gráficos originales.}
 \label{fig:trazabilidad-evidencia}
+\end{figure}
+
+\section{Aprendizaje durante el entrenamiento}
+\label{sec:aprendizaje-entrenamiento}
+
+Cada curva sigue al QRDQN mientras toma decisiones sobre flujos de entrenamiento. El retorno de un episodio suma las recompensas de sus $10\,000$ decisiones de permitir o bloquear. TensorBoard registró un punto cada cuatro episodios. Cada punto de retorno recoge la media de los últimos 100 episodios completos o de todos los disponibles si aún había menos de 100. Los registros contiguos comparten episodios. Al completar un millón de pasos, la ventana alcanza los 100 episodios. A partir de ahí los episodios recientes empiezan a reemplazar a los del comienzo, un detalle que influye en la lectura del cambio de pendiente. La precisión, la sensibilidad y la F1 se calcularon al evaluar el modelo entrenado sobre los flujos reservados.
+
+\subsection{Retorno en la partición aleatoria y en la partición por días}
+
+La Figura~\ref{fig:apr-retorno} permite seguir las dos ejecuciones de tres millones de pasos desde su primer registro. A los $40\,000$ pasos, aún dentro de los $50\,000$ pasos iniciales de recogida de experiencia con acciones aleatorias, el retorno medio era negativo en ambas. La MAIN registró por primera vez una media positiva a los $960\,000$ pasos. El QRDQN entrenado de lunes a miércoles lo hizo a los $1\,040\,000$. A los tres millones de pasos alcanzaron $2\,467.87$ y $1\,942.88$, respectivamente. Cada curva resume decisiones sobre la mezcla de tráfico que recibió ese modelo.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.97\linewidth]{entrenamiento/aprendizaje_retorno.pdf}
+\caption[Retorno de entrenamiento en las dos particiones completas]{Retorno medio por episodio de la MAIN y del QRDQN entrenado con los tres primeros días de CICIDS2017. Cada punto corresponde a un registro de \path{rollout/ep_rew_mean} del intento~1 de la ejecución correspondiente.}
+\label{fig:apr-retorno}
+\end{figure}
+
+\subsection{Pérdida y calendario de exploración}
+
+A los $80\,000$ pasos se registró la primera pérdida cuantil de Huber, $7.90$ en la MAIN y $6.41$ en la partición por días. Al final, los valores fueron $1.09$ y $1.94$. La pérdida fluctúa con los lotes de experiencias elegidos para actualizar la red. En el ensayo por días siguió oscilando cuando la exploración llevaba ya más de dos millones de pasos en su valor mínimo (Figura~\ref{fig:apr-perdida}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.97\linewidth]{entrenamiento/aprendizaje_perdida_exploracion.pdf}
+\caption[Pérdida cuantil y exploración de QRDQN]{Arriba, pérdida media de las 20 actualizaciones de gradiente de la última llamada de entrenamiento completada antes de cada registro. Abajo, probabilidad de exploración programada para ambas particiones. El primer registro en el mínimo del 2\,\% aparece a los $320\,000$ pasos. Fuentes de TensorBoard: \path{train/loss} y \path{rollout/exploration_rate}.}
+\label{fig:apr-perdida}
 \end{figure}
 
 \section{La partición aleatoria y sus controles}
@@ -52,7 +79,7 @@ En todo CICIDS2017, al contar una vez cada vector canónico distinto, quedan $63
 
 \subsection{Control con etiquetas de entrenamiento barajadas}
 
-El trabajo \path{shuffled_label_validation_s42_m42} entrenó un QRDQN de control durante $10\,000$ pasos tras permutar solo las etiquetas de entrenamiento. Frente a las etiquetas originales del test detectó 111 ataques, omitió $111\,418$ y produjo $7\,188$ falsos positivos y $447\,432$ verdaderos negativos. La precisión de ataque cayó a $0.01521$, la sensibilidad a $0.00100$ y la F1 a $0.00187$. La FPR fue $1.5811$\,\%. Su exactitud ($0.79050$) quedó por debajo de la regla de predecir siempre benigno ($0.80300$) y del umbral del control ($0.85300$). El control perdió la capacidad de discriminar ataques al romper la asociación con sus etiquetas. El solapamiento de características medido en la prueba aleatoria sigue presente. Estos valores proceden de \path{shuffled_label_validation.json}.
+El trabajo \path{shuffled_label_validation_s42_m42} entrenó un QRDQN de control durante $10\,000$ pasos tras permutar solo las etiquetas de entrenamiento. Frente a las etiquetas originales del test detectó 111 ataques, omitió $111\,418$ y produjo $7\,188$ falsos positivos y $447\,432$ verdaderos negativos. La precisión de ataque cayó a $0.01521$, la sensibilidad a $0.00100$ y la F1 a $0.00187$. La FPR fue $1.5811$\,\%. Su exactitud ($0.79050$) quedó por debajo de la regla de predecir siempre benigno ($0.80300$) y del umbral del control ($0.85300$). El control apenas detectó ataques. Su red de dos capas ($256$ y $128$ unidades) y su presupuesto de $10\,000$ pasos difieren de los de la MAIN. La comparación entre ambos entrenamientos no aísla el efecto del barajado. El solapamiento de características medido en la prueba aleatoria sigue presente. Estos valores proceden de \path{shuffled_label_validation.json}.
 
 \section{QRDQN y Random Forest por partición}
 \label{sec:campana-pares}
@@ -131,7 +158,7 @@ DDoS & QRDQN & $97\,236$ & $482$ & $46\,750$ & $81\,277$ \\
 
 En la partición aleatoria completa, RF obtuvo una F1 de ataque de $0.99665$. Omitió 124 ataques y produjo 626 falsas alarmas, frente a 358 y $3\,525$ de QRDQN. También con un millón de filas de entrenamiento RF redujo ambos tipos de error sobre el mismo test.
 
-Al entrenar con lunes--miércoles ($1\,668\,530$ filas) y evaluar jueves--viernes ($1\,162\,213$ filas, $291\,139$ ataques), ambos modelos perdieron sensibilidad. El QRDQN completo de tres millones de pasos detectó $145\,927$ ataques ($50.12$\,\%). RF detectó $23\,685$ ($8.14$\,\%). Los $122\,242$ ataques adicionales que detectó QRDQN en el recuento neto vinieron acompañados de $42\,326$ falsos positivos adicionales. Su FPR fue $4.9585$\,\%, frente a $0.0994$\,\% de RF. Este último conservó una precisión de ataque de $0.96473$ porque emitió pocas decisiones de bloqueo. La Figura~\ref{fig:campana-dia} resume este cambio respecto a la comparación aleatoria.
+Al entrenar con lunes--miércoles ($1\,668\,530$ filas) y evaluar jueves--viernes ($1\,162\,213$ filas, $291\,139$ ataques), ambos modelos perdieron sensibilidad. El QRDQN completo de tres millones de pasos detectó $145\,927$ ataques ($50.12$\,\%). RF detectó $23\,685$ ($8.14$\,\%). Los $122\,242$ ataques adicionales que detectó QRDQN en el recuento neto vinieron acompañados de $42\,326$ falsos positivos adicionales. Su FPR fue $4.9585$\,\%, frente a $0.0994$\,\% de RF. De los $24\,551$ flujos que RF clasificó como ataque, $23\,685$ lo eran (precisión de $0.96473$). La Figura~\ref{fig:campana-dia} resume este cambio respecto a la comparación aleatoria.
 
 \begin{figure}[!htbp]
 \centering
@@ -158,6 +185,15 @@ Se entrenó un modelo por familia con los otros siete CSV y se evaluó sobre el 
 \label{fig:campana-holdouts}
 \end{figure}
 
+La Figura~\ref{fig:apr-escenarios} recoge el aprendizaje sobre los siete CSV disponibles en cada ensayo. Los cuatro modelos acabaron con retorno medio positivo. El mayor retorno final correspondió a Infiltration ($1\,659.50$) y el menor a PortScan ($872.53$). El primero solo detectó uno de los 36 ataques del archivo reservado y el segundo detectó 141 de $158\,930$. Una mejora del retorno dentro del entrenamiento puede coexistir con fallos de detección al cambiar la captura.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.97\linewidth]{entrenamiento/aprendizaje_escenarios.pdf}
+\caption[Aprendizaje al reservar una captura completa]{Retorno episódico del QRDQN entrenado con siete de los ocho CSV de CICIDS2017. Cada panel identifica el archivo excluido y anota el último retorno observado en esa ejecución. Fuente: \path{rollout/ep_rew_mean} de los cuatro intentos identificados en \path{targeted_holdouts.json}.}
+\label{fig:apr-escenarios}
+\end{figure}
+
 Al dar igual peso a los cuatro archivos, la F1 media fue $0.19473$ para QRDQN y $0.40174$ para RF. Las cuatro F1 están definidas en ambas familias. Al sumar primero sus matrices, la F1 agrupada fue $0.38323$ y $0.44350$, respectivamente. DDoS y PortScan aportan $286\,957$ de los $289\,173$ ataques. Su peso explica por qué el promedio por archivo y el cálculo por flujo responden a preguntas distintas. La Figura~\ref{fig:campana-pares} reúne las siete parejas.
 
 \begin{figure}[!htbp]
@@ -168,6 +204,17 @@ Al dar igual peso a los cuatro archivos, la F1 media fue $0.19473$ para QRDQN y 
 \end{figure}
 
 \clearpage
+\subsection{Tiempo de entrenamiento de los dos modelos}
+
+La Figura~\ref{fig:apr-tiempos} compara la duración de la fase de entrenamiento en las siete parejas. En la partición aleatoria completa se registraron $7\,616.4$ segundos para QRDQN y $27.7$ para RF. En el contraste por días fueron $7\,621.4$ y $17.0$ segundos. QRDQN efectuó tres millones de pasos en ambas particiones. QRDQN utilizó CUDA y RF ajustó su bosque en CPU. Estas duraciones corresponden a las implementaciones y al equipo empleados en la campaña (Anexo~\ref{cap:anexo-entorno}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.97\linewidth]{entrenamiento/aprendizaje_tiempos.pdf}
+\caption[Tiempo de entrenamiento en las siete parejas]{Duración de la fase de entrenamiento, en minutos y en escala logarítmica. Cada pareja comparte las filas de entrenamiento. El preprocesamiento y la evaluación se cronometraron por separado. Fuente: campo \path{phases.training.duration_seconds} de los archivos \path{timing.json} correspondientes a las parejas de \path{qrdqn_vs_rf.csv}.}
+\label{fig:apr-tiempos}
+\end{figure}
+
 \section{Tamaño de entrenamiento y sensibilidad a la semilla}
 \label{sec:campana-escala}
 
@@ -207,6 +254,15 @@ La F1 subió en los seis puntos, desde $0.93181$ hasta $0.98284$. La mejora entr
 \label{fig:campana-escalera}
 \end{figure}
 
+Las trayectorias explican qué parte del aprendizaje se llegó a observar con cada presupuesto (Figura~\ref{fig:apr-escalera}). En el peldaño de $100\,000$ filas solo se registraron tres medias episódicas, la última a los $120\,000$ pasos, con un retorno de $-3\,834.04$. La ejecución completa dejó 75 registros y terminó en $2\,467.87$. En el primer peldaño, esa última media aún incluye los cinco episodios de calentamiento entre sus doce episodios completos. La probabilidad de exploración programada ($\varepsilon$) decae durante el primer 10\,\% del presupuesto de cada ejecución. A igualdad de pasos transcurridos, dos peldaños pueden encontrarse en etapas distintas de exploración. Cada línea termina en su último registro disponible.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.97\linewidth]{entrenamiento/aprendizaje_escala.pdf}
+\caption[Trayectorias de aprendizaje para seis tamaños]{Retorno medio durante todo el entrenamiento (arriba) y detalle de los primeros $320\,000$ pasos (abajo). Cambian el número de filas y el presupuesto de pasos. La serie completa reutiliza la MAIN. Fuente: \path{rollout/ep_rew_mean} de los intentos de \path{size_ladder.json}.}
+\label{fig:apr-escalera}
+\end{figure}
+
 \subsection{Cinco semillas de modelo con una partición fija}
 
 Con un millón de filas y $1\,324\,741$ pasos solicitados ($1\,324\,800$ efectivos), se mantuvieron fijos los datos y se varió la semilla del modelo entre 42 y 46. La semilla~42 es la ejecución de la fila de un millón de la Tabla~\ref{tab:campana-escalera}. En estas cinco ejecuciones, la media de F1 fue $0.97878$ y su desviación estándar muestral $0.00122$. La sensibilidad media fue $0.99146$ con una desviación de $0.00158$.
@@ -243,6 +299,15 @@ La semilla~45 alcanzó la sensibilidad más alta y la mayor FPR. La semilla~46 o
 \end{figure}
 
 \clearpage
+Con la partición y el presupuesto fijos, las cinco curvas de retorno siguieron trayectorias próximas (Figura~\ref{fig:apr-semillas}). En el último registro común, a los $1\,320\,000$ pasos, la media episódica varió entre $2\,313.50$ (semilla 42) y $2\,336.64$ (semilla 45). Esta última obtuvo, sin embargo, la menor F1 de ataque de las cinco en el test (Tabla~\ref{tab:campana-semillas}). Las diferencias respecto a la mediana describen las cinco ejecuciones observadas.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.97\linewidth]{entrenamiento/aprendizaje_semillas.pdf}
+\caption[Trayectorias de aprendizaje con cinco semillas]{Retornos medios de cinco modelos entrenados con un millón de filas y el mismo presupuesto. El panel inferior resta en cada registro la mediana de las cinco series. La semilla 42 corresponde al peldaño de un millón. Fuentes: \path{seed_sensitivity.json} y \path{rollout/ep_rew_mean} de cada intento.}
+\label{fig:apr-semillas}
+\end{figure}
+
 \section{Inferencia en la captura de laboratorio}
 \label{sec:campana-lab}
 
