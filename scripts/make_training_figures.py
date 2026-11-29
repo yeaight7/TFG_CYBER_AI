@@ -24,12 +24,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
-from scripts.make_final_campaign_thesis_figures import _style  # noqa: E402
+from scripts.make_final_campaign_thesis_figures import SCENARIO_LABELS, _style  # noqa: E402
 from src.artifact_integrity import sha256_file  # noqa: E402
 from src.campaign_aggregation import validate_aggregate_directory  # noqa: E402
 
 CAMPAIGN = "final-experiment-v1-20261128T163450Z"
 MAIN = "qrdqn_main_random_full_s42_m42"
+ENVIRONMENT_STEPS = "Pasos de entorno (millones)"
 RAW = ROOT / "runs" / "final_campaign" / CAMPAIGN
 AGGREGATES = RAW.parent / "aggregates" / CAMPAIGN
 GROUPS = (
@@ -147,10 +148,10 @@ def plot_gpu(evidence, save):
 
 def plot_primary(series, save):
     """Render the recorded QRDQN training scalars for the two full splits."""
-    main = "qrdqn_main_random_full_s42_m42"
+    main = MAIN
     day = "qrdqn_day_full_s42_m42"
     comparisons = (
-        (main, "Partición aleatoria (principal)", "#195889", "-", "o"),
+        (main, "Partición aleatoria completa", "#195889", "-", "o"),
         (day, "Partición por días", "#A94C0A", (0, (3, 2)), "s"),
     )
     exploration_steps, exploration_values = series(main, "rollout/exploration_rate")
@@ -201,7 +202,6 @@ def plot_primary(series, save):
                 )
 
     width = 14 / 2.54
-    x_label = "Pasos de entorno (millones)"
     with plt.rc_context(
         {
             "font.size": 9,
@@ -227,7 +227,7 @@ def plot_primary(series, save):
             ["−12\u202f000", "−9\u202f000", "−6\u202f000", "−3\u202f000", "0", "3\u202f000"],
         )
         ax.set_ylabel("Retorno medio por episodio")
-        ax.set_xlabel(x_label)
+        ax.set_xlabel(ENVIRONMENT_STEPS)
         ax.legend(loc="lower right", frameon=False, fontsize=8.5, handlelength=2.4)
         save(fig, "aprendizaje_retorno")
 
@@ -262,7 +262,7 @@ def plot_primary(series, save):
         exploration_ax.set_ylim(-4, 101)
         exploration_ax.set_yticks([0, 50, 100], ["0 %", "50 %", "100 %"])
         exploration_ax.set_ylabel("ε programada")
-        exploration_ax.set_xlabel(x_label)
+        exploration_ax.set_xlabel(ENVIRONMENT_STEPS)
         exploration_ax.annotate(
             "2 % en ambas particiones",
             (x[-1], y[-1]),
@@ -283,8 +283,8 @@ def plot_sensitivity(runs, series, save):
     ]
     ladder_ids = [
         f"qrdqn_ladder_{size}_s42_m42" for size in ("100k", "250k", "500k", "1m", "2m")
-    ] + ["qrdqn_main_random_full_s42_m42"]
-    ladder_labels = ("100 mil", "250 mil", "500 mil", "1 millón", "2 millones", "Completo (MAIN)")
+    ] + [MAIN]
+    ladder_labels = ("100 mil", "250 mil", "500 mil", "1 millón", "2 millones", "Aleatoria completa")
     # La curva del peldaño de 1 millón conserva el mismo estilo en ambas figuras.
     blue = ("#0072B2", "-", "o")
     green = ("#00835C", "--", "s")
@@ -311,7 +311,7 @@ def plot_sensitivity(runs, series, save):
         ax.tick_params(labelsize=8, length=3, color="#85909B")
 
     def reward_axis(ax):
-        ax.set_ylabel("Recompensa media\npor episodio", fontsize=9)
+        ax.set_ylabel("Retorno medio\npor episodio", fontsize=9)
         ax.set_yticks(
             [-12_000, -8_000, -4_000, 0, 2_000], ["−12 000", "−8 000", "−4 000", "0", "2 000"]
         )
@@ -334,8 +334,8 @@ def plot_sensitivity(runs, series, save):
     setup(overview, "Trayectorias con un presupuesto común", (0, 1.355), seed_xticks)
     setup(difference, "Diferencia respecto a la mediana en cada registro", (0, 1.355), seed_xticks)
     reward_axis(overview)
-    difference.set_ylabel("Diferencia de\nrecompensa", fontsize=9)
-    difference.set_xlabel("Pasos de interacción (millones)", fontsize=9)
+    difference.set_ylabel("Diferencia de\nretorno", fontsize=9)
+    difference.set_xlabel(ENVIRONMENT_STEPS, fontsize=9)
     overview.tick_params(labelbottom=False)
     for run_id, (color, line, marker) in zip(seed_ids, seed_styles):
         steps, reward = trajectories[run_id]
@@ -375,12 +375,12 @@ def plot_sensitivity(runs, series, save):
         layout="constrained",
         gridspec_kw={"height_ratios": (1.05, 1)},
     )
-    setup(overview, "Horizonte completo de cada ejecución", (0, 3.065), np.arange(7) * 0.5)
+    setup(overview, "Todos los pasos registrados", (0, 3.065), np.arange(7) * 0.5)
     setup(detail, "Primeros 320 000 pasos", (0, 0.335), np.arange(5) * 0.08)
     reward_axis(overview)
     reward_axis(detail)
-    overview.set_xlabel("Pasos de interacción (millones)", fontsize=9)
-    detail.set_xlabel("Pasos de interacción (millones)", fontsize=9)
+    overview.set_xlabel(ENVIRONMENT_STEPS, fontsize=9)
+    detail.set_xlabel(ENVIRONMENT_STEPS, fontsize=9)
 
     for run_id, label, (color, line, marker) in zip(ladder_ids, ladder_labels, ladder_styles):
         steps, reward = trajectories[run_id]
@@ -430,40 +430,31 @@ def plot_sensitivity(runs, series, save):
 def plot_scenarios(runs, series, save):
     """Plot retained-file training returns and the seven matched training durations."""
     holdouts = [
-        ("qrdqn_holdout_webattacks_m42", "Web Attacks"),
-        ("qrdqn_holdout_infilteration_m42", "Infiltration"),
-        ("qrdqn_holdout_portscan_m42", "PortScan"),
-        ("qrdqn_holdout_ddos_m42", "DDoS"),
+        ("qrdqn_holdout_webattacks_m42", "holdout_webattacks"),
+        ("qrdqn_holdout_infilteration_m42", "holdout_infilteration"),
+        ("qrdqn_holdout_portscan_m42", "holdout_portscan"),
+        ("qrdqn_holdout_ddos_m42", "holdout_ddos"),
     ]
     fig, axes = plt.subplots(
         2, 2, figsize=(5.55, 3.9), sharex=True, sharey=True, layout="constrained"
     )
-    for ax, (run_id, label) in zip(axes.flat, holdouts):
+    for ax, (run_id, comparison_id) in zip(axes.flat, holdouts):
         steps, values = series(run_id, "rollout/ep_rew_mean")
         x = steps / 1_000_000
         ax.axhline(0, color="#89959c", lw=0.7)
         ax.plot(x, values, color="#195889", lw=1.5, marker=".", markersize=3)
-        ax.set_title(label, loc="left", fontweight="semibold")
+        ax.set_title(SCENARIO_LABELS[comparison_id], loc="left", fontweight="semibold")
         ax.set_ylim(-12200, 2800)
         ax.set_xticks([0, 0.5, 1], ["0", "0,5", "1"])
         ax.set_yticks([-12000, -8000, -4000, 0], ["−12 000", "−8 000", "−4 000", "0"])
         last = f"{values[-1]:,.0f}".replace(",", " ")
         ax.set_title(f"Final  {last}", loc="right", fontsize=8, color="#195889")
-    fig.supxlabel("Pasos de interacción (millones)", fontsize=9)
+    fig.supxlabel(ENVIRONMENT_STEPS, fontsize=9)
     fig.supylabel("Retorno medio por episodio", fontsize=9)
     save(fig, "aprendizaje_escenarios")
 
     # Solo se comparan las siete parejas aceptadas; la fase es training en
     # ambas familias, aunque el presupuesto se mide en unidades distintas.
-    scenario_labels = {
-        "random_full": "Aleatoria completa",
-        "random_1m": "Aleatoria, 1 millón",
-        "day_full": "Por días",
-        "holdout_webattacks": "Web Attacks",
-        "holdout_infilteration": "Infiltration",
-        "holdout_portscan": "PortScan",
-        "holdout_ddos": "DDoS",
-    }
     with (AGGREGATES / "qrdqn_vs_rf.csv").open(encoding="utf-8", newline="") as source:
         pairs = list(csv.DictReader(source))
     fig, ax = plt.subplots(figsize=(14 / 2.54, 3.8), constrained_layout=True)
@@ -475,12 +466,12 @@ def plot_scenarios(runs, series, save):
         rtrain = rrow["timings"]["phases"]["training"]
         q_times.append(qtrain["duration_seconds"] / 60)
         rf_times.append(rtrain["duration_seconds"] / 60)
-        labels.append(scenario_labels[pair["comparison_id"]])
+        labels.append(SCENARIO_LABELS[pair["comparison_id"]])
     y = np.arange(len(labels))
     for yi, qmin, rfmin in zip(y, q_times, rf_times):
         ax.plot([rfmin, qmin], [yi, yi], color="#bbbbbb", lw=1.2, zorder=1)
     ax.scatter(q_times, y, s=35, marker="o", color="#0072B2", label="QRDQN", zorder=2)
-    ax.scatter(rf_times, y, s=35, marker="s", color="#D55E00", label="RF", zorder=2)
+    ax.scatter(rf_times, y, s=35, marker="s", color="#D55E00", label="Random Forest", zorder=2)
     ax.set_yticks(y, labels)
     ax.set_xlabel("Duración medida de la fase de entrenamiento (minutos)")
     ax.invert_yaxis()

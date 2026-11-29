@@ -2,12 +2,12 @@
   "campaign_id": "final-experiment-v1-20261128T163450Z",
   "campaign_summary_sha256": "f97e8d8c0cd6e795ce3e3762f17ac2b88fc082c052b232ea8eb5da130a0f561e",
   "outputs_sha256": {
-    "aprendizaje_escala.pdf": "fa932206e7c37cb4a18f595a9a26146fe07308a8ffd7405f760a6c827f870879",
-    "aprendizaje_escenarios.pdf": "bcd548e05c032c64aad0ab2e9ed889f0ace5cd72cd6a916abcd7108eecbc0d8b",
+    "aprendizaje_escala.pdf": "a80658c1625651b27bda5f2a049ded5c7eec99183edf999f43d2293d84ffbedc",
+    "aprendizaje_escenarios.pdf": "ad51866c0b31d7b8612fd986d97c15673865b55d08ca45fb9c8f1c0de94f2e9b",
     "aprendizaje_gpu.pdf": "094dd643b83159ed0d7dec2daee0d87f3081e55f74faff32b231027c82f08907",
-    "aprendizaje_perdida_exploracion.pdf": "aed58a53e73c239c8f30dab88e1094b4e2d721799140ef2b4abf5e026a396067",
-    "aprendizaje_retorno.pdf": "5afb7703c56043d3f84eca5be731e055a2910c4c6ceb1ce5dd5af6ccfa9de72d",
-    "aprendizaje_semillas.pdf": "89cfaf06f6403544629af790c4a6bd9683bdbf3c3dc3cda70410945a27ab517c",
-    "aprendizaje_tiempos.pdf": "2ad33daa2e1b0177646c668b02b550311cf2fab5491ada4468bb3f51abd80c9b"
+    "aprendizaje_perdida_exploracion.pdf": "9a5f0dc4a9d5ee61f9ab5e3a6403b0d047af3bf758c91352c504476956ba2f41",
+    "aprendizaje_retorno.pdf": "3f217d78b566973c52c77e4313699684cf348ab25273d5296639d22012c3bfd0",
+    "aprendizaje_semillas.pdf": "4740213ebe8115383c8dcf8327dbb1be01639172366be23b12c84978d402aa5c",
+    "aprendizaje_tiempos.pdf": "13ab197657a54830cb10299ea24de2b8ffa9dd3dbb1a9e6960b47fa28a0a2732"
   }
 }
