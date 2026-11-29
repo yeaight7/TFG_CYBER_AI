@@ -17,3 +17,7 @@ runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/conf
 runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/metrics.json text eol=crlf
 runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/environment.json text eol=crlf
 runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/feature_names.json text eol=crlf
+
+# Preserve byte-for-byte checksums for campaign evidence and aggregates.
+runs/final_campaign/** -text
+memoria/figuras/final_campaign/** -text

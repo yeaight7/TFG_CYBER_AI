@@ -1,0 +1,32 @@
+{
+  "accuracy": 0.7905039132807794,
+  "balanced_accuracy": 0.4925921249220878,
+  "baseline_accuracy": 0.8030041561497062,
+  "block_rate": 0.012892365790631088,
+  "confusion_matrix": {
+    "fn": 111418,
+    "fp": 7188,
+    "tn": 447432,
+    "tp": 111
+  },
+  "control_interpretation": "anti_leakage_only_not_model_performance",
+  "f1_attack": 0.0018682465412192414,
+  "f1_benign": 0.8829703888620285,
+  "fn": 111418,
+  "fnr": 0.9990047431609715,
+  "fp": 7188,
+  "fpr": 0.015811006994852845,
+  "leakage_detected": false,
+  "leakage_threshold": 0.8530041561497063,
+  "mcc": -0.052235109466856555,
+  "precision_attack": 0.015207562679819153,
+  "precision_benign": 0.8006298649011363,
+  "recall_attack": 0.0009952568390284142,
+  "recall_benign": 0.9841889930051472,
+  "reward_per_sample": -1.0090974284154879,
+  "reward_total": -571299.5,
+  "shuffled_accuracy": 0.7905039132807794,
+  "specificity": 0.9841889930051472,
+  "tn": 447432,
+  "tp": 111
+}

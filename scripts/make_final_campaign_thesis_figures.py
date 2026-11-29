@@ -231,22 +231,28 @@ def _fig_bootstrap(plt: Any, data: Mapping[str, Any]) -> Any:
     available = [(key, label, ci.get(key)) for key, label in wanted if isinstance(ci, Mapping) and isinstance(ci.get(key), Mapping)]
     if not available:
         raise CampaignAggregationError("Fresh MAIN bootstrap has no plottable intervals")
-    labels, points, low, high = [], [], [], [], []
-    for key, label, record in available:
-        labels.append(label)
-        points.append(_number(record.get("point"), label=f"bootstrap.{key}.point"))
-        low.append(_number(record.get("ci95_low"), label=f"bootstrap.{key}.ci95_low"))
-        high.append(_number(record.get("ci95_high"), label=f"bootstrap.{key}.ci95_high"))
-    fig, ax = plt.subplots(figsize=(6.2, 3.4))
-    y = list(range(len(labels)))
-    ax.errorbar(points, y, xerr=[[p - lo for p, lo in zip(points, low)], [hi - p for p, hi in zip(points, high)]], fmt="o", color=BLUE, ecolor=BLUE, capsize=3)
-    ax.set_yticks(y, labels)
-    ax.invert_yaxis()
-    ax.set_xlabel("Valor e IC bootstrap al 95 %")
-    ax.set_title("MAIN final · precisión sobre el test fijo")
-    ax.grid(axis="x")
-    ax.grid(axis="y", visible=False)
-    _despine(ax)
+    fig, axes = plt.subplots(1, 2, figsize=(8.2, 3.4), layout="constrained")
+    for ax, errors, title in zip(axes, (False, True), ("Métricas de clasificación", "Tasas de error")):
+        labels, points, low, high = [], [], [], []
+        for key, label, record in available:
+            if (key in {"fpr", "fnr"}) != errors:
+                continue
+            labels.append(label)
+            points.append(_number(record.get("point"), label=f"bootstrap.{key}.point"))
+            low.append(_number(record.get("ci95_low"), label=f"bootstrap.{key}.ci95_low"))
+            high.append(_number(record.get("ci95_high"), label=f"bootstrap.{key}.ci95_high"))
+        y = list(range(len(labels)))
+        errors_low = [point - bound for point, bound in zip(points, low)]
+        errors_high = [bound - point for point, bound in zip(points, high)]
+        ax.errorbar(points, y, xerr=[errors_low, errors_high], fmt="o", color=BLUE, capsize=3)
+        ax.set_yticks(y, labels)
+        ax.invert_yaxis()
+        ax.set_xlabel("Valor e IC bootstrap al 95 %")
+        ax.set_title(title)
+        ax.grid(axis="x")
+        ax.grid(axis="y", visible=False)
+        _despine(ax)
+    fig.suptitle("MAIN final · precisión sobre el test fijo")
     return fig
 
 
@@ -257,16 +263,21 @@ def _fig_duplicates(plt: Any, data: Mapping[str, Any]) -> Any:
     leakage = result.get("cross_split_leakage_feature_only")
     if not isinstance(leakage, Mapping):
         raise CampaignAggregationError("Fresh MAIN cross-split duplicate result is missing")
-    labels = ["Test ya presente\nen train"]
-    values = [_number(leakage.get("pct_of_test"), label="duplicates.pct_of_test")]
-    for key, label in (
-        ("duplicate_rows_full_pct", "Duplicados\nen total"),
-        ("pct_of_test_attack", "Ataques test\nya en train"),
-        ("pct_of_test_benign", "Benignos test\nya en train"),
-    ):
-        if isinstance(result.get(key), (int, float)) and not isinstance(result.get(key), bool):
-            labels.append(label)
-            values.append(float(result[key]))
+    overall = result.get("overall_duplicates_feature_only")
+    if not isinstance(overall, Mapping):
+        raise CampaignAggregationError("Fresh MAIN overall duplicate result is missing")
+    labels = [
+        "Test ya presente\nen train",
+        "Duplicados\nen total",
+        "Ataques test\nya en train",
+        "Benignos test\nya en train",
+    ]
+    values = [
+        _number(leakage.get("pct_of_test"), label="duplicates.pct_of_test"),
+        _number(overall.get("duplicate_pct"), label="duplicates.duplicate_pct"),
+        _number(leakage.get("attack_pct_of_test_attacks"), label="duplicates.attack_pct_of_test_attacks"),
+        _number(leakage.get("benign_pct_of_test_benigns"), label="duplicates.benign_pct_of_test_benigns"),
+    ]
     fig, ax = plt.subplots(figsize=(5.8, 3.2))
     bars = ax.bar(labels, values, color=[BLUE, AQUA, RED, "#898781"][: len(values)])
     for bar, value in zip(bars, values):
@@ -288,7 +299,7 @@ def _fig_day(plt: Any, data: Mapping[str, Any]) -> Any:
     fig, ax = plt.subplots(figsize=(5.2, 3.4))
     _grouped_bars(ax, ["Recall ataque", "F1 ataque", "Exactitud bal."], [_metric(qrdqn, "recall_attack"), _metric(qrdqn, "f1_attack"), _metric(qrdqn, "balanced_accuracy")], [_metric(rf, "recall_attack"), _metric(rf, "f1_attack"), _metric(rf, "balanced_accuracy")])
     ax.set_title("Partición completa por días")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper right")
     return fig
 
 
@@ -296,10 +307,14 @@ def _fig_ladder(plt: Any, data: Mapping[str, Any]) -> Any:
     rows = _rows(data["ladder"], label="size ladder")
     x = [int(row.get("train_rows") or row.get("train_max_rows")) for row in rows]
     fig, ax = plt.subplots(figsize=(6.1, 3.5))
-    ax.plot(x, [_metric(row, "f1_attack") for row in rows], marker="o", color=BLUE, label="F1 ataque")
-    ax.plot(x, [_metric(row, "recall_attack") for row in rows], marker="s", color=AQUA, label="Recall ataque")
+    f1 = [_metric(row, "f1_attack") for row in rows]
+    recall = [_metric(row, "recall_attack") for row in rows]
+    ax.plot(x, f1, marker="o", color=BLUE, label="F1 ataque")
+    ax.plot(x, recall, marker="s", color=AQUA, label="Recall ataque")
     ax.set_xscale("log")
-    ax.set_ylim(0, 1.03)
+    lower, upper = min(*f1, *recall), max(*f1, *recall)
+    margin = max(0.001, 0.12 * (upper - lower))
+    ax.set_ylim(max(0, lower - margin), min(1.003, upper + margin))
     ax.set_xlabel("Filas de entrenamiento (escala logarítmica)")
     ax.set_ylabel("Métrica")
     ax.set_title("QRDQN · escalera de tamaño y presupuesto proporcional")
@@ -312,10 +327,14 @@ def _fig_seeds(plt: Any, data: Mapping[str, Any]) -> Any:
     rows = _rows(data["seeds"], label="seed sensitivity")
     seeds = [int(row["model_seed"]) for row in rows]
     fig, ax = plt.subplots(figsize=(5.8, 3.4))
-    ax.plot(seeds, [_metric(row, "f1_attack") for row in rows], marker="o", color=BLUE, label="F1 ataque")
-    ax.plot(seeds, [_metric(row, "recall_attack") for row in rows], marker="s", color=AQUA, label="Recall ataque")
+    f1 = [_metric(row, "f1_attack") for row in rows]
+    recall = [_metric(row, "recall_attack") for row in rows]
+    ax.plot(seeds, f1, marker="o", color=BLUE, label="F1 ataque")
+    ax.plot(seeds, recall, marker="s", color=AQUA, label="Recall ataque")
     ax.set_xticks(seeds)
-    ax.set_ylim(0, 1.03)
+    lower, upper = min(*f1, *recall), max(*f1, *recall)
+    margin = max(0.001, 0.12 * (upper - lower))
+    ax.set_ylim(max(0, lower - margin), min(1.003, upper + margin))
     ax.set_xlabel("Semilla del modelo (split seed = 42)")
     ax.set_ylabel("Métrica")
     ax.set_title("QRDQN · sensibilidad a semilla en 1M de filas")
@@ -332,7 +351,7 @@ def _fig_holdouts(plt: Any, data: Mapping[str, Any]) -> Any:
     fig, ax = plt.subplots(figsize=(6.3, 3.5))
     _grouped_bars(ax, names, [_csv_number(row.get("qrdqn_f1_attack"), label="holdout qrdqn f1") for row in rows], [_csv_number(row.get("rf_f1_attack"), label="holdout rf f1") for row in rows])
     ax.set_title("Cuatro escenarios retenidos · F1 de ataque")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper center", ncol=2)
     return fig
 
 
@@ -343,7 +362,7 @@ def _fig_comparison(plt: Any, data: Mapping[str, Any]) -> Any:
     for ax, metric, title in ((axes[0], "recall_attack", "Recall de ataque"), (axes[1], "f1_attack", "F1 de ataque")):
         _grouped_bars(ax, labels, [_csv_number(row.get(f"qrdqn_{metric}"), label=f"qrdqn {metric}") for row in rows], [_csv_number(row.get(f"rf_{metric}"), label=f"rf {metric}") for row in rows])
         ax.set_title(title, loc="left")
-    axes[0].legend(loc="lower right")
+    axes[0].legend(loc="upper right")
     axes[1].tick_params(axis="x", rotation=25)
     fig.suptitle("Comparaciones emparejadas QRDQN--Random Forest", y=1.01)
     fig.tight_layout()
@@ -373,7 +392,7 @@ def _fig_phase2(plt: Any, data: Mapping[str, Any]) -> Any:
         if isinstance(diagnostics.get(key), (int, float)):
             note.append(f"{label}: {float(diagnostics[key]):.3f}")
     if note:
-        ax.text(0.99, 0.02, " · ".join(note), transform=ax.transAxes, ha="right", va="bottom", color=MUTED, fontsize=8)
+        ax.text(0.99, -0.17, " · ".join(note), transform=ax.transAxes, ha="right", va="top", color=MUTED, fontsize=8)
     _despine(ax)
     return fig
 

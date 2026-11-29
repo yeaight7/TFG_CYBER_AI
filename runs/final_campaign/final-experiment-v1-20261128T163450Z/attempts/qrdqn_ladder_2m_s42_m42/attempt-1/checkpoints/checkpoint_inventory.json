@@ -1,0 +1,39 @@
+{
+  "keep": 2,
+  "removed": [
+    {
+      "filename": "attempt-1_500000_steps.zip",
+      "mtime_ns": 1795906780000000000,
+      "sha256": "fa2a8516cf064fb854c35363647bf15a1138e45033ef55b94d80f1e5499bd008",
+      "size_bytes": 31015392
+    },
+    {
+      "filename": "attempt-1_1000000_steps.zip",
+      "mtime_ns": 1795908073000000000,
+      "sha256": "2f1788e80f5d8d9c3d97753aafc7d77fe6705c0907eb3956db42db9e585c690d",
+      "size_bytes": 31017458
+    },
+    {
+      "filename": "attempt-1_1500000_steps.zip",
+      "mtime_ns": 1795909366000000000,
+      "sha256": "d2d8d02b7725ad5007df28fe91972bd6e2aca4e765828102355ef2c076c0d7b5",
+      "size_bytes": 31017508
+    }
+  ],
+  "retained": [
+    {
+      "filename": "attempt-1_2000000_steps.zip",
+      "mtime_ns": 1795910658000000000,
+      "sha256": "eea26f90181fe66fff362bd75003c5641c9d86d70de7816e38b5a850ad6a4d43",
+      "size_bytes": 31017508
+    },
+    {
+      "filename": "attempt-1_2500000_steps.zip",
+      "mtime_ns": 1795911949000000000,
+      "sha256": "aea8f2e4ec781caa54ea00423288634825183fe0d12245f128595afca9e0ddff",
+      "size_bytes": 31017506
+    }
+  ],
+  "status": "completed",
+  "updated_at": "2026-11-29T00:32:16.953512+00:00"
+}

@@ -1,0 +1,37 @@
+{
+  "confusion_matrix": {
+    "fn": 358,
+    "fp": 3525,
+    "tn": 451095,
+    "tp": 111171
+  },
+  "environment_truth_metadata_used": false,
+  "evaluation_basis": "direct_predictions_against_reproduced_test_labels",
+  "metrics": {
+    "accuracy": 0.993141381509108,
+    "balanced_accuracy": 0.9945181720743217,
+    "block_rate": 0.2025897776027159,
+    "f1_attack": 0.9828356724499945,
+    "f1_benign": 0.9957144733371373,
+    "fn": 358,
+    "fnr": 0.0032099274628123627,
+    "fp": 3525,
+    "fpr": 0.007753728388544279,
+    "mcc": 0.9787009639239276,
+    "precision_attack": 0.969266582967148,
+    "precision_benign": 0.999207004937391,
+    "recall_attack": 0.9967900725371877,
+    "recall_benign": 0.9922462716114557,
+    "reward_per_sample": 0.2789309881320995,
+    "reward_total": 157916.5,
+    "specificity": 0.9922462716114557,
+    "tn": 451095,
+    "tp": 111171
+  },
+  "source_manifest_sha256": "d837fb23f73c765f42048104411b030d60edd619f327dbf0aaeb45f5da32f728",
+  "source_model_sha256": "1bb4e240cfb5c96c931d40039963bcf56245beb1750c44dfb9e73d2322c27e7b",
+  "source_run_id": "attempt-1",
+  "source_scaler_sha256": "c3274174f0a4e8abd525676c0f8f918d8e394456a653a55f6689baaf131b6124",
+  "test_set_sha256": "4547bef30001d8bc2c92a4c95885a07e7b60be31d908045d6c4c65931ff4d9d3",
+  "y_test_sha256": "f447be3b9d7da083ef953e38534408b6db03635e5bb8aae8f1f8173c0aa876b2"
+}

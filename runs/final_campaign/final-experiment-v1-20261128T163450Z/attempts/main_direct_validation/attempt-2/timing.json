@@ -1,0 +1,22 @@
+{
+  "phases": {
+    "direct_prediction": {
+      "duration_seconds": 0.38098408794030547,
+      "throughput_per_second": 1486017.4425150983,
+      "unit": "rows",
+      "units": 566149
+    },
+    "split_reconstruction": {
+      "duration_seconds": 3.003790589980781,
+      "throughput_per_second": null,
+      "unit": null,
+      "units": null
+    },
+    "test_preprocessing": {
+      "duration_seconds": 0.09448936593253165,
+      "throughput_per_second": 5991668.950390121,
+      "unit": "rows",
+      "units": 566149
+    }
+  }
+}

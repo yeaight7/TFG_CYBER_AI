@@ -1,0 +1,197 @@
+{
+  "captured_at": "2026-11-29T04:15:51.890412+00:00",
+  "device_selected": "cuda",
+  "git": {
+    "commit": "529d6f803629c51bd92c3127b25a32ad96e0ce2e",
+    "dirty": true,
+    "dirty_summary": [
+      "M src/artifact_integrity.py",
+      "?? runs/final_campaign/"
+    ]
+  },
+  "hardware": {
+    "cgroup": {
+      "cpu": {
+        "limit_cpus": 31.13,
+        "period_us": 100000,
+        "quota_us": 3113000
+      },
+      "memory": {
+        "current_bytes": 15343542272,
+        "limit_bytes": 124999999488
+      },
+      "version": 2
+    },
+    "cpu": {
+      "architecture": "x86_64",
+      "frequency": {
+        "current_mhz": 1633.2068945312496,
+        "max_mhz": 3300.0,
+        "min_mhz": 1500.0
+      },
+      "logical_cpus": 256,
+      "model": "AMD EPYC 9575F 64-Core Processor",
+      "physical_cores": 128,
+      "process_available_cpus": 256,
+      "sockets": 2,
+      "vendor": "AuthenticAMD"
+    },
+    "errors": [],
+    "gpus": [
+      {
+        "driver_version": "595.112.07",
+        "index": 0,
+        "memory_total_bytes": 102641958912,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+        "pci_bus_id": "00000000:61:00.0",
+        "power_limit_watts": 600.0,
+        "uuid": "GPU-f52d3e1a-b51b-ee92-35e7-2e8ed26f308c"
+      }
+    ],
+    "memory": {
+      "available_bytes": 949569232896,
+      "buffers_bytes": 439312384,
+      "cached_bytes": 632244924416,
+      "free_bytes": 324549791744,
+      "percent": 12.2,
+      "total_bytes": 1081643065344,
+      "used_bytes": 132073832448
+    },
+    "nvidia_smi": {
+      "available": true,
+      "gpu_count": 1,
+      "gpus": [
+        {
+          "driver_version": "595.112.07",
+          "index": 0,
+          "memory_total_bytes": 102641958912,
+          "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+          "pci_bus_id": "00000000:61:00.0",
+          "power_limit_watts": 600.0,
+          "uuid": "GPU-f52d3e1a-b51b-ee92-35e7-2e8ed26f308c"
+        }
+      ],
+      "status": "available"
+    },
+    "runtime": {
+      "container": true,
+      "hostname": "6c97595e5140",
+      "machine": "x86_64",
+      "release": "6.8.0-149-generic",
+      "system": "Linux",
+      "version": "#149-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:21:10 UTC 2026",
+      "wsl": false
+    },
+    "schema_version": "1.0",
+    "status": "completed",
+    "storage": {
+      "cache": {
+        "free_bytes": 246049131003904,
+        "measured_path": "/workspace/tfg-final-campaign/cicids2017-cache",
+        "requested_path": "/workspace/tfg-final-campaign/cicids2017-cache",
+        "total_bytes": 1032696205934592,
+        "used_bytes": 786647074930688
+      },
+      "dataset": {
+        "free_bytes": 246049131003904,
+        "measured_path": "/workspace/tfg-final-campaign/inputs/datasets/CICIDS2017",
+        "requested_path": "/workspace/tfg-final-campaign/inputs/datasets/CICIDS2017",
+        "total_bytes": 1032696205934592,
+        "used_bytes": 786647074930688
+      },
+      "repository": {
+        "free_bytes": 246049131003904,
+        "measured_path": "/workspace/tfg-final-campaign/repo",
+        "requested_path": "/workspace/tfg-final-campaign/repo",
+        "total_bytes": 1032696205934592,
+        "used_bytes": 786647074930688
+      },
+      "run_artifacts": {
+        "free_bytes": 246049131003904,
+        "measured_path": "/workspace/tfg-final-campaign/repo/runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_holdout_webattacks_m42/attempt-1",
+        "requested_path": "/workspace/tfg-final-campaign/repo/runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_holdout_webattacks_m42/attempt-1",
+        "total_bytes": 1032696205934592,
+        "used_bytes": 786647074930688
+      }
+    },
+    "swap": {
+      "free_bytes": 0,
+      "percent": 0.0,
+      "total_bytes": 0,
+      "used_bytes": 0
+    },
+    "torch_cuda_devices": [
+      {
+        "compute_capability": [
+          12,
+          0
+        ],
+        "index": 0,
+        "multiprocessor_count": 188,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+        "total_memory_bytes": 101973491712
+      }
+    ]
+  },
+  "nvidia_smi": {
+    "available": true,
+    "gpu_count": 1,
+    "gpus": [
+      {
+        "driver_version": "595.112.07",
+        "index": 0,
+        "memory_total_bytes": 102641958912,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+        "pci_bus_id": "00000000:61:00.0",
+        "power_limit_watts": 600.0,
+        "uuid": "GPU-f52d3e1a-b51b-ee92-35e7-2e8ed26f308c"
+      }
+    ],
+    "status": "available"
+  },
+  "packages": {
+    "gymnasium": "1.2.3",
+    "joblib": "1.5.3",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "psutil": "7.2.2",
+    "sb3-contrib": "2.9.2",
+    "scikit-learn": "1.9.0",
+    "stable-baselines3": "2.9.2",
+    "tensorboard": "2.20.0",
+    "torch": "2.15.0+cu132"
+  },
+  "platform": {
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "release": "6.8.0-149-generic",
+    "system": "Linux",
+    "version": "#149-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:21:10 UTC 2026"
+  },
+  "python": {
+    "executable": "/workspace/tfg-final-campaign/repo/.venv/bin/python",
+    "implementation": "CPython",
+    "version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+  },
+  "threads": {
+    "effective": {
+      "torch_inter_op": 128,
+      "torch_intra_op": 128
+    },
+    "environment": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null
+    },
+    "requested": {
+      "torch_inter_op": null,
+      "torch_intra_op": null
+    }
+  },
+  "torch": {
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "cudnn_version": 92600,
+    "version": "2.15.0+cu132"
+  }
+}

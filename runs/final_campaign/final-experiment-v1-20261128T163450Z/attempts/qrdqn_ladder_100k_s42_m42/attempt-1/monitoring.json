@@ -1,0 +1,325 @@
+{
+  "errors": [],
+  "field_coverage": {
+    "gpu_fan_speed_percent": 8,
+    "gpu_memory_clock_mhz": 8,
+    "gpu_memory_free_bytes": 8,
+    "gpu_memory_total_bytes": 8,
+    "gpu_memory_used_bytes": 8,
+    "gpu_memory_utilization_percent": 8,
+    "gpu_performance_state": 8,
+    "gpu_power_limit_watts": 8,
+    "gpu_power_watts": 8,
+    "gpu_sm_clock_mhz": 8,
+    "gpu_temperature_c": 8,
+    "gpu_utilization_percent": 8,
+    "process_cpu_percent": 8,
+    "process_read_bytes": 8,
+    "process_rss_bytes": 8,
+    "process_threads": 8,
+    "process_vms_bytes": 8,
+    "process_write_bytes": 8,
+    "system_cpu_frequency_mhz": 8,
+    "system_cpu_percent": 8,
+    "system_disk_read_bytes": 8,
+    "system_disk_write_bytes": 8,
+    "system_load_15m": 8,
+    "system_load_1m": 8,
+    "system_load_5m": 8,
+    "system_ram_available_bytes": 8,
+    "system_ram_free_bytes": 8,
+    "system_ram_percent": 8,
+    "system_ram_total_bytes": 8,
+    "system_ram_used_bytes": 8,
+    "system_swap_free_bytes": 8,
+    "system_swap_percent": 8,
+    "system_swap_total_bytes": 8,
+    "system_swap_used_bytes": 8,
+    "timestamp": 8
+  },
+  "fields": [
+    "timestamp",
+    "process_cpu_percent",
+    "system_cpu_percent",
+    "process_rss_bytes",
+    "system_ram_used_bytes",
+    "system_ram_total_bytes",
+    "gpu_utilization_percent",
+    "gpu_memory_used_bytes",
+    "gpu_memory_total_bytes",
+    "gpu_power_watts",
+    "gpu_temperature_c",
+    "process_vms_bytes",
+    "process_threads",
+    "process_read_bytes",
+    "process_write_bytes",
+    "system_load_1m",
+    "system_load_5m",
+    "system_load_15m",
+    "system_cpu_frequency_mhz",
+    "system_ram_available_bytes",
+    "system_ram_free_bytes",
+    "system_ram_percent",
+    "system_swap_used_bytes",
+    "system_swap_free_bytes",
+    "system_swap_total_bytes",
+    "system_swap_percent",
+    "system_disk_read_bytes",
+    "system_disk_write_bytes",
+    "gpu_memory_utilization_percent",
+    "gpu_memory_free_bytes",
+    "gpu_power_limit_watts",
+    "gpu_sm_clock_mhz",
+    "gpu_memory_clock_mhz",
+    "gpu_fan_speed_percent",
+    "gpu_performance_state"
+  ],
+  "gpu_monitoring": {
+    "samples_with_data": 8,
+    "tool": "nvidia-smi"
+  },
+  "interval_seconds": 30.0,
+  "sample_count": 8,
+  "schema_version": "2.0",
+  "selected_gpu_index": 0,
+  "sources": {
+    "gpu": "nvidia-smi",
+    "process_system": "psutil"
+  },
+  "started_at": "2026-11-28T21:00:34.054317+00:00",
+  "statistics": {
+    "gpu_fan_speed_percent": {
+      "last": 48.0,
+      "max": 48.0,
+      "mean": 43.375,
+      "min": 35.0,
+      "samples": 8
+    },
+    "gpu_memory_clock_mhz": {
+      "last": 13365.0,
+      "max": 13365.0,
+      "mean": 11745.0,
+      "min": 405.0,
+      "samples": 8
+    },
+    "gpu_memory_free_bytes": {
+      "last": 98986622976.0,
+      "max": 101969821696.0,
+      "mean": 99359522816.0,
+      "min": 98986622976.0,
+      "samples": 8
+    },
+    "gpu_memory_total_bytes": {
+      "last": 102641958912.0,
+      "max": 102641958912.0,
+      "mean": 102641958912.0,
+      "min": 102641958912.0,
+      "samples": 8
+    },
+    "gpu_memory_used_bytes": {
+      "last": 2988441600.0,
+      "max": 2988441600.0,
+      "mean": 2615410688.0,
+      "min": 4194304.0,
+      "samples": 8
+    },
+    "gpu_memory_utilization_percent": {
+      "last": 79.0,
+      "max": 91.0,
+      "mean": 75.375,
+      "min": 0.0,
+      "samples": 8
+    },
+    "gpu_power_limit_watts": {
+      "last": 600.0,
+      "max": 600.0,
+      "mean": 600.0,
+      "min": 600.0,
+      "samples": 8
+    },
+    "gpu_power_watts": {
+      "last": 396.8,
+      "max": 398.42,
+      "mean": 346.4975,
+      "min": 23.03,
+      "samples": 8
+    },
+    "gpu_sm_clock_mhz": {
+      "last": 2812.0,
+      "max": 2827.0,
+      "mean": 2484.875,
+      "min": 180.0,
+      "samples": 8
+    },
+    "gpu_temperature_c": {
+      "last": 60.0,
+      "max": 60.0,
+      "mean": 56.25,
+      "min": 43.0,
+      "samples": 8
+    },
+    "gpu_utilization_percent": {
+      "last": 88.0,
+      "max": 98.0,
+      "mean": 82.0,
+      "min": 0.0,
+      "samples": 8
+    },
+    "process_cpu_percent": {
+      "last": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "samples": 8
+    },
+    "process_read_bytes": {
+      "last": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "samples": 8
+    },
+    "process_rss_bytes": {
+      "last": 3023781888.0,
+      "max": 3023781888.0,
+      "mean": 2710218240.0,
+      "min": 825765888.0,
+      "samples": 8
+    },
+    "process_threads": {
+      "last": 388.0,
+      "max": 388.0,
+      "mean": 371.5,
+      "min": 256.0,
+      "samples": 8
+    },
+    "process_vms_bytes": {
+      "last": 50528292864.0,
+      "max": 50528292864.0,
+      "mean": 49284832256.0,
+      "min": 40580608000.0,
+      "samples": 8
+    },
+    "process_write_bytes": {
+      "last": 4096.0,
+      "max": 4096.0,
+      "mean": 3584.0,
+      "min": 0.0,
+      "samples": 8
+    },
+    "system_cpu_frequency_mhz": {
+      "last": 1599.2862578125003,
+      "max": 2116.538449218749,
+      "mean": 1779.8710053710936,
+      "min": 1562.8677109375003,
+      "samples": 8
+    },
+    "system_cpu_percent": {
+      "last": 6.7,
+      "max": 10.0,
+      "mean": 5.5,
+      "min": 2.6,
+      "samples": 8
+    },
+    "system_disk_read_bytes": {
+      "last": 56343832994304.0,
+      "max": 56343832994304.0,
+      "mean": 56343832992256.0,
+      "min": 56343832990208.0,
+      "samples": 8
+    },
+    "system_disk_write_bytes": {
+      "last": 145616119559168.0,
+      "max": 145616119559168.0,
+      "mean": 145616100154368.0,
+      "min": 145616077607936.0,
+      "samples": 8
+    },
+    "system_load_15m": {
+      "last": 12.53857421875,
+      "max": 13.359375,
+      "mean": 12.91693115234375,
+      "min": 12.53857421875,
+      "samples": 8
+    },
+    "system_load_1m": {
+      "last": 8.26953125,
+      "max": 20.2080078125,
+      "mean": 12.75543212890625,
+      "min": 8.26953125,
+      "samples": 8
+    },
+    "system_load_5m": {
+      "last": 12.1279296875,
+      "max": 14.78955078125,
+      "mean": 13.42364501953125,
+      "min": 12.1279296875,
+      "samples": 8
+    },
+    "system_ram_available_bytes": {
+      "last": 954202357760.0,
+      "max": 958700347392.0,
+      "mean": 953872136192.0,
+      "min": 948823216128.0,
+      "samples": 8
+    },
+    "system_ram_free_bytes": {
+      "last": 339834380288.0,
+      "max": 345335693312.0,
+      "mean": 340448746496.0,
+      "min": 336095789056.0,
+      "samples": 8
+    },
+    "system_ram_percent": {
+      "last": 11.8,
+      "max": 12.3,
+      "mean": 11.8375,
+      "min": 11.4,
+      "samples": 8
+    },
+    "system_ram_total_bytes": {
+      "last": 1081643065344.0,
+      "max": 1081643065344.0,
+      "mean": 1081643065344.0,
+      "min": 1081643065344.0,
+      "samples": 8
+    },
+    "system_ram_used_bytes": {
+      "last": 127440707584.0,
+      "max": 132819849216.0,
+      "mean": 127770929152.0,
+      "min": 122942717952.0,
+      "samples": 8
+    },
+    "system_swap_free_bytes": {
+      "last": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "samples": 8
+    },
+    "system_swap_percent": {
+      "last": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "samples": 8
+    },
+    "system_swap_total_bytes": {
+      "last": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "samples": 8
+    },
+    "system_swap_used_bytes": {
+      "last": 0.0,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "samples": 8
+    }
+  },
+  "status": "completed",
+  "stopped_at": "2026-11-28T21:04:21.245906+00:00"
+}

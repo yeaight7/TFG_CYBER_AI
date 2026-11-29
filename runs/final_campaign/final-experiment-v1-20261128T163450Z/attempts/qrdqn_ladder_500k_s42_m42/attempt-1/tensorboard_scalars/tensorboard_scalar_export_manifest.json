@@ -1,0 +1,45 @@
+{
+  "event_dirs": [
+    "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0"
+  ],
+  "exported_scalars": [
+    {
+      "csv": "attempt-1_0__rollout__ep_len_mean.csv",
+      "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+      "rows": 16,
+      "tag": "rollout/ep_len_mean"
+    },
+    {
+      "csv": "attempt-1_0__rollout__ep_rew_mean.csv",
+      "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+      "rows": 16,
+      "tag": "rollout/ep_rew_mean"
+    },
+    {
+      "csv": "attempt-1_0__rollout__exploration_rate.csv",
+      "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+      "rows": 16,
+      "tag": "rollout/exploration_rate"
+    },
+    {
+      "csv": "attempt-1_0__time__fps.csv",
+      "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+      "rows": 16,
+      "tag": "time/fps"
+    },
+    {
+      "csv": "attempt-1_0__train__learning_rate.csv",
+      "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+      "rows": 15,
+      "tag": "train/learning_rate"
+    },
+    {
+      "csv": "attempt-1_0__train__loss.csv",
+      "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+      "rows": 15,
+      "tag": "train/loss"
+    }
+  ],
+  "output_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard_scalars",
+  "run_id": "attempt-1"
+}
