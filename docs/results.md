@@ -11,9 +11,21 @@ This document summarises **artifact-backed** results currently present under `ru
 
 ## Final campaign evidence
 
-Campaign `final-experiment-v1-20261128T163450Z` completed with 22 primary training executions, five auxiliary jobs and two aliases. Its 3,000,000-timestep MAIN is `qrdqn_main_random_full_s42_m42`. The [campaign summary](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/campaign_summary.json) records completion and aggregate checksums. See the [accepted run artifacts](../runs/final_campaign/final-experiment-v1-20261128T163450Z/), [validated aggregates](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) and [generated quantitative figures](../memoria/figuras/final_campaign/).
+Campaign `final-experiment-v1-20261128T163450Z` completed with 22 primary training executions, five auxiliary jobs and two aliases. The manuscript calls its full-random-partition QRDQN “QRDQN principal”. Its 3,000,000-timestep training record is `qrdqn_main_random_full_s42_m42`. The [campaign summary](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/campaign_summary.json) records completion and aggregate checksums. See the [accepted run artifacts](../runs/final_campaign/final-experiment-v1-20261128T163450Z/), [validated aggregates](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) and [generated quantitative figures](../memoria/figuras/final_campaign/).
 
 The four CSV holdouts form a targeted generalisation study. The model-seed block measures sensitivity at a fixed 1M-row and 1,324,741-timestep budget. See the [GPU operating guide](gpu_experimental_environment.md) for the matrix and operating contract.
+
+The manuscript uses the following names. The JSON and CSV tables in the aggregate directory link each measurement to its original training or evaluation record.
+
+| Name in the manuscript | Archived aggregate or specification |
+|---|---|
+| Configuración de QRDQN | Fixed hyperparameter profile `main-v1` in the experimental specification |
+| QRDQN principal · partición aleatoria completa | `main.json` |
+| Partición por días | `day_split.json` |
+| Cuatro capturas reservadas | `targeted_holdouts.json` |
+| Comparación con Random Forest | `qrdqn_vs_rf.csv` |
+| Tamaño de entrenamiento · semilla del modelo | `size_ladder.json` and `seed_sensitivity.json` |
+| Inferencia en la captura de laboratorio | `phase2_fresh_main.json` |
 
 The final campaign supplies the results reported in the current Spanish manuscript. See the [figure audit](thesis/FIGURE_AUDIT.md) and [thesis finalization register](thesis/FINALIZATION_REGISTER.md).
 

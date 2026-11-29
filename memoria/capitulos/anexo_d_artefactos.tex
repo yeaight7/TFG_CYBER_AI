@@ -1,17 +1,16 @@
-\chapter{Catálogo de artefactos}
+\chapter{Respaldo de los resultados}
 \label{cap:anexo-artefactos}
 
-Este catálogo permite rastrear cada cifra de la campaña hasta sus datos, configuración, modelo, evaluación y manifiesto.
+Los archivos del experimento permiten identificar qué modelo, qué partición de los datos y qué predicciones sustentan cada resultado. El índice técnico del repositorio reúne las rutas exactas de cada ensayo (\path{docs/results.md}).
 
-\section{Esquema de ejecución final}
+\section{Archivos de cada entrenamiento}
 
-El esquema~3.0 organiza cada intento físico bajo:
+La Tabla~\ref{tab:contrato-artefactos-final} reúne los archivos comunes a QRDQN y Random Forest.
 
 \begin{center}
-\path{runs/final_campaign/<CAMPAIGN_ID>/attempts/<LOGICAL_RUN_ID>/attempt-<N>/}
-\end{center}
-
-\begin{table}[htbp]
+\begin{minipage}{\linewidth}
+\singlespacing
+\captionsetup{type=table}
 \centering
 \footnotesize
 \begin{tabular}{p{3.7cm}p{8.3cm}}
@@ -19,72 +18,46 @@ El esquema~3.0 organiza cada intento físico bajo:
 Artefacto & Función científica \\
 \midrule
 \texttt{config.json} & configuración resuelta, semillas, partición, hashes y dependencias \\
-\texttt{metrics.json} & matriz de confusión, soporte y métricas con nulos explícitos cuando no son definibles \\
+\texttt{metrics.json} & matriz de confusión, soporte y métricas por clase \\
 \texttt{environment.json} & hardware, sistema y paquetes observados \\
 \texttt{timing.json} & tiempos y unidades procesadas por fase \\
-\texttt{system\_metrics.csv} & uso de CPU, memoria, GPU y almacenamiento durante la ejecución \\
+\texttt{system\_metrics.csv} & uso de CPU, GPU, memoria y almacenamiento \\
 Modelo y preprocesamiento & modelo serializado, escalador y nombres de características \\
 \texttt{predictions.npz} & predicciones y etiquetas para reproducir las métricas \\
 Manifiesto de artefactos & inventario, tamaño y SHA-256 de los ficheros producidos \\
 \bottomrule
 \end{tabular}
-\caption[Contrato de artefactos por ejecución]{Contenido científico mínimo de una ejecución primaria final. Fuente: esquema de artefactos~3.0 del repositorio.}
+\caption[Archivos de cada entrenamiento]{Archivos registrados para reproducir el entrenamiento y comprobar sus resultados. Fuente: manifiestos de los entrenamientos.}
 \label{tab:contrato-artefactos-final}
-\end{table}
+\end{minipage}
+\end{center}
 
-QRDQN añade \texttt{run\_summary.json}, percentiles de entrenamiento y escalares TensorBoard. Los CSV de \path{tensorboard_scalars/} guardan el paso, la marca temporal y el valor de cada registro. Las figuras de aprendizaje se reproducen con \path{scripts/make_training_figures.py}. El directorio \path{memoria/figuras/entrenamiento/} conserva las figuras y su manifiesto. El generador comprueba las huellas de los agregados, de los intentos y de los archivos utilizados. Random Forest conserva sus importancias de características en JSON y CSV.
+Las curvas de aprendizaje usan los registros de TensorBoard de QRDQN. Dos análisis del mismo entrenamiento comparten el modelo y su manifiesto.
 
-El estado de campaña registra el identificador lógico, el intento físico, las dependencias, el estado y la exportación. Un alias conserva \texttt{reuse\_of}, el SHA-256 del manifiesto fuente y la fecha de validación. El modelo permanece en el directorio de la ejecución fuente.
+\section{Validación y evaluación de laboratorio}
 
-\section{Artefactos auxiliares}
-
-\begin{table}[htbp]
+\begin{center}
+\begin{minipage}{\linewidth}
+\singlespacing
+\captionsetup{type=table}
 \centering
 \footnotesize
 \begin{tabular}{p{3.5cm}p{5.1cm}p{3.4cm}}
 \toprule
 Trabajo & Dependencia & Producto \\
 \midrule
-Validación directa & modelo principal (MAIN) & predicciones, conteos y comparación con métricas persistidas \\
-Bootstrap MAIN & predicciones finales de MAIN & intervalos estratificados, $10\,000$ remuestreos, semilla 12345 \\
-Duplicados MAIN & partición y caché canónica de MAIN & duplicados internos y coincidencias train/test \\
-Etiquetas barajadas & perfil, caché y split fijo & control separado de $10\,000$ pasos \\
-Evaluación de laboratorio & modelo, escalador y percentiles de MAIN & predicciones, métricas y diagnósticos de dominio \\
+Validación directa & QRDQN principal & predicciones, conteos y comparación con métricas persistidas \\
+Remuestreo estratificado & predicciones del QRDQN principal & intervalos estratificados, $10\,000$ remuestreos, semilla 12345 \\
+Flujos duplicados & datos de la partición aleatoria completa & duplicados internos y coincidencias train/test \\
+Etiquetas barajadas & datos de entrenamiento con etiquetas permutadas & control separado de $10\,000$ pasos \\
+Evaluación de laboratorio & QRDQN principal y captura identificada por su huella & predicciones, métricas y diagnósticos de dominio \\
 \bottomrule
 \end{tabular}
-\caption[Trabajos auxiliares de la campaña]{Dependencias y salidas de los cinco trabajos auxiliares. Fuente: especificación final de campaña.}
+\caption[Validación y evaluación de laboratorio]{Datos empleados y resultados guardados para las cinco comprobaciones. Fuente: protocolo experimental.}
 \label{tab:auxiliares-campana}
-\end{table}
+\end{minipage}
+\end{center}
 
-La validación directa, el \emph{bootstrap}, el análisis de duplicados y Fase~2 referencian la misma ejecución física de MAIN y el SHA-256 de su manifiesto. El control barajado usa una partición fija y permanece separado del agregado de rendimiento. Fase~2 añade el hash de la captura y excluye los metadatos sensibles de sus salidas de campaña.
+\section{Tablas y figuras de resultados}
 
-\section{Productos agregados}
-
-El agregador final produce resúmenes para MAIN, día completo, escalera de tamaños, sensibilidad a semilla, cuatro escenarios retenidos, RF emparejado y Fase~2. Conserva identificadores, semillas, soporte, prevalencia, hashes, tiempos y procedencia de alias. Las medias de holdouts se calculan solo sobre métricas definidas y reportan cuántos escenarios contribuyen; las métricas agrupadas responden a una pregunta distinta y se etiquetan como tales.
-
-La Figura~\ref{fig:trazabilidad-evidencia} representa la ruta hasta la tesis. El manifiesto \path{memoria/figuras/final_campaign/figure_manifest.json} relaciona los agregados de entrada y los archivos gráficos publicados con sus tamaños y sumas SHA-256.
-
-\section{Archivos de las pruebas de desarrollo}
-
-La Tabla~\ref{tab:catalogo-artefactos} identifica los archivos de trabajo conservados durante el desarrollo. En la prueba de junio, los CSV se concatenaban por nombre. Con la semilla 42, ese orden y el orden por día de la campaña producen los mismos recuentos de clase y distintas observaciones de prueba. Las huellas de las observaciones comienzan por \texttt{cb175377f462} y \texttt{4547bef30001}, respectivamente.
-
-\begin{longtable}{p{3.0cm}p{6.7cm}p{3.0cm}}
-\caption[Archivos de las pruebas de desarrollo]{Archivos de trabajo conservados en el repositorio y finalidad de cada prueba.}
-\label{tab:catalogo-artefactos}\\
-\toprule
-Objeto & Ruta o identificador & Finalidad \\
-\midrule
-\endfirsthead
-\toprule
-Objeto & Ruta o identificador & Finalidad \\
-\midrule
-\endhead
-Prueba de QRDQN & \path{runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/} & Entrenamiento con partición aleatoria \\
-Referencia de test & \path{runs/cicids2017/test_partition_reference_seed42.json} & Reproducción del orden de las filas \\
-Checks A/B/C & \path{runs/validation/VAL_checks_A_20260212_235443}, \path{VAL_checks_B_20260212_235736}, \path{VAL_checks_C_20260213_004847} & Controles y ensayo por días \\
-Bootstrap & \path{runs/validation/bootstrap_ci_seed42.json} & Ensayo de remuestreo \\
-Duplicados & \path{runs/validation/duplicate_analysis_seed42.json} & Comprobación de filas repetidas \\
-Random Forest & \path{runs/cicids2017/baseline_random_forest_comparison/} & Prueba de la comparación supervisada \\
-Prueba de Fase~2 & \path{runs/phase2/P2v2_pred_20260610_161231_MAIN/} & Prueba de inferencia en laboratorio \\
-\bottomrule
-\end{longtable}
+Las tablas identifican las filas de prueba de cada modelo y conservan los recuentos que sustentan las métricas. El índice \path{docs/results.md} relaciona cada comparación con su tabla de origen. La guía \path{docs/thesis/FIGURE_AUDIT.md} recoge los datos, el generador y el manifiesto de cada figura.

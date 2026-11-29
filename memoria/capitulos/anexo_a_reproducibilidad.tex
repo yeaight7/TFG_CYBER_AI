@@ -14,7 +14,7 @@
 \NewDocumentCommand{\reprocmd}{m}{\repro_cmd:n{#1}}
 \ExplSyntaxOff
 
-Este anexo resume el recorrido científico reproducible. La guía operativa mantenida es \path{docs/gpu_experimental_environment.md}; aquí se conservan únicamente las decisiones y órdenes necesarias para comprender cómo se obtuvo la evidencia. Ninguna orden de campaña se ejecutó durante la revisión de esta memoria.
+Este anexo describe cómo verificar el entorno, las particiones, las predicciones y las figuras. Las instrucciones de ejecución y recuperación se mantienen en \path{docs/gpu_experimental_environment.md}.
 
 \section{Código, revisión y datos}
 
@@ -23,11 +23,11 @@ La reproducción comienza desde un commit identificado del repositorio y una esp
 \begin{description}[leftmargin=3.0cm,style=nextline]
     \item[Repositorio] \reprocmd{git clone <URL>} y \reprocmd{git lfs pull}.
     \item[Especificación] \path{experiments/final_experiment_campaign.json}.
-    \item[Perfil] \texttt{main-v1}, incluido su hash congelado.
+    \item[Configuración de QRDQN] arquitectura, recompensa e hiperparámetros identificados por su huella digital en la especificación.
     \item[Datos] ocho CSV de CICIDS2017 y entrada etiquetada de laboratorio, todos verificados antes de ejecutar.
 \end{description}
 
-Los datos originales, credenciales, cachés generadas y exportaciones voluminosas se mantienen fuera del historial de Git. El runner registra el hash de la entrada de Fase~2 y verifica que coincide con el valor indicado al ejecutar la campaña.
+Los datos originales, credenciales, cachés generadas y exportaciones voluminosas se mantienen fuera del historial de Git. El programa registra el hash de la entrada de Fase~2 y verifica que coincide con el valor indicado al ejecutar la campaña.
 
 \section{Entorno de software}
 
@@ -58,7 +58,7 @@ La caché se construye por CSV y conserva observaciones canónicas, etiquetas y 
 
 La política oficial es \texttt{cache\_policy=require}. Un fragmento ausente o obsoleto detiene la campaña; sustituirlo exige una reconstrucción explícita. Cada ejecución ensambla los fragmentos, selecciona su partición, ajusta un escalador nuevo solo con entrenamiento y persiste ese estado.
 
-\section{Preflight de la plataforma experimental}
+\section{Comprobación del entorno}
 
 Antes de lanzar la campaña se comprueban el entorno CUDA, los datos materializados
 mediante LFS, la caché y el espacio disponible para artefactos y exportaciones.
@@ -66,32 +66,17 @@ La guía \path{docs/gpu_experimental_environment.md} describe también un
 ensayo sintético opcional para diagnosticar el entorno de entrenamiento.
 Sus artefactos documentan el funcionamiento de la plataforma.
 
-\section{Campaña seca y ejecución controlada}
+\section{Verificación del diseño antes del entrenamiento}
 
-Antes de entrenar se revisa una resolución seca de toda la matriz. La
-ejecución usa el mismo identificador, rutas y hash de entrada de Fase~2.
-La campaña permanece secuencial.
+Antes del entrenamiento se comprueba que cada modelo tiene asignados sus datos, semillas y presupuesto de pasos. El programa muestra la secuencia prevista y verifica las entradas, incluida la huella de la captura de laboratorio.
 
-\begin{quote}\small
-\reprocmd{python scripts/run_campaign.py} \texttt{\textbackslash}\\
-\hspace*{1em}\path{experiments/final_experiment_campaign.json} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--campaign-id <CAMPAIGN_ID>} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--dataset-root <DATASET_ROOT>} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--artifact-root runs/final_campaign} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--cache-root <CACHE_ROOT>} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--snapshot-root <SNAPSHOT_ROOT>} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--phase2-input <FLOW_CSV>} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--phase2-input-sha256 <SHA256>} \texttt{\textbackslash}\\
-\hspace*{1em}\reprocmd{--dry-run}
-\end{quote}
-
-Después de revisar la salida, la misma orden se ejecuta sin \texttt{--dry-run} y con \texttt{--resume}. Las opciones \texttt{--stage} y \texttt{--run} permiten recuperar una parte concreta, pero no ejecutan dependencias ausentes de forma implícita. Una ejecución validada no se repite para reparar una exportación fallida.
+La guía de ejecución del repositorio contiene las órdenes completas para verificar el diseño y reanudar una ejecución interrumpida.
 
 \section{Semillas y subconjuntos}
 
-Las ejecuciones primarias registran \texttt{split\_seed} y \texttt{model\_seed}. En las particiones por día y por fichero exacto, la semilla de partición se registra como 42 y la especificación indica que no interviene en la selección. La MAIN usa 42/42. La escalera mantiene 42/42 y subconjuntos anidados. El estudio de estabilidad fija \texttt{split\_seed=42}, un millón de filas y $1\,324\,741$ pasos, y cambia \texttt{model\_seed=42--46}. Los cuatro holdouts se seleccionan por nombre exacto y no forman un barrido exhaustivo.
+La partición aleatoria completa y la escala de tamaños usan la semilla 42 tanto para seleccionar las filas como para entrenar QRDQN. La escala emplea subconjuntos anidados. En el estudio de semillas se mantienen la partición, el millón de filas y los $1\,324\,741$ pasos, y se varía la semilla del modelo del 42 al 46. En la partición por días y en las cuatro capturas reservadas, los archivos elegidos determinan las filas de prueba.
 
-Cada configuración conserva hashes de filas, etiquetas, fuentes, caché y perfil. Así se puede verificar que cambiar \texttt{model\_seed} no alteró la partición y que un alias reutiliza exactamente la ejecución física declarada.
+Las huellas de las filas y las etiquetas permiten verificar que todos los modelos del estudio de semillas usaron idénticos datos. También permiten comprobar qué entrenamiento comparten dos comparaciones.
 
 \section{Artefactos por ejecución}
 
@@ -106,17 +91,17 @@ Una ejecución primaria aceptable conserva como mínimo:
 
 QRDQN añade percentiles de entrenamiento, escalares TensorBoard y \texttt{run\_summary.json}. Random Forest añade importancias de características en JSON y CSV.
 
-Los trabajos auxiliares que dependen de MAIN enlazan su ejecución física con el SHA-256 del manifiesto y registran los hashes de los insumos que consumen. El control de etiquetas barajadas usa la partición fija y se conserva por separado. Los valores de una métrica no definida se conservan como nulos.
+La validación directa, los intervalos por remuestreo, el análisis de coincidencias y la inferencia de laboratorio identifican los archivos utilizados del QRDQN principal. El control con etiquetas barajadas registra su propio entrenamiento. Las métricas que carecen de denominador se guardan como valores nulos.
 
 \section{Exportación y recuperación}
 
-Después de cada ejecución física validada, el runner copia el directorio completo al destino externo y produce un \texttt{tar.gz} verificado con su suma SHA-256. La exportación incluye ficheros ignorados o LFS presentes dentro del directorio de ejecución. Los alias no generan copias nuevas y las exportaciones nunca mueven, eliminan ni mutan la fuente canónica.
+Tras validar cada entrenamiento se conserva una copia de sus archivos y un paquete comprimido con su suma SHA-256. Cuando un entrenamiento interviene en dos comparaciones, ambas remiten a la misma copia.
 
-Un snapshot o bundle de campaña es una comodidad adicional, no sustituto de la exportación por ejecución ni prueba de durabilidad independiente. El estado de campaña se escribe atómicamente para permitir reanudación tras interrupciones.
+El registro de ejecución permite reanudar las tareas pendientes y verificar la integridad de los archivos ya exportados.
 
 \section{Agregación y generación de figuras}
 
-Solo cuando todas las ejecuciones, auxiliares y alias validan se construye el agregado:
+El agregador verifica los entrenamientos, las evaluaciones auxiliares y los dos resultados reutilizados antes de generar las tablas. Desde la raíz del repositorio se pueden regenerar las figuras a partir de esas tablas:
 
 \begin{quote}\small
 \reprocmd{python scripts/aggregate_campaign.py}\\
@@ -124,10 +109,10 @@ Solo cuando todas las ejecuciones, auxiliares y alias validan se construye el ag
 \hspace*{1em}\reprocmd{--output-dir <AGGREGATE_DIR>}\\[3pt]
 \reprocmd{python scripts/make_final_campaign_thesis_figures.py}\\
 \hspace*{1em}\reprocmd{--aggregate-dir <AGGREGATE_DIR>}\\
-\hspace*{1em}\reprocmd{--output-dir <FIGURE_STAGING_DIR>}
+\hspace*{1em}\reprocmd{--editorial --output-dir memoria/figuras/evaluacion}
 \end{quote}
 
-El manifiesto de los gráficos publicados se encuentra en \path{memoria/figuras/final_campaign/figure_manifest.json}. Sus sumas permiten comprobar las entradas y los nueve PDF originales. Para reproducir la Figura~\ref{fig:campana-semillas}, se toma \path{final_seed_sensitivity.pdf} de la nueva salida del generador y se guarda como \path{memoria/figuras/semillas_modelo.pdf}. Esta versión sitúa la leyenda sobre los ejes y conserva las series de la campaña.
+El manifiesto de \path{memoria/figuras/evaluacion/} identifica las tablas de origen y las sumas SHA-256 de los nueve gráficos de evaluación. Para las siete figuras de entrenamiento y recursos, \path{scripts/make_training_figures.py} verifica los archivos de cada entrenamiento y registra las series utilizadas en el manifiesto de \path{memoria/figuras/entrenamiento/}. La correspondencia completa se recoge en \path{docs/thesis/FIGURE_AUDIT.md}.
 
 \section{Reproducción de la memoria}
 
