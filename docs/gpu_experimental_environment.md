@@ -13,11 +13,11 @@ Use this guide to prepare the compute environment, validate inputs, run the camp
 - Execute one experiment at a time. QRDQN and Random Forest campaign jobs remain sequential.
 - Treat model-only checkpoints as recovery diagnostics. Interrupted official training starts a new physical attempt; it is not exact mid-training continuation.
 
-## Fresh campaign MAIN versus historical MAIN
+## Campaign MAIN
 
-`qrdqn_main_random_full_s42_m42` will be the fresh campaign MAIN: a new 3,000,000-timestep physical execution using the recorded compute environment, `split_seed=42`, and `model_seed=42`.
+`qrdqn_main_random_full_s42_m42` is the MAIN of final campaign `final-experiment-v1-20261128T163450Z`: a 3,000,000-timestep physical execution using the recorded compute environment, `split_seed=42`, and `model_seed=42`.
 
-The committed `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655` is the historical MAIN. Its artifacts and metrics remain historical evidence. It is not the fresh campaign MAIN, not an alias target, and not one of the campaign's 22 new primary model-training executions. See [results.md](results.md) for measured historical results.
+The June development test is archived as `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655`. The results index records its configuration and identifies the 22 model-training runs in the campaign. [Results index](results.md)
 
 ## Exact campaign matrix
 
