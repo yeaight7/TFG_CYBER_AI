@@ -1,41 +1,19 @@
 \chapter{Limitaciones}
 
-Las limitaciones se agrupan aquí para definir el alcance de las conclusiones, no para compensar una lectura optimista de los resultados. Algunas pertenecen al diseño y permanecerán tras la campaña; otras son incertidumbres que la campaña final está diseñada para reducir.
+\section{Dependencia entre flujos y cobertura de escenarios}
 
-\section{Benchmark y particiones}
+La evaluación aleatoria conserva coincidencias exactas entre entrenamiento y prueba y puede incluir flujos relacionados que difieren en alguna característica. El análisis cuantifica coincidencias exactas. Queda por evaluar el efecto de eliminar duplicados o agrupar por sesión. El \emph{bootstrap} estratificado de la MAIN conserva los totales por clase y remuestrea predicciones individuales. Sus intervalos están condicionados al modelo y al test utilizados. La asociación entre flujos de una misma sesión o captura puede reducir la cantidad de información independiente.
 
-CICIDS2017 es un banco de pruebas reproducible, pero no representa por sí solo redes actuales ni operación independiente. Sus días combinan prevalencias y familias de ataque distintas, y la evidencia histórica muestra duplicados exactos entre entrenamiento y prueba aleatorios. Por ello la partición aleatoria sirve como evaluación intradistribución, no como estimación de despliegue. La partición por días y los cuatro escenarios retenidos mejoran la separación, pero siguen perteneciendo al mismo benchmark.
+Al separar por días cambian simultáneamente los escenarios, la composición del tráfico y la prevalencia de ataque. El contraste permite medir su efecto conjunto. Los cuatro archivos retenidos ofrecen ejemplos de desplazamientos específicos dentro de CICIDS2017. Cubren cuatro de los ocho CSV y su soporte varía entre 36 y $158\,930$ ataques. El nombre de cada archivo identifica la captura evaluada. Las etiquetas binarias solo permiten medir decisiones benigno/ataque para los flujos presentes en ella.
 
-El análisis final de duplicados cuantificará la continuidad de la MAIN fresca. No elimina patrones casi duplicados ni sesgos de captura que una comparación exacta no detecta. Una evaluación externa más fuerte requeriría conjuntos o capturas independientes y un protocolo de armonización de características.
+\section{Presupuesto experimental y comparación de modelos}
 
-\section{Formulación binaria y contextual}
+Las cinco semillas describen la variación del entrenamiento en una sola partición aleatoria, con un millón de filas y $1\,324\,741$ pasos solicitados. La MAIN de tres millones de pasos, el día completo y los modelos de los archivos retenidos se entrenaron con una semilla de modelo por escenario. En la escalera crecieron conjuntamente el número de filas y los pasos. Así, los datos disponibles permiten describir la respuesta a los seis presupuestos ensayados. Quedan por aislar el efecto causal de cada recurso y la sensibilidad a otras particiones.
 
-El mapeo BENIGN/ATTACK reduce familias heterogéneas a una decisión binaria y no evalúa atribución, severidad ni ataques desconocidos. La recompensa expresa una preferencia fija entre falsos negativos y falsos positivos; no ha sido calibrada con costes de una organización real.
+La comparación cubre QRDQN y una familia supervisada, Random Forest. Las siete parejas comparten las observaciones de entrenamiento y de prueba dentro de cada escenario. El orden distinto de los CSV impide este emparejamiento entre junio y noviembre.
 
-Con $\gamma=0$, las decisiones son contextuales y no incorporan consecuencias futuras. El entorno no modela colas, sesiones, respuesta del adversario, degradación del servicio ni cambios producidos por bloquear. Por tanto, el estudio no demuestra capacidad de defensa secuencial ni control autónomo de red.
+\section{Formulación y validez externa}
 
-\section{Variabilidad experimental}
+Con $\gamma=0$, la acción sobre un flujo carece de efecto sobre el siguiente. La evaluación mide clasificación binaria con costes fijos. Quedan sin modelar la respuesta del tráfico al bloqueo y los costes reales en servicio.
 
-El estudio aprobado cambia la semilla del modelo entre 42 y 46 sobre una única partición de $1\,000\,000$ de filas. Cinco ejecuciones permiten describir sensibilidad local, pero no estimar toda la distribución de entrenamiento. La MAIN completa no se repite con varias semillas, y la semilla de partición permanece fija. Los intervalos \emph{bootstrap} cubren precisión de muestreo sobre un test, no esta variabilidad.
-
-La escalera de tamaños varía conjuntamente cantidad de filas y pasos de entrenamiento proporcionales. Es adecuada para comparar presupuestos del pipeline, pero no separa de forma causal el efecto de más datos del efecto de más actualizaciones.
-
-\section{Cobertura de modelos y escenarios}
-
-QRDQN es el único algoritmo RL evaluado y Random Forest la única familia supervisada de campaña. La comparación será más fuerte que contrastar cifras publicadas con protocolos distintos, pero no permite generalizar a todos los clasificadores tabulares ni a todo RL profundo.
-
-Los cuatro \emph{holdouts} son dirigidos: Web Attacks, Infiltration, PortScan y DDoS. No constituyen un leave-one-CSV-out exhaustivo de los ocho ficheros. Cada conclusión deberá referirse al escenario observado y a su soporte, evitando promedios que oculten fallos específicos.
-
-\section{Fase 2 y validez externa}
-
-La captura de Fase~2 procede de un laboratorio cerrado, fue generada por el operador y no contiene un adversario independiente. Sus etiquetas describen la intención del generador y no equivalen a anotación operacional. Los diagnósticos de distribución y la inferencia fresca pueden verificar compatibilidad del contrato y revelar cambio de dominio, pero no acreditan robustez en producción.
-
-\section{Evidencia todavía pendiente}
-
-En este borrador no están disponibles la MAIN fresca, la validación directa, el \emph{bootstrap}, los duplicados, el control barajado, el día completo, la escalera de tamaños, las cinco semillas, los cuatro \emph{holdouts}, los RF nuevos ni la Fase~2 fresca. Por ello no se cierran conclusiones cuantitativas sobre esos bloques. El registro operativo de \path{docs/thesis/FINALIZATION_REGISTER.md} enumera el trabajo restante sin duplicar el plan de campaña.
-
-\evidencenote{La campaña final reducirá incertidumbre sobre reproducibilidad local, tamaño, escenario y cambio temporal. No resolverá la antigüedad de CICIDS2017, la validez de una captura independiente, la ausencia de dinámica secuencial ni la seguridad de un despliegue activo.}
-
-\section{Alcance operacional}
-
-Toda la evaluación es offline. \texttt{BLOCK} es una etiqueta experimental y nunca una orden aplicada a la red. No se han analizado integración con controles reales, latencia en línea, disponibilidad, evasión adaptativa, respuesta a incidentes, revisión humana ni impacto empresarial. Cualquier transición operativa exigiría una evaluación de seguridad nueva y queda fuera del TFG.
+La Fase~2 utilizó un único laboratorio doméstico. El operador capturó los paquetes, extrajo los flujos y los etiquetó según la actividad prevista. El hash identifica el CSV privado. Para reproducirlo desde los paquetes hace falta documentar con más detalle ese proceso manual. Las decisiones \texttt{BLOCK} son offline. Para evaluar su uso operativo harían falta observaciones independientes, costes contrastados y medidas de latencia y disponibilidad en servicio.
