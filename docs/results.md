@@ -15,7 +15,9 @@ Campaign `final-experiment-v1-20261128T163450Z` completed with 22 primary traini
 
 The four CSV holdouts form a targeted generalisation study. The model-seed block measures sensitivity at a fixed 1M-row and 1,324,741-timestep budget. See the [GPU operating guide](gpu_experimental_environment.md) for the matrix and operating contract.
 
-The numerical results below describe historical runs. The June MAIN is `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655`. The NSL-KDD section summarizes the earlier experiment notes. Integration of the November campaign into the Spanish manuscript is tracked in the [thesis finalization register](thesis/FINALIZATION_REGISTER.md).
+The current Spanish manuscript draws its final results from the November campaign. See the [figure audit](thesis/FIGURE_AUDIT.md) and [thesis finalization register](thesis/FINALIZATION_REGISTER.md).
+
+The numerical results below describe historical runs. The June MAIN is `MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655`. The NSL-KDD section summarizes the earlier experiment notes.
 
 ## Current Code Defaults vs Historical Run Settings
 
@@ -101,7 +103,7 @@ The intervals quantify test-set sampling precision for this fixed model. The
 bootstrap holds the stratified class totals fixed (N⁻=454,620 benign,
 N⁺=111,529 attack).
 
-### Historical pre-design probes (C0x) — not part of the official trunk
+### Historical pre-design probes (C0x)
 
 These exploratory probes predate the fixed experimental design. They used
 different `max_rows` and timesteps, and C01/C02 used a different false-positive
@@ -294,7 +296,7 @@ NSL-KDD remains historical benchmarking material only.
 
 ### Training
 
-- `runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/` (official run)
+- `runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/` (historical June MAIN)
 - Historical pre-design probes (C0x):
   - `runs/archive/cicids2017/C01_qrdqn_cicids2017_canonical_smoke_20260212_195959/`
   - `runs/archive/cicids2017/C01_qrdqn_cicids2017_canonical_full_20260212_200218/`
