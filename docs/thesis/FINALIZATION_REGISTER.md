@@ -5,17 +5,22 @@
 - [x] Complete the final campaign, including the fresh MAIN and its Phase 2 inference. See the [accepted evidence and validated aggregates](../results.md#final-campaign-evidence).
 - [x] Generate the campaign figures recorded in the [figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json).
 
+## November review draft
+
+The [Spanish results chapter](../../memoria/capitulos/resultados.tex) contains the accepted campaign evidence. The local review PDF is `scratch/memoria-final-20261128/memoria.pdf` (180 A4 pages). The tracked PDF is the earlier published version.
+
 ## Manuscript work before submission
 
-- [ ] Integrate the fresh MAIN, direct validation, bootstrap, duplicate and shuffled-label controls, and the full 3M day split.
-- [ ] Integrate the training-size ladder, 1M-row model-seed study, four targeted holdouts and matched RF comparisons. Use the [recorded split provenance](../reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign) to explain the shared seed-42 split.
-- [ ] Integrate the campaign’s Phase 2 inference and review the generated figures for inclusion.
-- [ ] Replace or relegate historical MAIN, Check C, RF, bootstrap, duplicate, and Phase 2 result references where appropriate.
-- [ ] Update the numeric result paragraph in the Abstract.
-- [ ] Finalize Results, Discussion, Limitations, and Conclusions from campaign evidence.
-- [ ] Populate final hardware/runtime and timing information from accepted `environment.json` and timing artifacts.
+- [x] Integrate the fresh MAIN, direct validation, bootstrap, duplicate and shuffled-label controls, and the full 3M day split.
+- [x] Integrate the training-size ladder, 1M-row model-seed study, four targeted holdouts and matched RF comparisons. Use the [recorded split provenance](../reproducibility.md#why-the-seed-42-reference-differs-from-the-campaign) to distinguish the campaign’s matched random splits from the differently ordered June reference.
+- [x] Integrate the campaign’s Phase 2 inference and review the generated figures for inclusion.
+- [x] Replace or relegate historical MAIN, Check C, RF, bootstrap, duplicate, and Phase 2 result references where appropriate.
+- [x] Update the numeric result paragraph in the Abstract.
+- [x] Finalize Results, Discussion, Limitations, and Conclusions from campaign evidence.
+- [x] Populate final hardware/runtime and timing information from accepted `environment.json` and timing artifacts.
 - [ ] Perform a final bibliography verification pass.
-- [ ] Build from scratch and complete final PDF, print-scale, accessibility, and submission-format QA.
+- [x] Build the review draft separately with pdfLaTeX and Biber. Inspect the rendered pages at review scale.
+- [ ] Complete final print, accessibility and submission-format checks on the approved deposit copy.
 
 ## Evidence and submission decisions
 
@@ -29,6 +34,11 @@
 ## Final PDF checks
 
 - [ ] The author confirms or manually adjusts the cover date for the defense.
-- [ ] Perform a full LaTeX/Biber rebuild. Inspect the log for build errors, undefined or multiply defined references, and layout warnings. Review the page count and representative pages, including bibliography and appendices.
-- [ ] Check the Spanish typography, figure/table lists, captions, and PDF metadata. Verify the file at print and screen scale.
-- [ ] Check numeric claims and figures against their declared source JSON/CSV artifacts and run IDs. Preserve the disclosures for one-step learning, random-split overlap, historical proxy evidence, fixed-model bootstrap and limited laboratory validity. See the [figure checks](FIGURE_AUDIT.md).
+- [x] Perform a full LaTeX/Biber rebuild. Inspect the log for build errors, undefined or multiply defined references, and layout warnings. Review the page count and representative pages, including bibliography and appendices.
+- [x] Check the Spanish typography, figure/table lists, captions, and PDF metadata in the review draft.
+- [x] Check numeric claims and figures against their declared source JSON/CSV artifacts and run IDs. Preserve the disclosures for one-step learning, random-split overlap, historical proxy evidence, fixed-model bootstrap and limited laboratory validity. See the [figure checks](FIGURE_AUDIT.md).
+
+
+The review build resolved all 90 cited bibliography entries and 717 internal links. Its log contains no undefined references, missing characters or overfull boxes. It retains underfull text lines and the pre-existing `microtype` footnote-patch warning. The draft uses the nine checksum-verified vector PDFs. In the published seed plot the legend crosses the F1 line near seed 45. The adjacent table gives every value and the caption identifies the series. Print and accessibility sign-off, the author’s cover date and the publication metadata audit remain open.
+
+The planned inference with frozen models will have its own run ID, input and outputs. The completed campaign already includes its recorded offline laboratory evaluation.

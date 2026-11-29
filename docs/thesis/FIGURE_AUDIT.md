@@ -1,9 +1,28 @@
 # Thesis figure audit
 
-Date: 2026-09-01
-Scope: September supervision draft, before the November campaign.
+## November campaign manuscript figures
 
-The [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json) records the generated campaign figures. Manuscript integration remains open in the [thesis finalization register](FINALIZATION_REGISTER.md).
+The manuscript uses nine PDFs from campaign `final-experiment-v1-20261128T163450Z`. The renderer reads the validated campaign aggregates, and the figure manifest records the input and output checksums. [Renderer](../../scripts/make_final_campaign_thesis_figures.py) · [Validated aggregates](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) · [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json)
+
+| Manuscript figure | Plotted data and source |
+|---|---|
+| [MAIN confusion matrix](../../memoria/figuras/final_campaign/final_main_confusion_matrix.pdf) | Counts and whole-test percentages from `main.json`. |
+| [MAIN bootstrap intervals](../../memoria/figuras/final_campaign/final_main_bootstrap_intervals.pdf) | Fixed-test estimates and 95% stratified bootstrap intervals from `main_bootstrap_ci.json`. |
+| [MAIN duplicate analysis](../../memoria/figuras/final_campaign/final_main_duplicate_analysis.pdf) | Exact feature duplicates and training/test overlap from `main_duplicate_analysis.json`. |
+| [Full day split](../../memoria/figuras/final_campaign/final_day_generalisation.pdf) | Matched attack recall, attack F1 and balanced accuracy from `day_split.json`. |
+| [Training-size ladder](../../memoria/figuras/final_campaign/final_size_ladder.pdf) | QRDQN attack F1 and recall under the proportional training budgets in `size_ladder.json`. |
+| [Model-seed sensitivity](../../memoria/figuras/final_campaign/final_seed_sensitivity.pdf) | Attack F1 and recall for seeds 42–46 at 1M training rows from `seed_sensitivity.json`. |
+| [Targeted holdouts](../../memoria/figuras/final_campaign/final_targeted_holdouts.pdf) | Matched attack F1 across the four retained CSVs from `qrdqn_vs_rf.csv`. |
+| [Matched QRDQN and Random Forest](../../memoria/figuras/final_campaign/final_qrdqn_vs_rf.pdf) | Attack recall and F1 across all matched partitions from `qrdqn_vs_rf.csv`. |
+| [Phase 2 offline inference](../../memoria/figuras/final_campaign/final_phase2_diagnostics.pdf) | Lab-capture metrics and available scaling diagnostics from `phase2_fresh_main.json`. |
+
+The November MAIN matrix uses raw counts for shading and each cell's share of the full test set for percentage labels. The historical matrices use row-normalised shading and percentages within each true class.
+
+Historical figures F8–F15 are outside the manuscript body. The artifact appendix keeps the historical catalogue, and the historical figure manifest records their source data. [Artifact appendix](../../memoria/capitulos/anexo_d_artefactos.tex) · [Historical figure manifest](../../memoria/figuras/figures_manifest.json)
+
+## Archived September supervision audit
+
+This audit records the figure decisions for the 2026-09-01 supervision draft, before the November campaign.
 
 | Figure or asset | Decision | Reason / action |
 |---|---|---|
@@ -29,7 +48,7 @@ The [November figure manifest](../../memoria/figuras/final_campaign/figure_manif
 | F18 final campaign overview | ADD | Explains MAIN, day, ladder, seeds, holdouts, RF, aliases, and auxiliaries more clearly than prose alone. |
 | F19 evidence traceability | ADD | Shows the fail-closed route from frozen specification to a thesis claim. |
 
-## Figures proposed in the September draft
+### Figures proposed in the September draft
 
 The supervision draft deferred these figures until a complete aggregate existed:
 
@@ -44,7 +63,7 @@ The supervision draft deferred these figures until a complete aggregate existed:
 
 All quantitative geometry must be rendered programmatically from validated JSON/CSV/run artifacts. Conceptual figures F1--F5 and F16--F19 encode design or relationships, not measured values.
 
-## Provenance and verification
+### Provenance and verification
 
 - Historical data figures come from the committed artifacts via [make_thesis_figures.py](../../scripts/make_thesis_figures.py). The [figure manifest](../../memoria/figuras/figures_manifest.json) records source files and plotted values. Verify each retained entry exists and review the values against its source. F8 uses the exported TensorBoard scalar CSVs for the historical MAIN.
 - Final figures come from the validated aggregate via [make_final_campaign_thesis_figures.py](../../scripts/make_final_campaign_thesis_figures.py). Render to staging, inspect figures there, and bring them into the manuscript after verifying their inputs and claim scope.
