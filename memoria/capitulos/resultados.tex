@@ -1,162 +1,265 @@
 \chapter{Resultados}
+\label{cap:resultados}
 
-Este capítulo separa el estado de la evidencia de su interpretación. En la fecha de este borrador, la campaña final definida en \path{experiments/final_experiment_campaign.json} todavía no se ha ejecutado. En consecuencia, primero se fija la estructura en la que se incorporarán sus artefactos y, después, se conserva una síntesis de resultados históricos útiles para supervisión. Estos últimos no constituyen la evaluación final del sistema y serán sustituidos o relegados cuando exista una campaña completa y validada.
-
-\section{Condiciones generales y trazabilidad}
+\section{Campaña y procedencia}
 \label{sec:resultados-condiciones}
 
-Una cifra se considera evidencia final únicamente si puede trazarse desde una ejecución de la campaña aprobada hasta su \texttt{config.json}, \texttt{metrics.json} o fichero de validación, \texttt{environment.json}, resumen, manifiesto y sumas de comprobación. La Figura~\ref{fig:trazabilidad-evidencia} resume esa cadena. Esta regla evita mezclar tres objetos distintos: el perfil experimental congelado, los artefactos históricos ya existentes y los artefactos finales aún pendientes.
+La campaña \path{final-experiment-v1-20261128T163450Z} se ejecutó los días 28 y 29 de noviembre de 2026. El resumen \path{campaign_summary.json} registra 22 entrenamientos físicos (15 QRDQN y siete Random Forest), cinco trabajos auxiliares y dos alias. La escalera de tamaños reutiliza la MAIN como último punto y el estudio de semillas reutiliza el peldaño de un millón de filas como semilla~42. Por tanto, los 24 puntos lógicos de entrenamiento proceden de 22 modelos.
+
+Las tablas y figuras de este capítulo se refieren a los agregados de esa campaña. El Anexo~\ref{cap:anexo-artefactos} localiza los archivos originales y el manifiesto de los nueve gráficos. La Figura~\ref{fig:trazabilidad-evidencia} muestra cómo se llega desde cada resultado al intento que lo produjo. La clase positiva es ataque. La precisión indica qué fracción de los flujos clasificados como ataque llevaba esa etiqueta. La sensibilidad (\emph{recall}) indica qué fracción de los ataques se detectó. La tasa de falsos positivos (FPR) usa como denominador los flujos benignos. Las tablas de rendimiento expresan las cuatro métricas en porcentaje.
 
 \begin{figure}[htbp]
 \centering
 \resizebox{0.98\textwidth}{!}{\input{figuras/f19_trazabilidad_evidencia}}
-\caption[Trazabilidad desde el diseño hasta la tesis]{Cadena de trazabilidad exigida para incorporar una cifra final: especificación congelada, ejecución identificada, artefactos sellados, agregación validada y elemento de tesis. Una ausencia o inconsistencia detiene la incorporación. Fuente: elaboración propia a partir del esquema de artefactos de campaña.}
+\caption[Trazabilidad de la evidencia]{Cada cifra se vincula con una ejecución identificada y sus artefactos mediante el agregado de campaña. El manifiesto de figuras registra los archivos utilizados y sus huellas SHA-256.}
 \label{fig:trazabilidad-evidencia}
 \end{figure}
 
-La Tabla~\ref{tab:estructura-resultados-finales} fija el orden definitivo. No se crean tablas vacías para simular resultados: cada bloque se incorporará cuando el agregador haya comprobado que están presentes todas las ejecuciones físicas y alias previstos.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{3.0cm}p{5.1cm}p{4.4cm}}
-\toprule
-Bloque final & Pregunta que resuelve & Evidencia requerida \\
-\midrule
-MAIN y controles directos & ¿Aprende el perfil congelado en la partición aleatoria y coinciden evaluación y validación independiente? & MAIN nueva, validación directa, \emph{bootstrap}, duplicados y etiquetas barajadas \\
-Partición completa por días & ¿Persiste el comportamiento al romper la mezcla aleatoria entre días? & QRDQN y RF con lunes--miércoles para entrenamiento y jueves--viernes para prueba \\
-Escalera de tamaños & ¿Cómo cambia el resultado con la cantidad de datos y el presupuesto proporcional de pasos? & Seis puntos lógicos entre $100\,000$ filas y el conjunto completo \\
-Sensibilidad a semilla & ¿Cuánto varía el modelo al mantener fija la partición? & Cinco semillas de modelo, 42--46, sobre $1\,000\,000$ de filas \\
-Escenarios retenidos & ¿Qué ataques o capturas inducen una degradación específica? & Cuatro \emph{holdouts} dirigidos y sus RF equivalentes \\
-Comparación de modelos & ¿Qué parte del comportamiento depende de QRDQN y cuál del protocolo tabular? & Comparaciones emparejadas QRDQN--RF \\
-Fase 2 & ¿Puede el MAIN final procesar la captura de laboratorio y con qué cambio de dominio? & Inferencia fresca, métricas y diagnósticos de distribución \\
-\bottomrule
-\end{tabular}
-\caption[Estructura de los resultados finales]{Orden de incorporación de la campaña final y contrato mínimo de evidencia para cada bloque. La tabla describe decisiones analíticas, no resultados ejecutados. Fuente: elaboración propia a partir de \path{experiments/final_experiment_campaign.json}.}
-\label{tab:estructura-resultados-finales}
-\end{table}
-
-\evidencenote{Los siete bloques de la Tabla~\ref{tab:estructura-resultados-finales} permanecen sin valores finales. La actualización posterior deberá producirse desde el agregado validado de campaña, nunca mediante transcripción estimada o reutilización silenciosa de cifras históricas.}
-
-\section{Evidencia histórica previa a la campaña final}
-\label{sec:evidencia-historica}
-
-Los siguientes resultados proceden de artefactos comprometidos antes de congelar la campaña actual. Siguen siendo útiles para comprobar el funcionamiento del pipeline, identificar amenazas y justificar el diseño de la campaña; no deben leerse como una ejecución anticipada de esta.
-
-\subsection{MAIN histórica: capacidad de aprendizaje intradistribución}
+\section{La partición aleatoria y sus controles}
 \label{sec:resultados-main}
 
-La ejecución histórica \path{MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655} entrenó QRDQN durante $3\,000\,000$ de pasos sobre una partición aleatoria estratificada con semilla~42. Sobre $566\,149$ filas de prueba registró una exactitud de $0.99381$, \emph{recall} de ataque de $0.99536$ y F1 de ataque de $0.98445$. La matriz de confusión fue $\mathrm{TN}=451\,631$, $\mathrm{FP}=2\,989$, $\mathrm{FN}=518$ y $\mathrm{TP}=111\,011$.
+La MAIN de noviembre, \path{qrdqn_main_random_full_s42_m42}, completó tres millones de pasos sobre $2\,264\,594$ flujos de entrenamiento. En los $566\,149$ flujos de prueba detectó $111\,171$ de $111\,529$ ataques y clasificó como ataque $3\,525$ de $454\,620$ flujos benignos. Su precisión de ataque fue $0.96927$, su sensibilidad $0.99679$ y su F1 $0.98284$. La exactitud global fue $0.99314$. La Figura~\ref{fig:cm-main} sitúa los errores respecto al tamaño del test.
 
-\begin{table}[htbp]
+\begin{figure}[!htbp]
 \centering
-\begin{tabular}{lc}
-\toprule
-Métrica & MAIN histórica \\
-\midrule
-Exactitud & $0.99381$ \\
-Precisión de ataque & $0.97378$ \\
-Recall de ataque & $0.99536$ \\
-F1 de ataque & $0.98445$ \\
-Tasa de falsos positivos & $0.00658$ \\
-Tasa de falsos negativos & $0.00465$ \\
-\bottomrule
-\end{tabular}
-\caption[Métricas de la MAIN histórica]{Métricas de la ejecución MAIN histórica sobre su partición aleatoria fija. No son resultados de la campaña final. Fuente: \texttt{metrics.json} y \texttt{bootstrap\_ci\_seed42.json} históricos.}
-\label{tab:main-metrics}
-\end{table}
-
-Las curvas de la Figura~\ref{fig:curvas-entrenamiento} documentan que la ejecución completó un proceso de aprendizaje coherente; no permiten inferir por sí mismas generalización ni estabilidad entre semillas.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\textwidth]{f8_curvas_entrenamiento.pdf}
-\caption[Curvas de entrenamiento de la MAIN histórica]{Curvas de entrenamiento de la ejecución MAIN histórica. Fuente: escalares TensorBoard exportados del artefacto previo a campaña.}
-\label{fig:curvas-entrenamiento}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.64\textwidth]{f9_cm_main.pdf}
-\caption[Matriz de confusión de la MAIN histórica]{Matriz de confusión de la MAIN histórica sobre la partición aleatoria fija. Fuente: \texttt{bootstrap\_ci\_seed42.json}; no es la matriz de la MAIN final.}
+\includegraphics[width=0.66\linewidth]{final_campaign/final_main_confusion_matrix.pdf}
+\caption[Matriz de confusión de la MAIN aleatoria]{QRDQN de noviembre sobre los $566\,149$ flujos de prueba de la partición aleatoria. El color indica el recuento y los porcentajes usan como denominador el test completo. Datos de \path{main.json}.}
 \label{fig:cm-main}
 \end{figure}
 
-\subsection{Precisión de muestreo y duplicados históricos}
+La validación directa reconstruyó las mismas observaciones y etiquetas de prueba y cargó el modelo y el escalador guardados. El intento aceptado, \path{main_direct_validation/attempt-2}, reprodujo las predicciones deterministas de la MAIN. Ambos archivos \path{predictions.npz} comparten el mismo SHA-256. La comprobación verifica la coherencia entre las dos vías de evaluación sobre esas observaciones.
+
+\subsection{Incertidumbre sobre el test y solapamiento con entrenamiento}
 \label{sec:resultados-bootstrap}
 
-El \emph{bootstrap} histórico de $10\,000$ remuestreos estratificados sitúa la F1 de ataque en $[0.98394,0.98496]$, el \emph{recall} de ataque en $[0.99495,0.99575]$, la tasa de falsos positivos en $[0.00634,0.00681]$ y la tasa de falsos negativos en $[0.00425,0.00505]$. Estos intervalos cuantifican la precisión sobre un conjunto de prueba fijo y un único modelo; no estiman varianza de entrenamiento.
+Con el modelo fijo, $10\,000$ remuestreos estratificados de las predicciones (semilla~12345) dieron intervalos percentiles del 95\,\% de $[0.968282,\,0.970232]$ para la precisión de ataque, $[0.996449,\,0.997122]$ para la sensibilidad y $[0.982310,\,0.983366]$ para la F1. Para la FPR el intervalo fue $[0.7503,\,0.8009]$\,\%. En cada réplica se conservaron los tamaños de las dos clases. La incertidumbre corresponde al muestreo de flujos dentro de este test, condicionada al modelo entrenado.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.88\textwidth]{f10_ic_bootstrap.pdf}
-\caption[Intervalos bootstrap históricos]{Intervalos al 95\% de la MAIN histórica sobre su test fijo. Fuente: \texttt{runs/validation/bootstrap\_ci\_seed42.json}. La campaña final regenerará este análisis.}
+\makebox[\linewidth][c]{\includegraphics[width=1.25\linewidth]{final_campaign/final_main_bootstrap_intervals.pdf}}
+\caption[Intervalos de la MAIN sobre el test fijo]{Intervalos percentiles del 95\,\% calculados sobre las predicciones de la MAIN aleatoria mediante $10\,000$ remuestreos estratificados. Cada panel usa una escala horizontal propia. Datos de \path{main_bootstrap_ci.json}.}
 \label{fig:ic-bootstrap}
 \end{figure}
 
-El análisis histórico de duplicados encontró que el $22.30\%$ de las filas completas eran duplicados exactos y que el $24.86\%$ del test aleatorio coincidía con alguna fila de entrenamiento. Entre los ataques de prueba, la coincidencia ascendía al $40.12\%$. No demuestra por sí solo una fuga de etiquetas en la implementación, pero sí que la mezcla aleatoria ofrece una evaluación optimista sobre un benchmark con observaciones repetidas.
+En todo CICIDS2017, al contar una vez cada vector canónico distinto, quedan $631\,269$ filas repetidas de $2\,830\,743$ ($22.3005$\,\%). Al comparar el test con entrenamiento, $140\,708$ filas de prueba tenían al menos una coincidencia exacta en las 152 componentes sin escalar ($24.8535$\,\%). La proporción fue mayor entre los ataques ($44\,518$ de $111\,529$, $39.9161$\,\%) que entre los benignos ($96\,190$ de $454\,620$, $21.1583$\,\%). Al exigir también igualdad de etiqueta, el total bajó a $140\,664$. Estas coincidencias limitan cuánta novedad aporta el test. Su contribución a la F1 requeriría una evaluación que aislase ese efecto.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.84\textwidth]{f12_duplicados.pdf}
-\caption[Duplicados en la partición aleatoria histórica]{Duplicados exactos y coincidencias entre entrenamiento y prueba de la partición histórica con semilla~42. Fuente: \texttt{runs/validation/duplicate\_analysis\_seed42.json}.}
+\includegraphics[width=0.87\linewidth]{final_campaign/final_main_duplicate_analysis.pdf}
+\caption[Coincidencias exactas de características]{Coincidencias exactas en el vector canónico, sin la etiqueta. El porcentaje global cuenta repeticiones sobre todas las filas. Las otras barras cuentan filas de prueba con coincidencia en entrenamiento sobre el total del test o el de la clase indicada. Datos de \path{main_duplicate_analysis.json}.}
 \label{fig:duplicados}
 \end{figure}
 
-\subsection{Controles A, B y proxy temporal histórico}
-\label{sec:resultados-escalera}
+\subsection{Control con etiquetas de entrenamiento barajadas}
 
-La Comprobación~A reprodujo la predicción directa del modelo sobre $10\,000$ muestras y confirmó que las métricas no dependían del bucle del entorno. La Comprobación~B reentrenó brevemente con etiquetas barajadas y obtuvo $0.4773$ de exactitud frente a $0.5227$ de la clase mayoritaria, señal compatible con la ausencia de una vía trivial de fuga en ese control.
+El trabajo \path{shuffled_label_validation_s42_m42} entrenó un QRDQN de control durante $10\,000$ pasos tras permutar solo las etiquetas de entrenamiento. Frente a las etiquetas originales del test detectó 111 ataques, omitió $111\,418$ y produjo $7\,188$ falsos positivos y $447\,432$ verdaderos negativos. La precisión de ataque cayó a $0.01521$, la sensibilidad a $0.00100$ y la F1 a $0.00187$. La FPR fue $1.5811$\,\%. Su exactitud ($0.79050$) quedó por debajo de la regla de predecir siempre benigno ($0.80300$) y del umbral del control ($0.85300$). El control perdió la capacidad de discriminar ataques al romper la asociación con sus etiquetas. El solapamiento de características medido en la prueba aleatoria sigue presente. Estos valores proceden de \path{shuffled_label_validation.json}.
 
-La Comprobación~C entrenó una red proxy \texttt{[512,256]} durante $30\,000$ pasos con lunes--miércoles y evaluó jueves--viernes. Registró $0.52954$ de \emph{recall} y $0.62578$ de F1 de ataque. Esta ejecución es una señal histórica de dificultad temporal, pero no sustituye el experimento final: usa otra arquitectura, otro presupuesto y un contrato de artefactos anterior.
+\section{QRDQN y Random Forest por partición}
+\label{sec:campana-pares}
 
-\begin{figure}[htbp]
+Las siete parejas QRDQN--Random Forest (RF) comparten, dentro de cada comparación, las huellas de las observaciones canónicas y sus etiquetas de entrenamiento y de prueba. En los dos experimentos aleatorios el test también es común entre presupuestos. Las Tablas~\ref{tab:campana-rendimiento} y~\ref{tab:campana-matrices} permiten leer una tasa junto al número de flujos que la origina. Una fila de cada tabla representa un modelo entrenado y evaluado en su partición.
+
+\begin{table}[!htbp]
 \centering
-\includegraphics[width=0.64\textwidth]{f11_cm_check_c.pdf}
-\caption[Matriz histórica del proxy por días]{Matriz de confusión de la Comprobación~C histórica. Fuente: \texttt{VAL\_checks\_C\_20260213\_004847/validation\_results.json}. Se reemplazará como evidencia temporal principal por el experimento completo de $3\,000\,000$ de pasos.}
-\label{fig:cm-check-c}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Escenario & Modelo & Precisión (\%) & Sensib. (\%) & F1 (\%) & FPR (\%) \\
+\midrule
+Aleatorio completo & QRDQN & $96.927$ & $99.679$ & $98.284$ & $0.775$ \\
+ & RF & $99.441$ & $99.889$ & $99.665$ & $0.138$ \\
+\addlinespace[2pt]
+Aleatorio 1M & QRDQN & $96.620$ & $99.193$ & $97.890$ & $0.851$ \\
+ & RF & $99.473$ & $99.822$ & $99.647$ & $0.130$ \\
+\addlinespace[2pt]
+Día completo & QRDQN & $77.161$ & $50.123$ & $60.770$ & $4.958$ \\
+ & RF & $96.473$ & $8.135$ & $15.005$ & $0.099$ \\
+\addlinespace[2pt]
+Web Attacks & QRDQN & $0.303$ & $0.183$ & $0.228$ & $0.784$ \\
+ & RF & $93.188$ & $74.679$ & $82.913$ & $0.071$ \\
+\addlinespace[2pt]
+Infiltration & QRDQN & $1.960\times 10^{-3}$ & $2.778$ & $3.917\times 10^{-3}$ & $17.680$ \\
+ & RF & $0$ & $0$ & $0$ & $0.446$ \\
+\addlinespace[2pt]
+PortScan & QRDQN & $8.499$ & $0.089$ & $0.176$ & $1.190$ \\
+ & RF & $16.447$ & $0.094$ & $0.188$ & $0.597$ \\
+\addlinespace[2pt]
+DDoS & QRDQN & $99.410$ & $63.484$ & $77.486$ & $0.493$ \\
+ & RF & $99.741$ & $63.499$ & $77.597$ & $0.216$ \\
+\bottomrule
+\end{tabular}
+\caption[Rendimiento pareado de QRDQN y RF]{Rendimiento de QRDQN y Random Forest (RF) sobre las mismas observaciones de prueba por escenario. La precisión, la sensibilidad y la F1 se refieren a los ataques. La FPR es el porcentaje de flujos benignos bloqueados. Datos de \path{qrdqn_vs_rf.csv}.}
+\label{tab:campana-rendimiento}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Escenario & Modelo & TN & FP & FN & TP \\
+\midrule
+Aleatorio completo & QRDQN & $451\,095$ & $3\,525$ & $358$ & $111\,171$ \\
+ & RF & $453\,994$ & $626$ & $124$ & $111\,405$ \\
+\addlinespace[2pt]
+Aleatorio 1M & QRDQN & $450\,750$ & $3\,870$ & $900$ & $110\,629$ \\
+ & RF & $454\,030$ & $590$ & $198$ & $111\,331$ \\
+\addlinespace[2pt]
+Día completo & QRDQN & $827\,882$ & $43\,192$ & $145\,212$ & $145\,927$ \\
+ & RF & $870\,208$ & $866$ & $267\,454$ & $23\,685$ \\
+\addlinespace[2pt]
+Web Attacks & QRDQN & $166\,868$ & $1\,318$ & $2\,176$ & $4$ \\
+ & RF & $168\,067$ & $119$ & $552$ & $1\,628$ \\
+\addlinespace[2pt]
+Infiltration & QRDQN & $237\,547$ & $51\,019$ & $35$ & $1$ \\
+ & RF & $287\,279$ & $1\,287$ & $36$ & $0$ \\
+\addlinespace[2pt]
+PortScan & QRDQN & $126\,019$ & $1\,518$ & $158\,789$ & $141$ \\
+ & RF & $126\,775$ & $762$ & $158\,780$ & $150$ \\
+\addlinespace[2pt]
+DDoS & QRDQN & $97\,236$ & $482$ & $46\,750$ & $81\,277$ \\
+ & RF & $97\,507$ & $211$ & $46\,731$ & $81\,296$ \\
+\bottomrule
+\end{tabular}
+\caption[Matrices de confusión de QRDQN y RF]{Recuentos de la evaluación pareada de QRDQN y Random Forest (RF). TN y FP son los flujos benignos permitidos y bloqueados. FN y TP son los ataques permitidos y bloqueados. Datos de \path{main.json}, \path{size_ladder.csv}, \path{day_split.json}, \path{random_forest.csv} y \path{targeted_holdouts.csv}.}
+\label{tab:campana-matrices}
+\end{table}
+
+\subsection{Mezcla aleatoria y separación por días}
+
+En la partición aleatoria completa, RF obtuvo una F1 de ataque de $0.99665$. Omitió 124 ataques y produjo 626 falsas alarmas, frente a 358 y $3\,525$ de QRDQN. También con un millón de filas de entrenamiento RF redujo ambos tipos de error sobre el mismo test.
+
+Al entrenar con lunes--miércoles ($1\,668\,530$ filas) y evaluar jueves--viernes ($1\,162\,213$ filas, $291\,139$ ataques), ambos modelos perdieron sensibilidad. El QRDQN completo de tres millones de pasos detectó $145\,927$ ataques ($50.12$\,\%). RF detectó $23\,685$ ($8.14$\,\%). Los $122\,242$ ataques adicionales que detectó QRDQN en el recuento neto vinieron acompañados de $42\,326$ falsos positivos adicionales. Su FPR fue $4.9585$\,\%, frente a $0.0994$\,\% de RF. Este último conservó una precisión de ataque de $0.96473$ porque emitió pocas decisiones de bloqueo. La Figura~\ref{fig:campana-dia} resume este cambio respecto a la comparación aleatoria.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.84\linewidth]{final_campaign/final_day_generalisation.pdf}
+\caption[Detección al separar los días de captura]{Modelos entrenados con lunes--miércoles y evaluados con jueves--viernes. Las barras muestran sensibilidad y F1 de ataque y exactitud equilibrada. Datos de \path{day_split.json}.}
+\label{fig:campana-dia}
 \end{figure}
 
-\subsection{Random Forest histórico como referencia interpretativa}
-\label{sec:rf}
+\subsection{Cuatro capturas retenidas}
 
-El barrido histórico de \emph{Random Forest} empleó la misma representación canónica y particiones equivalentes. En la partición aleatoria superó a QRDQN histórica en F1 de ataque ($0.99676$ frente a $0.98445$). En la partición por día, su \emph{recall} de ataque descendió a $0.08135$ y su F1 a $0.15005$, frente a $0.52954$ y $0.62578$ del proxy QRDQN. Esta comparación motiva una evaluación emparejada actual, pero no demuestra que QRDQN generalice mejor de forma global: el QRDQN temporal histórico no era MAIN y faltan escenarios repetidos.
+Se entrenó un modelo por familia con los otros siete CSV y se evaluó sobre el archivo reservado. QRDQN recibió un millón de pasos en cada caso. Los nombres de los escenarios identifican archivos que contienen tanto tráfico benigno como ataques. La Figura~\ref{fig:campana-holdouts} permite comparar la F1 y las tablas anteriores recogen los valores próximos a cero.
 
-\begin{figure}[htbp]
+\begin{description}[leftmargin=1.5em,style=nextline]
+\item[Web Attacks.] De $170\,366$ flujos, $2\,180$ eran ataques ($1.28$\,\%). QRDQN detectó cuatro y RF detectó $1\,628$. RF produjo además 119 falsas alarmas, frente a $1\,318$ de QRDQN.
+\item[Infiltration.] Solo 36 de $288\,602$ flujos eran ataques ($0.0125$\,\%). QRDQN detectó uno y marcó $51\,019$ benignos como ataque (FPR del $17.68$\,\%). RF omitió los 36 ataques. Su precisión de ataque es cero y está definida porque sus $1\,287$ predicciones positivas fueron falsas. El archivo original conserva la grafía \texttt{Infilteration}.
+\item[PortScan.] Había $158\,930$ ataques entre $286\,467$ flujos ($55.48$\,\%). QRDQN detectó 141 y RF detectó 150. Ambos omitieron más del $99.9$\,\% de los ataques pese al elevado soporte.
+\item[DDoS.] Había $128\,027$ ataques entre $225\,745$ flujos ($56.71$\,\%). Ambos detectaron alrededor del $63.5$\,\%. QRDQN dejó pasar $46\,750$ ataques y RF $46\,731$. RF produjo 211 falsas alarmas, frente a 482 de QRDQN.
+\end{description}
+
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{f13_qrdqn_vs_rf.pdf}
-\caption[Comparación histórica entre QRDQN y Random Forest]{Recall y F1 de ataque en las particiones histórica aleatoria y por día. La fila temporal de QRDQN corresponde a un proxy; no existe aquí una comparación final de campaña. Fuente: artefactos históricos MAIN, Check~C y RF.}
-\label{fig:qrdqn-vs-rf}
+\includegraphics[width=0.96\linewidth]{final_campaign/final_targeted_holdouts.pdf}
+\caption[F1 por archivo excluido del entrenamiento]{F1 de ataque al reservar un CSV completo en cada uno de cuatro ensayos dirigidos. La escala común comprime los valores próximos a cero que detalla la Tabla~\ref{tab:campana-rendimiento}. Datos de las cuatro parejas de archivos de \path{qrdqn_vs_rf.csv}.}
+\label{fig:campana-holdouts}
 \end{figure}
 
-\begin{figure}[htbp]
+Al dar igual peso a los cuatro archivos, la F1 media fue $0.19473$ para QRDQN y $0.40174$ para RF. Las cuatro F1 están definidas en ambas familias. Al sumar primero sus matrices, la F1 agrupada fue $0.38323$ y $0.44350$, respectivamente. DDoS y PortScan aportan $286\,957$ de los $289\,173$ ataques. Su peso explica por qué el promedio por archivo y el cálculo por flujo responden a preguntas distintas. La Figura~\ref{fig:campana-pares} reúne las siete parejas.
+
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.64\textwidth]{f14_cm_rf_dia.pdf}
-\caption[Matriz histórica de Random Forest por día]{Matriz de confusión de Random Forest en la partición histórica por día. Fuente: \texttt{rf\_cicids2017\_canonical\_20260628\_024735\_\_day\_split/metrics.json}.}
-\label{fig:cm-rf-dia}
+\includegraphics[width=0.98\linewidth]{final_campaign/final_qrdqn_vs_rf.pdf}
+\caption[Sensibilidad y F1 en las siete comparaciones]{Sensibilidad y F1 de ataque sobre el mismo test dentro de cada pareja. Las dos primeras columnas usan la mezcla aleatoria con entrenamiento completo o de un millón de filas. La tercera corresponde a jueves--viernes y las cuatro últimas a los CSV retenidos. Datos de \path{qrdqn_vs_rf.csv}.}
+\label{fig:campana-pares}
 \end{figure}
 
-\subsection{Inferencia histórica de Fase 2}
-\label{sec:fase2}
+\clearpage
+\section{Tamaño de entrenamiento y sensibilidad a la semilla}
+\label{sec:campana-escala}
 
-La ejecución histórica \path{P2v2_pred_20260610_161231_MAIN} aplicó la MAIN histórica a $2\,000\,000$ de flujos etiquetados del laboratorio del autor. Registró $0.991862$ de exactitud, $0.988452$ de \emph{recall} de ataque, $0.98380$ de F1 de ataque y una tasa de bloqueo de $0.252364$. La captura era cerrada, generada por el operador y no adversarial; por ello el resultado solo acredita que ese pipeline procesó esa captura concreta. La inferencia fresca de campaña volverá a ejecutar el análisis con la MAIN final y sus artefactos de preprocesamiento.
+\subsection{Escalera de seis presupuestos}
 
-\begin{figure}[htbp]
+La escalera usó subconjuntos de entrenamiento anidados. Conservó las dos semillas en 42 y el mismo conjunto de $566\,149$ flujos de prueba. Al pasar de $100\,000$ filas a la partición completa aumentaron tanto los datos como los pasos de interacción presupuestados. La Tabla~\ref{tab:campana-escalera} distingue los pasos solicitados de los efectivamente completados en los ciclos de entrenamiento. El último peldaño reutiliza la MAIN.
+
+\begin{table}[!htbp]
 \centering
-\includegraphics[width=0.80\textwidth]{f15_fase2.pdf}
-\caption[Resultados históricos de Fase 2]{Matriz y tasa de bloqueo de la inferencia histórica sobre tráfico de laboratorio. Fuente: \texttt{runs/phase2/P2v2\_pred\_20260610\_161231\_MAIN/metrics.json}. Su validez externa es limitada.}
-\label{fig:fase2-resultados}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Pasos de entrenamiento} & \multicolumn{4}{c@{}}{Métricas (\%)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+Filas & Solicitados & Reales & Precisión & Sensib. & F1 & FPR \\
+\midrule
+$100\,000$ & $132\,474$ & $132\,500$ & $88.936$ & $97.853$ & $93.181$ & $2.986$ \\
+$250\,000$ & $331\,185$ & $331\,200$ & $95.536$ & $97.670$ & $96.591$ & $1.120$ \\
+$500\,000$ & $662\,370$ & $662\,400$ & $96.302$ & $98.474$ & $97.376$ & $0.928$ \\
+$1\,000\,000$ & $1\,324\,741$ & $1\,324\,800$ & $96.620$ & $99.193$ & $97.890$ & $0.851$ \\
+$2\,000\,000$ & $2\,649\,482$ & $2\,649\,500$ & $97.675$ & $98.784$ & $98.227$ & $0.577$ \\
+$2\,264\,594$ & $3\,000\,000$ & $3\,000\,000$ & $96.927$ & $99.679$ & $98.284$ & $0.775$ \\
+\bottomrule
+\end{tabular}
+\captionsetup{justification=raggedright}
+\caption[Escalera de tamaños de QRDQN]{Seis puntos de la partición aleatoria fija (semillas de partición y modelo~42). Los pasos solicitados crecen en proporción a las filas; el punto completo reutiliza la MAIN final. Precisión, sensibilidad y F1 corresponden a los ataques. Datos de \path{size_ladder.json}. Cada campo \texttt{artifact\_dir} localiza el \texttt{config.json} y el \texttt{metrics.json} del intento aceptado.}
+\label{tab:campana-escalera}
+\end{table}
+
+La F1 subió en los seis puntos, desde $0.93181$ hasta $0.98284$. La mejora entre los dos últimos fue de $0.00057$. El modelo entrenado con dos millones de filas obtuvo una FPR menor que el completo y también detectó una fracción menor de ataques. La curva recoge el efecto conjunto de ampliar el subconjunto y prolongar el entrenamiento (Figura~\ref{fig:campana-escalera}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.91\linewidth]{final_campaign/final_size_ladder.pdf}
+\caption[F1 y sensibilidad al aumentar filas y pasos]{Seis presupuestos de QRDQN sobre el mismo test aleatorio. El eje de filas es logarítmico y el eje vertical amplía el intervalo observado. El presupuesto de pasos crece junto con el número de filas. Datos de \path{size_ladder.json}.}
+\label{fig:campana-escalera}
 \end{figure}
 
-\section{Inserción de la campaña final}
-\label{sec:resultados-finales-pendientes}
+\subsection{Cinco semillas de modelo con una partición fija}
 
-La actualización final de este capítulo seguirá la Tabla~\ref{tab:estructura-resultados-finales}. La MAIN fresca se presentará junto con su validación directa, \emph{bootstrap}, duplicados y control de etiquetas; después se analizarán la partición completa por días, la curva de tamaño, la distribución entre semillas y los cuatro escenarios retenidos. Solo entonces se realizará la comparación emparejada con Random Forest y se cerrará con la inferencia fresca de Fase~2. Este orden separa capacidad intradistribución, robustez y transferencia, y evita repetir la misma métrica en varias secciones.
+Con un millón de filas y $1\,324\,741$ pasos solicitados ($1\,324\,800$ efectivos), se mantuvieron fijos los datos y se varió la semilla del modelo entre 42 y 46. La semilla~42 es la ejecución de la fila de un millón de la Tabla~\ref{tab:campana-escalera}. En estas cinco ejecuciones, la media de F1 fue $0.97878$ y su desviación estándar muestral $0.00122$. La sensibilidad media fue $0.99146$ con una desviación de $0.00158$.
 
-\evidencenote{No existen todavía valores para la MAIN fresca, el día completo, la escalera de tamaños, las semillas 42--46, los cuatro holdouts, los RF nuevos, la validación directa, el bootstrap, los duplicados, el control barajado ni la Fase~2 fresca. Las figuras cuantitativas finales se generarán únicamente cuando el agregador de campaña declare el conjunto completo.}
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+& \multicolumn{4}{c@{}}{Métricas (\%)} \\
+\cmidrule(l){2-5}
+Semilla del modelo & Precisión & Sensib. & F1 & FPR \\
+\midrule
+$42$ & $96.620$ & $99.193$ & $97.890$ & $0.851$ \\
+$43$ & $96.628$ & $99.016$ & $97.807$ & $0.848$ \\
+$44$ & $96.763$ & $98.955$ & $97.846$ & $0.812$ \\
+$45$ & $96.242$ & $99.340$ & $97.767$ & $0.952$ \\
+$46$ & $96.959$ & $99.227$ & $98.080$ & $0.763$ \\
+\bottomrule
+\end{tabular}
+\captionsetup{justification=raggedright}
+\caption[Sensibilidad a la semilla de QRDQN]{Cinco semillas de modelo con semilla de partición~42, $1\,000\,000$ de filas y $1\,324\,741$ pasos solicitados ($1\,324\,800$ reales). La semilla~42 reutiliza el punto de la escalera con ese presupuesto. Precisión, sensibilidad y F1 corresponden a los ataques. Datos de \path{seed_sensitivity.json}. Cada campo \texttt{artifact\_dir} localiza el \texttt{config.json} y el \texttt{metrics.json} del intento aceptado.}
+\label{tab:campana-semillas}
+\end{table}
 
-\section{Síntesis provisional}
-\label{sec:resultados-sintesis}
+La semilla~45 alcanzó la sensibilidad más alta y la mayor FPR. La semilla~46 obtuvo la F1 más alta y la menor FPR. La Figura~\ref{fig:campana-semillas} representa las cinco ejecuciones individuales. Esta dispersión mide cuánto cambió el ajuste a un presupuesto concreto. Los intervalos de la Figura~\ref{fig:ic-bootstrap} describen otro experimento, que mantiene fijo el modelo completo y remuestrea su test.
 
-La evidencia histórica permite afirmar que la implementación aprende la tarea definida y que el protocolo aleatorio, aun siendo útil como comprobación interna, no basta para sostener generalización. También justifica mantener Random Forest como línea base fuerte y tratar la transferencia al laboratorio como una comprobación offline de alcance limitado. No permite determinar todavía la estabilidad entre semillas, la eficiencia respecto al tamaño, la sensibilidad de los cuatro escenarios, el comportamiento del perfil completo por días ni el balance final entre QRDQN y RF. Esas son, exactamente, las preguntas reservadas a la campaña final.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{final_campaign/final_seed_sensitivity.pdf}
+\caption[Dispersión entre cinco semillas de modelo]{Cinco entrenamientos a un millón de filas con idéntica partición. Los círculos azules indican F1 y los cuadrados verdes, sensibilidad. El eje vertical amplía las diferencias. Los valores individuales figuran en la Tabla~\ref{tab:campana-semillas}. Datos de \path{seed_sensitivity.json}.}
+\label{fig:campana-semillas}
+\end{figure}
+
+\clearpage
+\section{Inferencia en la captura de laboratorio}
+\label{sec:campana-lab}
+
+El trabajo \path{phase2_fresh_main/attempt-1} aplicó la MAIN de noviembre a $2\,000\,000$ de flujos. El operador generó y capturó los paquetes en su laboratorio doméstico aislado y etiquetó el tráfico según la actividad prevista. La captura contiene $1\,500\,000$ flujos benignos y $500\,000$ de ataque. Esta población se evalúa por separado de CICIDS2017.
+
+El modelo detectó $491\,796$ ataques y omitió $8\,204$. De los flujos benignos, permitió $1\,488\,302$ y clasificó $11\,698$ como ataque. La precisión de ataque fue $0.97677$, la sensibilidad $0.98359$, la F1 $0.98017$ y la FPR $0.77987$\,\%. La decisión predicha fue \texttt{BLOCK} para el $25.1747$\,\% del tráfico. Todas las decisiones se registraron offline.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{final_campaign/final_phase2_diagnostics.pdf}
+\caption[Evaluación offline sobre la captura de laboratorio]{MAIN de noviembre aplicada a la captura etiquetada del operador. La tasa de bloqueo cuenta decisiones predichas. El máximo y la media de $|z|$ se calcularon después del preprocesamiento. Datos de \path{phase2_fresh_main.json}.}
+\label{fig:campana-lab}
+\end{figure}
+
+La inferencia reutilizó el escalador y los percentiles 0.5 y 99.5 de entrenamiento, ligados por hash a la MAIN. Tras aplicar esos límites y estandarizar, la media de $|z|$ fue $0.343$ y el máximo $9.535$, sin recorte adicional de $z$. Estos diagnósticos describen la entrada transformada. El resultado pertenece a la ejecución archivada de noviembre. Una evaluación posterior con los modelos congelados tendrá su propio identificador, entrada y resultados.
+
+\section{Antecedente de junio y comparabilidad}
+\label{sec:evidencia-historica}
+
+La MAIN de junio de 2026 alcanzó una F1 de ataque de $0.98445$ en su propia partición aleatoria. Los CSV se concatenaron por nombre en junio y por orden de día en noviembre. Aunque coinciden la semilla~42, el número de ataques y el hash de las etiquetas de prueba, las huellas de las observaciones comienzan por \texttt{cb175377f462} en junio y por \texttt{4547bef30001} en noviembre. Aplicar los mismos índices a filas ordenadas de otra manera selecciona otros flujos. La diferencia entre las dos F1 carece de interpretación emparejada. El proxy temporal histórico de $30\,000$ pasos motivó el contraste completo por días. El Anexo~\ref{cap:anexo-artefactos} conserva las fuentes de ambos antecedentes.
