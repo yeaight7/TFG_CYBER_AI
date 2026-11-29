@@ -7,7 +7,7 @@
 
 ## November review draft
 
-The [Spanish results chapter](../../memoria/capitulos/resultados.tex) reports the results of `final-experiment-v1-20261128T163450Z`. The local review PDF is `scratch/memoria-final-20261128/memoria.pdf` (189 A4 pages). The tracked PDF is an earlier working draft. Formal submission is pending.
+The [Spanish results chapter](../../memoria/capitulos/resultados.tex) reports the results of `final-experiment-v1-20261128T163450Z`. The local review PDF is `scratch/memoria-final-20261128/memoria.pdf` (188 A4 pages). The tracked PDF is an earlier working draft. Formal submission is pending.
 
 ## Manuscript work before submission
 
@@ -39,6 +39,6 @@ The [Spanish results chapter](../../memoria/capitulos/resultados.tex) reports th
 - [x] Check the Spanish typography, figure/table lists, captions, and PDF metadata in the review draft.
 - [x] Check numeric claims and figures against their declared source JSON/CSV artifacts and run IDs. Preserve the disclosures for one-step learning, random-split overlap, fixed-model bootstrap and limited laboratory validity. See the [figure checks](FIGURE_AUDIT.md).
 
-The review build resolved all 90 cited bibliography entries and 737 internal links. Its log contains no undefined references, missing characters or overfull boxes. It retains underfull text lines and the pre-existing `microtype` footnote-patch warning. All nine archived figure PDFs passed checksum verification. Figure 5.1 was inspected on PDF page 109 (printed page 87). Figure 6.14 on PDF page 135 uses the separate seed-sensitivity rendering with the legend above the axes. The seven additional training and resource figures were reproduced byte for byte and reviewed on PDF pages 120, 121, 129, 131, 134, 136 and 174. See the [figure audit](FIGURE_AUDIT.md) for the manuscript and archived versions. Print and accessibility sign-off, the author’s cover date and the publication metadata audit remain open.
+The review build resolved all 90 cited bibliography entries and 735 internal links. Its log contains no undefined references, missing characters or overfull boxes. It retains underfull text lines and the pre-existing `microtype` footnote-patch warning. All nine archived figure PDFs passed checksum verification. Figure 5.1 was inspected on PDF page 109 (printed page 87). Figure 6.14 on PDF page 135 uses the separate seed-sensitivity rendering with the legend above the axes. The seven additional training and resource figures were reproduced byte for byte and reviewed on PDF pages 120, 121, 129, 131, 134, 136 and 174. See the [figure audit](FIGURE_AUDIT.md) for the manuscript and archived versions. Print and accessibility sign-off, the author’s cover date and the publication metadata audit remain open.
 
 The planned inference with frozen models will have its own run ID, input and outputs. The completed campaign already includes its recorded offline laboratory evaluation.
