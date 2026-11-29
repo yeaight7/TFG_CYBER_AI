@@ -60,7 +60,7 @@
 
 36. ¿Qué problema tiene una partición aleatoria fila a fila en datasets de tráfico?
 37. ¿Qué aporta una partición temporal o por día?
-38. ¿Qué evalúa dejar fuera un CSV completo y cómo se interpreta el estudio de cuatro CSV retenidos?
+38. ¿Qué evalúa reservar una captura completa y cómo se interpreta el estudio de cuatro capturas reservadas?
 39. ¿Qué significa desplazamiento de dominio?
 40. ¿Por qué la validación con tráfico de laboratorio no equivale a una validación en producción?
 
@@ -97,8 +97,8 @@ Estas preguntas son las más diagnósticas porque obligan a razonar, no solo a r
 
 ## Protocolo y trazabilidad
 
-1. ¿Cómo identificas la MAIN de la campaña final y sus artefactos de evaluación?
+1. ¿Cómo identificas el QRDQN principal entrenado con la partición aleatoria completa y sus artefactos de evaluación?
 2. ¿Qué mide la escalera de tamaños si la partición de prueba se conserva?
 3. ¿En qué se diferencia la incertidumbre del bootstrap de la sensibilidad a la semilla bajo un presupuesto fijo?
-4. ¿Qué significa que una celda de la campaña sea un alias?
+4. ¿Qué información necesitas para reproducir una cifra experimental desde sus artefactos?
 5. ¿Qué evidencia comprobarías antes de incorporar una cifra nueva a la memoria?

@@ -1,6 +1,6 @@
 # Guion oral de la defensa
 
-> Guion de preparación basado en la campaña final `final-experiment-v1-20261128T163450Z` y el [capítulo de resultados](../../memoria/capitulos/resultados.tex).
+> Guion de preparación basado en una evaluación experimental integrada y en el [capítulo de resultados](../../memoria/capitulos/resultados.tex).
 
 ## Exposición principal
 
@@ -18,19 +18,19 @@ El entorno presenta un flujo y devuelve una recompensa por permitirlo o bloquear
 
 ### 4. Resultados y sus límites
 
-En la MAIN de la campaña, sobre 566.149 flujos de prueba de una partición aleatoria, QRDQN obtuvo 0,99314 de exactitud, 0,99679 de sensibilidad y 0,98284 de F1 de ataque. Random Forest obtuvo 0,99665 de F1 sobre el mismo test. Son resultados internos: el 24,8535 % de las filas de prueba coincidía exactamente con entrenamiento. Al entrenar de lunes a miércoles y evaluar jueves y viernes, QRDQN detectó el 50,12 % de los ataques, con una FPR del 4,9585 %. Los intervalos bootstrap describen el remuestreo del test con el modelo fijo.
+En la partición aleatoria completa, el QRDQN principal obtuvo 0,99314 de exactitud, 0,99679 de sensibilidad y 0,98284 de F1 de ataque sobre 566.149 flujos de prueba. Random Forest alcanzó una F1 de 0,99665 en esa misma partición. Son resultados internos: el 24,8535 % de las filas de prueba coincidía exactamente con entrenamiento. En la partición por días, entrenar de lunes a miércoles y evaluar jueves y viernes redujo la sensibilidad de QRDQN al 50,12 %, con una FPR del 4,9585 %. Los intervalos bootstrap describen el remuestreo del test con el modelo fijo.
 
 ### 5. Evaluación de laboratorio
 
-La inferencia archivada de la campaña aplicó la MAIN a dos millones de flujos capturados en un laboratorio doméstico cerrado: obtuvo 0,98359 de sensibilidad y 0,77987 % de FPR. El operador generó y etiquetó el tráfico según la intención de cada actividad. Las decisiones se registraron offline y la validez externa es limitada. Una inferencia posterior tendrá su propia entrada, identificador y resultados.
+La evaluación de laboratorio aplicó el QRDQN principal a dos millones de flujos capturados en un laboratorio doméstico cerrado: obtuvo 0,98359 de sensibilidad y 0,77987 % de FPR. El operador generó y etiquetó el tráfico según la intención de cada actividad. Las decisiones se registraron offline y la validez externa es limitada. Una evaluación posterior con otros datos requerirá su propio protocolo y resultados.
 
 ### 6. Campaña final y cierre
 
-La campaña final incluye la partición completa por días, una escalera de tamaños, cinco semillas con presupuesto fijo, cuatro CSV retenidos, comparaciones emparejadas con Random Forest y controles auxiliares. Las cifras finales deben proceder de los artefactos completos y validados de la campaña. El sistema permite estudiar una decisión sensible al coste en condiciones reproducibles y observar cuánto cambia el rendimiento cuando aumenta la exigencia de la partición.
+El estudio reúne una sola evaluación experimental con varios análisis complementarios: partición aleatoria completa, partición por días, presupuestos de entrenamiento, sensibilidad a la semilla, cuatro capturas reservadas, comparaciones emparejadas con Random Forest y evaluación de laboratorio. La configuración de QRDQN se mantiene documentada para interpretar la política y sus costes. El sistema permite estudiar una decisión sensible al coste en condiciones reproducibles y observar cuánto cambia el rendimiento al cambiar la exigencia y el origen de los datos.
 
 ## Adaptar el tiempo disponible
 
-- **Un minuto.** Presenta la pregunta, el vector de flujo, la decisión sensible al coste y la diferencia entre evaluación aleatoria, por días y de laboratorio.
+- **Un minuto.** Presenta la pregunta, el vector de flujo, la decisión sensible al coste y la diferencia entre la partición aleatoria completa, la partición por días y la evaluación de laboratorio.
 - **Cinco minutos.** Añade la intuición de QRDQN, el motivo de `gamma = 0`, la comparación con Random Forest y los límites de la evaluación aleatoria y por días.
 - **Veinte minutos.** Amplía la explicación del escalado, los duplicados, los controles de la campaña y sus resultados por partición. Usa una figura de trazabilidad para recorrer desde la partición hasta el artefacto.
 
