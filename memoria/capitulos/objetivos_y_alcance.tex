@@ -205,7 +205,7 @@ RES-E4 & Un único algoritmo de RL (QRDQN) y una única línea base supervisada 
 \end{table}
 
 \section{Recursos}
-La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Anexo~\ref{cap:anexo-entorno} detalla el hardware y el software de la MAIN y de la ejecución histórica.
+La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Anexo~\ref{cap:anexo-entorno} detalla el hardware y el software de la ejecución principal de la campaña.
 
 \begin{table}[htbp]
 \centering
@@ -223,18 +223,15 @@ Entorno de desarrollo & Estación de trabajo & Código, pruebas, documentación 
 \addlinespace
 Software de entrenamiento & PyTorch 2.15.0 y CUDA 13.2 & Entrenamiento de la MAIN & Anexo~\ref{cap:anexo-entorno} \\
 Contratos de instalación & \texttt{pyproject.toml} y \texttt{uv.lock} & Reproducción local, plataforma experimental y pruebas & Manifiestos del repositorio \\
-Runtime histórico & Conservado en el Anexo~\ref{cap:anexo-entorno} & Procedencia de la evidencia previa a campaña & Artefacto histórico \\
-Construcción de la memoria & TeX Live 2026 en Ubuntu 24.04 (WSL) & Producción y revisión del PDF & Anexo~\ref{cap:anexo-entorno} \\
+Construcción de la memoria & TeX Live 2025 en Windows & Producción y revisión del PDF & Anexo~\ref{cap:anexo-entorno} \\
 \bottomrule
 \end{tabular}
 \caption[Recursos hardware y software del proyecto]{Recursos de desarrollo y entrenamiento. Las versiones de la MAIN proceden de su archivo de entorno.}
 \label{tab:recursos}
 \end{table}
 
-El entorno histórico y sus versiones se reportan únicamente como procedencia de la MAIN previa. No se trasladan a la descripción de la campaña final. El entorno local de esta revisión no se utiliza para producir evidencia científica ni para estimar tiempos de ejecución.
-
 \section{Planificación temporal}
-La Tabla~\ref{tab:hitos} recoge los hitos contractuales y las fases efectivas del proyecto, y la Figura~\ref{fig:gantt} las representa como diagrama de Gantt. Las fechas están ancladas a dos fuentes verificables: el calendario contractual del TFG (firma, reunión de inicio y entregas parciales) y la evidencia del propio repositorio (marcas temporales de los artefactos de ejecución y del historial de desarrollo). No se planifica hacia el futuro: el cronograma documenta lo efectivamente ocurrido.
+El proyecto comenzó con la firma del contrato y continuó durante el desarrollo, las pruebas y la redacción de este borrador. La Tabla~\ref{tab:hitos} y la Figura~\ref{fig:gantt} sitúan los hitos contractuales y técnicos a partir del calendario del TFG y de los registros del repositorio.
 
 \begin{table}[htbp]
 \centering
@@ -246,13 +243,13 @@ Hito o fase & Fecha(s) \\
 Firma del contrato & 11 de noviembre de 2025 \\
 Reunión de inicio & 18 de noviembre de 2025 \\
 Entregas parciales 1--5 & 15-dic-2025, 2-feb, 17-mar, 20-may y 15-jun de 2026 \\
-Desarrollo e implementación & 11 de diciembre de 2025 -- 9 de junio de 2026 \\
-Redacción de la memoria & 12 de diciembre de 2025 -- 6 de julio de 2026 \\
+Implementación inicial & 11 de diciembre de 2025 -- 9 de junio de 2026 \\
+Redacción y revisión de la memoria & 12 de diciembre de 2025 -- 29 de noviembre de 2026 \\
 Experimentos preliminares A/B/C & 12 -- 23 de febrero de 2026 \\
-Fase 2 histórica en laboratorio & 23 de febrero -- 10 de junio de 2026 \\
-Entrenamiento de la MAIN histórica & 9 de junio de 2026 \\
-Auditoría histórica de validación y línea base RF & 27 -- 28 de junio de 2026 \\
-Preparación de campaña final y revisión para supervisión & julio -- 1 de septiembre de 2026 \\
+Captura y pruebas de laboratorio & 23 de febrero -- 10 de junio de 2026 \\
+Prueba de entrenamiento de QRDQN & 9 de junio de 2026 \\
+Pruebas de validación y de Random Forest & 27 -- 28 de junio de 2026 \\
+Diseño experimental y revisión del borrador & julio -- 1 de septiembre de 2026 \\
 Ejecución de la campaña final y cierre de sus artefactos & 28 -- 29 de noviembre de 2026 \\
 \bottomrule
 \end{tabular}
@@ -263,6 +260,6 @@ Ejecución de la campaña final y cierre de sus artefactos & 28 -- 29 de noviemb
 \begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{\input{figuras/f1_gantt}}
-\caption[Diagrama de Gantt del proyecto]{Calendario del TFG desde la firma del contrato hasta la campaña de noviembre. La MAIN de junio pertenece al trabajo histórico. Fuente: elaboración propia a partir del calendario contractual y del repositorio.}
+\caption[Diagrama de Gantt del proyecto]{Calendario del TFG desde la firma del contrato hasta la campaña de noviembre. Fuente: elaboración propia a partir del calendario contractual y del repositorio.}
 \label{fig:gantt}
 \end{figure}
