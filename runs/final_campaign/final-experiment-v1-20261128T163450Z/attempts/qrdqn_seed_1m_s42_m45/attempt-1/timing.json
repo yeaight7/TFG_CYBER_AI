@@ -1,0 +1,22 @@
+{
+  "phases": {
+    "evaluation": {
+      "duration_seconds": 0.08399307599756867,
+      "throughput_per_second": 6740424.651388981,
+      "unit": "rows",
+      "units": 566149
+    },
+    "preprocessing": {
+      "duration_seconds": 4.934232994099148,
+      "throughput_per_second": 317404.75204007566,
+      "unit": "rows",
+      "units": 1566149
+    },
+    "training": {
+      "duration_seconds": 3298.1880828100257,
+      "throughput_per_second": 401.6750915160917,
+      "unit": "timesteps",
+      "units": 1324800
+    }
+  }
+}

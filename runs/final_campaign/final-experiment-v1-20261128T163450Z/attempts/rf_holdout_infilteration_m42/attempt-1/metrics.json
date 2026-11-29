@@ -1,0 +1,30 @@
+{
+  "accuracy": 0.9954158321841151,
+  "balanced_accuracy": 0.49777000755459755,
+  "block_rate": 0.004459428555588665,
+  "confusion_matrix": {
+    "fn": 36,
+    "fp": 1287,
+    "tn": 287279,
+    "tp": 0
+  },
+  "f1_attack": 0.0,
+  "f1_benign": 0.9977026503739488,
+  "fn": 36,
+  "fnr": 1.0,
+  "fp": 1287,
+  "fpr": 0.004459984890804876,
+  "mcc": -0.0007475475011535754,
+  "precision_attack": 0.0,
+  "precision_benign": 0.999874701982145,
+  "recall_attack": 0.0,
+  "recall_benign": 0.9955400151091951,
+  "specificity": 0.9955400151091951,
+  "support": {
+    "attack": 36,
+    "benign": 288566,
+    "n_test": 288602
+  },
+  "tn": 287279,
+  "tp": 0
+}

@@ -1,0 +1,239 @@
+[CICIDS2017] Cargando 8 archivos CSV desde /workspace/tfg-final-campaign/inputs/datasets/CICIDS2017
+Using cuda device
+Logging to runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -1.15e+04 |
+|    exploration_rate | 0.408     |
+| time/               |           |
+|    episodes         | 4         |
+|    fps              | 63298     |
+|    time_elapsed     | 0         |
+|    total_timesteps  | 40000     |
+-----------------------------------
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -7.02e+03 |
+|    exploration_rate | 0.02      |
+| time/               |           |
+|    episodes         | 8         |
+|    fps              | 1015      |
+|    time_elapsed     | 78        |
+|    total_timesteps  | 80000     |
+| train/              |           |
+|    learning_rate    | 5e-05     |
+|    loss             | 7.43      |
+|    n_updates        | 5980      |
+-----------------------------------
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -4.07e+03 |
+|    exploration_rate | 0.02      |
+| time/               |           |
+|    episodes         | 12        |
+|    fps              | 659       |
+|    time_elapsed     | 181       |
+|    total_timesteps  | 120000    |
+| train/              |           |
+|    learning_rate    | 5e-05     |
+|    loss             | 6.28      |
+|    n_updates        | 13980     |
+-----------------------------------
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -2.57e+03 |
+|    exploration_rate | 0.02      |
+| time/               |           |
+|    episodes         | 16        |
+|    fps              | 561       |
+|    time_elapsed     | 285       |
+|    total_timesteps  | 160000    |
+| train/              |           |
+|    learning_rate    | 5e-05     |
+|    loss             | 4.84      |
+|    n_updates        | 21980     |
+-----------------------------------
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -1.63e+03 |
+|    exploration_rate | 0.02      |
+| time/               |           |
+|    episodes         | 20        |
+|    fps              | 514       |
+|    time_elapsed     | 388       |
+|    total_timesteps  | 200000    |
+| train/              |           |
+|    learning_rate    | 5e-05     |
+|    loss             | 4.2       |
+|    n_updates        | 29980     |
+-----------------------------------
+-----------------------------------
+| rollout/            |           |
+|    ep_len_mean      | 1e+04     |
+|    ep_rew_mean      | -1.01e+03 |
+|    exploration_rate | 0.02      |
+| time/               |           |
+|    episodes         | 24        |
+|    fps              | 488       |
+|    time_elapsed     | 491       |
+|    total_timesteps  | 240000    |
+| train/              |           |
+|    learning_rate    | 5e-05     |
+|    loss             | 3.74      |
+|    n_updates        | 37980     |
+-----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | -558     |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 28       |
+|    fps              | 470      |
+|    time_elapsed     | 594      |
+|    total_timesteps  | 280000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 4.01     |
+|    n_updates        | 45980    |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | -213     |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 32       |
+|    fps              | 458      |
+|    time_elapsed     | 697      |
+|    total_timesteps  | 320000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 3.87     |
+|    n_updates        | 53980    |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | 54       |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 36       |
+|    fps              | 449      |
+|    time_elapsed     | 801      |
+|    total_timesteps  | 360000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 3.64     |
+|    n_updates        | 61980    |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | 269      |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 40       |
+|    fps              | 442      |
+|    time_elapsed     | 904      |
+|    total_timesteps  | 400000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 3.6      |
+|    n_updates        | 69980    |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | 456      |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 44       |
+|    fps              | 436      |
+|    time_elapsed     | 1007     |
+|    total_timesteps  | 440000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 3.19     |
+|    n_updates        | 77980    |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | 599      |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 48       |
+|    fps              | 432      |
+|    time_elapsed     | 1110     |
+|    total_timesteps  | 480000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 3.14     |
+|    n_updates        | 85980    |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | 726      |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 52       |
+|    fps              | 428      |
+|    time_elapsed     | 1214     |
+|    total_timesteps  | 520000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 3.28     |
+|    n_updates        | 93980    |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | 834      |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 56       |
+|    fps              | 425      |
+|    time_elapsed     | 1317     |
+|    total_timesteps  | 560000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 2.99     |
+|    n_updates        | 101980   |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | 931      |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 60       |
+|    fps              | 422      |
+|    time_elapsed     | 1420     |
+|    total_timesteps  | 600000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 3.65     |
+|    n_updates        | 109980   |
+----------------------------------
+----------------------------------
+| rollout/            |          |
+|    ep_len_mean      | 1e+04    |
+|    ep_rew_mean      | 1.02e+03 |
+|    exploration_rate | 0.02     |
+| time/               |          |
+|    episodes         | 64       |
+|    fps              | 420      |
+|    time_elapsed     | 1523     |
+|    total_timesteps  | 640000   |
+| train/              |          |
+|    learning_rate    | 5e-05    |
+|    loss             | 2.8      |
+|    n_updates        | 117980   |
+----------------------------------

@@ -1,0 +1,863 @@
+{
+  "campaign_id": "final-experiment-v1-20261128T163450Z",
+  "group": "targeted_holdouts",
+  "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+  "profile_id": "main-v1",
+  "rows": [
+    {
+      "artifact_dir": "attempts/qrdqn_holdout_webattacks_m42/attempt-1",
+      "attack_prevalence": 0.01279598041862813,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "logical_run_id": "qrdqn_holdout_webattacks_m42",
+      "manifest_sha256": "a4fa59148d24f7d649747cc348c8eb8b95301eeb72b879536093e7794ca9725c",
+      "metrics": {
+        "accuracy": 0.9794912130354648,
+        "balanced_accuracy": 0.4969991502418085,
+        "block_rate": 0.0077597642722139395,
+        "confusion_matrix": {
+          "fn": 2176,
+          "fp": 1318,
+          "tn": 166868,
+          "tp": 4
+        },
+        "f1_attack": 0.002284408909194746,
+        "f1_benign": 0.9896391187023693,
+        "fn": 2176,
+        "fnr": 0.998165137614679,
+        "fp": 1318,
+        "fpr": 0.007836561901704066,
+        "mcc": -0.007687441216102944,
+        "precision_attack": 0.0030257186081694403,
+        "precision_benign": 0.9871276117460542,
+        "recall_attack": 0.001834862385321101,
+        "recall_benign": 0.9921634380982959,
+        "reward_per_sample": -0.07929986030076423,
+        "reward_total": -13510.0,
+        "specificity": 0.9921634380982959,
+        "support": {
+          "attack": 2180,
+          "benign": 168186,
+          "n_test": 170366
+        },
+        "tn": 166868,
+        "tp": 4
+      },
+      "model_family": "qrdqn",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "profile_id": "main-v1",
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "exact-holdout",
+      "split_seed": 42,
+      "stage": "qrdqn_targeted_holdouts",
+      "support": {
+        "attack": 2180,
+        "benign": 168186,
+        "n_test": 170366
+      },
+      "test_set_sha256": "e601789eea5ee968e162b99df1622b2f778fac02ee38118d8627ce20655c9d7c",
+      "timesteps": 1000000,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.03235663799569011,
+            "throughput_per_second": 5265256.545587112,
+            "unit": "rows",
+            "units": 170366
+          },
+          "preprocessing": {
+            "duration_seconds": 7.688898733002134,
+            "throughput_per_second": 368159.7454067047,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 2457.524075126974,
+            "throughput_per_second": 406.91361281916744,
+            "unit": "timesteps",
+            "units": 1000000
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 2660377,
+      "train_set_sha256": "d2a396e86ab59c6c40ba182883945159fca997d9c88251f681dc35dfaa416815",
+      "y_test_sha256": "3c2f51f38aea1a134cc5d5e0e01e74a4c55180d2dd684bf99d2357c537697389",
+      "y_train_sha256": "185d83662ca16fb1438b3bdfa592d154b74fceca9a3cd08f5410e248c1508d6b"
+    },
+    {
+      "artifact_dir": "attempts/qrdqn_holdout_infilteration_m42/attempt-1",
+      "attack_prevalence": 0.00012473926029618645,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "logical_run_id": "qrdqn_holdout_infilteration_m42",
+      "manifest_sha256": "b199042e5384508ec3391fc072041c530681a694ae0d675d11ff875baa9fae43",
+      "metrics": {
+        "accuracy": 0.8230989390232916,
+        "balanced_accuracy": 0.4254879684755346,
+        "block_rate": 0.17678325167531755,
+        "confusion_matrix": {
+          "fn": 35,
+          "fp": 51019,
+          "tn": 237547,
+          "tp": 1
+        },
+        "f1_attack": 3.917267314321529e-05,
+        "f1_benign": 0.9029664657092681,
+        "fn": 35,
+        "fnr": 0.9722222222222222,
+        "fp": 51019,
+        "fpr": 0.17680184082670863,
+        "mcc": -0.0043626787651704375,
+        "precision_attack": 1.960015680125441e-05,
+        "precision_benign": 0.9998526824422725,
+        "recall_attack": 0.027777777777777776,
+        "recall_benign": 0.8231981591732914,
+        "reward_per_sample": -0.35416074732676833,
+        "reward_total": -102211.5,
+        "specificity": 0.8231981591732914,
+        "support": {
+          "attack": 36,
+          "benign": 288566,
+          "n_test": 288602
+        },
+        "tn": 237547,
+        "tp": 1
+      },
+      "model_family": "qrdqn",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "profile_id": "main-v1",
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "exact-holdout",
+      "split_seed": 42,
+      "stage": "qrdqn_targeted_holdouts",
+      "support": {
+        "attack": 36,
+        "benign": 288566,
+        "n_test": 288602
+      },
+      "test_set_sha256": "9f8433f17f0a8d719b3395d025f955b917cd046d99dbb5d2f581591d708a92ff",
+      "timesteps": 1000000,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.04654540808405727,
+            "throughput_per_second": 6200439.782992298,
+            "unit": "rows",
+            "units": 288602
+          },
+          "preprocessing": {
+            "duration_seconds": 7.577365986071527,
+            "throughput_per_second": 373578.76143284905,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 2456.0762870869366,
+            "throughput_per_second": 407.1534769736586,
+            "unit": "timesteps",
+            "units": 1000000
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 2542141,
+      "train_set_sha256": "d1f6a6df138b0dfda57567d0182ea6163ff2c58f5e63f5c4bb59da4b53e8c9a6",
+      "y_test_sha256": "10744f118cf3df5bff53932d93230753c23564cc708700ac525a2495031558a9",
+      "y_train_sha256": "5b18d149d957c5d2bc2d193390649f7e340f16ec3d9b622747fb739f0fea37c1"
+    },
+    {
+      "artifact_dir": "attempts/qrdqn_holdout_portscan_m42/attempt-1",
+      "attack_prevalence": 0.5547933967961406,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "logical_run_id": "qrdqn_holdout_portscan_m42",
+      "manifest_sha256": "0961ef33c61fe137100cb47409aebca924799f44ef6559a70486f282c5bd7f5c",
+      "metrics": {
+        "accuracy": 0.44039976681432763,
+        "balanced_accuracy": 0.4944923773608183,
+        "block_rate": 0.005791242970394496,
+        "confusion_matrix": {
+          "fn": 158789,
+          "fp": 1518,
+          "tn": 126019,
+          "tp": 141
+        },
+        "f1_attack": 0.0017560355939696991,
+        "f1_benign": 0.6112308867574483,
+        "fn": 158789,
+        "fnr": 0.999112816963443,
+        "fp": 1518,
+        "fpr": 0.011902428314920376,
+        "mcc": -0.07214660964137366,
+        "precision_attack": 0.08499095840867993,
+        "precision_benign": 0.44247001488722226,
+        "recall_attack": 0.0008871830365569747,
+        "recall_benign": 0.9880975716850796,
+        "reward_per_sample": -2.7813657419528255,
+        "reward_total": -796769.5,
+        "specificity": 0.9880975716850796,
+        "support": {
+          "attack": 158930,
+          "benign": 127537,
+          "n_test": 286467
+        },
+        "tn": 126019,
+        "tp": 141
+      },
+      "model_family": "qrdqn",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "profile_id": "main-v1",
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "exact-holdout",
+      "split_seed": 42,
+      "stage": "qrdqn_targeted_holdouts",
+      "support": {
+        "attack": 158930,
+        "benign": 127537,
+        "n_test": 286467
+      },
+      "test_set_sha256": "62cb445b05158b0805eb3457033c3047e1e5c2a783bb6484497d4f4613be2958",
+      "timesteps": 1000000,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.05503204802516848,
+            "throughput_per_second": 5205457.733809698,
+            "unit": "rows",
+            "units": 286467
+          },
+          "preprocessing": {
+            "duration_seconds": 7.581332701956853,
+            "throughput_per_second": 373383.2970117963,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 2460.8092353439424,
+            "throughput_per_second": 406.3703864717624,
+            "unit": "timesteps",
+            "units": 1000000
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 2544276,
+      "train_set_sha256": "c62116af9aceda5c495404b4c25bb2d5e99419f2bf7bab5d1f8542f0870b4188",
+      "y_test_sha256": "36e6552aa6958646d97afe514dfc60683efe21560f9da24fbb12be49d31352c8",
+      "y_train_sha256": "6e864965f4e35655b3ca982f85f9acb793c69762a6b2c1e17bdfc2272030bc68"
+    },
+    {
+      "artifact_dir": "attempts/qrdqn_holdout_ddos_m42/attempt-1",
+      "attack_prevalence": 0.5671310549513832,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "logical_run_id": "qrdqn_holdout_ddos_m42",
+      "manifest_sha256": "17f6650b566948988d01016faa2bce7d7b243bb98ade16b594847cd229fe2219",
+      "metrics": {
+        "accuracy": 0.7907727745907993,
+        "balanced_accuracy": 0.8149550446677172,
+        "block_rate": 0.3621741345323263,
+        "confusion_matrix": {
+          "fn": 46750,
+          "fp": 482,
+          "tn": 97236,
+          "tp": 81277
+        },
+        "f1_attack": 0.7748562821160612,
+        "f1_benign": 0.8045874292523086,
+        "fn": 46750,
+        "fnr": 0.3651573496215642,
+        "fp": 482,
+        "fpr": 0.004932561043001289,
+        "mcc": 0.6493647576971319,
+        "precision_attack": 0.994104624567326,
+        "precision_benign": 0.6753156556887475,
+        "recall_attack": 0.6348426503784358,
+        "recall_benign": 0.9950674389569987,
+        "reward_per_sample": -0.49967219650490596,
+        "reward_total": -112798.5,
+        "specificity": 0.9950674389569987,
+        "support": {
+          "attack": 128027,
+          "benign": 97718,
+          "n_test": 225745
+        },
+        "tn": 97236,
+        "tp": 81277
+      },
+      "model_family": "qrdqn",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "profile_id": "main-v1",
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "exact-holdout",
+      "split_seed": 42,
+      "stage": "qrdqn_targeted_holdouts",
+      "support": {
+        "attack": 128027,
+        "benign": 97718,
+        "n_test": 225745
+      },
+      "test_set_sha256": "1ecda984732269bed6f2e980b71198ab90dedc3a0b90f3efc0834f636c0e216b",
+      "timesteps": 1000000,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.03933178901206702,
+            "throughput_per_second": 5739505.0077875,
+            "unit": "rows",
+            "units": 225745
+          },
+          "preprocessing": {
+            "duration_seconds": 7.7169812839711085,
+            "throughput_per_second": 366819.99033478514,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 2457.834546918981,
+            "throughput_per_second": 406.8622118008514,
+            "unit": "timesteps",
+            "units": 1000000
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 2604998,
+      "train_set_sha256": "c35efb19eb44760c3e742a116009c9a2e1418254dec4d591440ee1b5ad739a11",
+      "y_test_sha256": "25027e3cb9554e0132d43cf1749f4c7801c35ddb28aa9beb7b879762c60d2d05",
+      "y_train_sha256": "e954ff23d3e0d86a9e1b470cd9ae30f932be6c15ffdfec8f2cac59aeb9c817de"
+    },
+    {
+      "artifact_dir": "attempts/rf_holdout_webattacks_m42/attempt-1",
+      "attack_prevalence": 0.01279598041862813,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "logical_run_id": "rf_holdout_webattacks_m42",
+      "manifest_sha256": "35b09b5e15fe7115a767e834b0ed6296a603fa12aa6b3af6d22f6009d68a1353",
+      "metrics": {
+        "accuracy": 0.9960614207060094,
+        "balanced_accuracy": 0.8730407204256274,
+        "block_rate": 0.01025439348226759,
+        "confusion_matrix": {
+          "fn": 552,
+          "fp": 119,
+          "tn": 168067,
+          "tp": 1628
+        },
+        "f1_attack": 0.8291316526610645,
+        "f1_benign": 0.9980077492911329,
+        "fn": 552,
+        "fnr": 0.25321100917431194,
+        "fp": 119,
+        "fpr": 0.0007075499744330681,
+        "mcc": 0.8323571171183929,
+        "precision_attack": 0.9318832283915284,
+        "precision_benign": 0.996726347564628,
+        "recall_attack": 0.7467889908256881,
+        "recall_benign": 0.9992924500255669,
+        "specificity": 0.9992924500255669,
+        "support": {
+          "attack": 2180,
+          "benign": 168186,
+          "n_test": 170366
+        },
+        "tn": 168067,
+        "tp": 1628
+      },
+      "model_family": "random_forest",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": null,
+      "profile_id": null,
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "exact-holdout",
+      "split_seed": 42,
+      "stage": "random_forest",
+      "support": {
+        "attack": 2180,
+        "benign": 168186,
+        "n_test": 170366
+      },
+      "test_set_sha256": "e601789eea5ee968e162b99df1622b2f778fac02ee38118d8627ce20655c9d7c",
+      "timesteps": null,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.10308502207044512,
+            "throughput_per_second": 1652674.6231239794,
+            "unit": "rows",
+            "units": 170366
+          },
+          "preprocessing": {
+            "duration_seconds": 5.2668918499257416,
+            "throughput_per_second": 537459.8682978294,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 32.0728834659094,
+            "throughput_per_second": 82947.85851816979,
+            "unit": "rows",
+            "units": 2660377
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 2660377,
+      "train_set_sha256": "d2a396e86ab59c6c40ba182883945159fca997d9c88251f681dc35dfaa416815",
+      "y_test_sha256": "3c2f51f38aea1a134cc5d5e0e01e74a4c55180d2dd684bf99d2357c537697389",
+      "y_train_sha256": "185d83662ca16fb1438b3bdfa592d154b74fceca9a3cd08f5410e248c1508d6b"
+    },
+    {
+      "artifact_dir": "attempts/rf_holdout_infilteration_m42/attempt-1",
+      "attack_prevalence": 0.00012473926029618645,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "logical_run_id": "rf_holdout_infilteration_m42",
+      "manifest_sha256": "7f8ebe3456c9231d532e8d9c6129610be3c5bebfaf072f7a245c0774e3d05102",
+      "metrics": {
+        "accuracy": 0.9954158321841151,
+        "balanced_accuracy": 0.49777000755459755,
+        "block_rate": 0.004459428555588665,
+        "confusion_matrix": {
+          "fn": 36,
+          "fp": 1287,
+          "tn": 287279,
+          "tp": 0
+        },
+        "f1_attack": 0.0,
+        "f1_benign": 0.9977026503739488,
+        "fn": 36,
+        "fnr": 1.0,
+        "fp": 1287,
+        "fpr": 0.004459984890804876,
+        "mcc": -0.0007475475011535754,
+        "precision_attack": 0.0,
+        "precision_benign": 0.999874701982145,
+        "recall_attack": 0.0,
+        "recall_benign": 0.9955400151091951,
+        "specificity": 0.9955400151091951,
+        "support": {
+          "attack": 36,
+          "benign": 288566,
+          "n_test": 288602
+        },
+        "tn": 287279,
+        "tp": 0
+      },
+      "model_family": "random_forest",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": null,
+      "profile_id": null,
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "exact-holdout",
+      "split_seed": 42,
+      "stage": "random_forest",
+      "support": {
+        "attack": 36,
+        "benign": 288566,
+        "n_test": 288602
+      },
+      "test_set_sha256": "9f8433f17f0a8d719b3395d025f955b917cd046d99dbb5d2f581591d708a92ff",
+      "timesteps": null,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.16133048303890973,
+            "throughput_per_second": 1788886.9763713216,
+            "unit": "rows",
+            "units": 288602
+          },
+          "preprocessing": {
+            "duration_seconds": 5.276073936955072,
+            "throughput_per_second": 536524.5130802088,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 29.562980109010823,
+            "throughput_per_second": 85990.68803706813,
+            "unit": "rows",
+            "units": 2542141
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 2542141,
+      "train_set_sha256": "d1f6a6df138b0dfda57567d0182ea6163ff2c58f5e63f5c4bb59da4b53e8c9a6",
+      "y_test_sha256": "10744f118cf3df5bff53932d93230753c23564cc708700ac525a2495031558a9",
+      "y_train_sha256": "5b18d149d957c5d2bc2d193390649f7e340f16ec3d9b622747fb739f0fea37c1"
+    },
+    {
+      "artifact_dir": "attempts/rf_holdout_portscan_m42/attempt-1",
+      "attack_prevalence": 0.5547933967961406,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "logical_run_id": "rf_holdout_portscan_m42",
+      "manifest_sha256": "59cb994b49b3f4832adab9ef32856be162c4710c07b2fc6e04b87da7e879f74a",
+      "metrics": {
+        "accuracy": 0.44307023147517866,
+        "balanced_accuracy": 0.49748453749897764,
+        "block_rate": 0.0031836127721517663,
+        "confusion_matrix": {
+          "fn": 158780,
+          "fp": 762,
+          "tn": 126775,
+          "tp": 150
+        },
+        "f1_attack": 0.0018768533927253162,
+        "f1_benign": 0.6137857910586504,
+        "fn": 158780,
+        "fnr": 0.9990561882589819,
+        "fp": 762,
+        "fpr": 0.0059747367430627975,
+        "mcc": -0.044384014344176645,
+        "precision_attack": 0.16447368421052633,
+        "precision_benign": 0.44396000770429517,
+        "recall_attack": 0.0009438117410180582,
+        "recall_benign": 0.9940252632569372,
+        "specificity": 0.9940252632569372,
+        "support": {
+          "attack": 158930,
+          "benign": 127537,
+          "n_test": 286467
+        },
+        "tn": 126775,
+        "tp": 150
+      },
+      "model_family": "random_forest",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": null,
+      "profile_id": null,
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "exact-holdout",
+      "split_seed": 42,
+      "stage": "random_forest",
+      "support": {
+        "attack": 158930,
+        "benign": 127537,
+        "n_test": 286467
+      },
+      "test_set_sha256": "62cb445b05158b0805eb3457033c3047e1e5c2a783bb6484497d4f4613be2958",
+      "timesteps": null,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.15085145202465355,
+            "throughput_per_second": 1899000.6138832716,
+            "unit": "rows",
+            "units": 286467
+          },
+          "preprocessing": {
+            "duration_seconds": 5.276738626998849,
+            "throughput_per_second": 536456.929194158,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 29.31033050105907,
+            "throughput_per_second": 86804.75301730452,
+            "unit": "rows",
+            "units": 2544276
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 2544276,
+      "train_set_sha256": "c62116af9aceda5c495404b4c25bb2d5e99419f2bf7bab5d1f8542f0870b4188",
+      "y_test_sha256": "36e6552aa6958646d97afe514dfc60683efe21560f9da24fbb12be49d31352c8",
+      "y_train_sha256": "6e864965f4e35655b3ca982f85f9acb793c69762a6b2c1e17bdfc2272030bc68"
+    },
+    {
+      "artifact_dir": "attempts/rf_holdout_ddos_m42/attempt-1",
+      "attack_prevalence": 0.5671310549513832,
+      "campaign_id": "final-experiment-v1-20261128T163450Z",
+      "campaign_profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+      "campaign_profile_id": "main-v1",
+      "classification": "primary_model_training",
+      "holdout_csv": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "logical_run_id": "rf_holdout_ddos_m42",
+      "manifest_sha256": "1ba9fe2baeb3885d114aa1a93143590b54d48179b42a6361bc9580917d2fd2ce",
+      "metrics": {
+        "accuracy": 0.7920574099094111,
+        "balanced_accuracy": 0.8164158909632745,
+        "block_rate": 0.36105783073822234,
+        "confusion_matrix": {
+          "fn": 46731,
+          "fp": 211,
+          "tn": 97507,
+          "tp": 81296
+        },
+        "f1_attack": 0.7759695323909246,
+        "f1_benign": 0.8059895187554762,
+        "fn": 46731,
+        "fnr": 0.3650089434259961,
+        "fp": 211,
+        "fpr": 0.0021592746474549214,
+        "mcc": 0.6528133861991091,
+        "precision_attack": 0.9974112652900978,
+        "precision_benign": 0.6760146424659244,
+        "recall_attack": 0.6349910565740039,
+        "recall_benign": 0.9978407253525451,
+        "specificity": 0.9978407253525451,
+        "support": {
+          "attack": 128027,
+          "benign": 97718,
+          "n_test": 225745
+        },
+        "tn": 97507,
+        "tp": 81296
+      },
+      "model_family": "random_forest",
+      "model_seed": 42,
+      "physical_run_id": "attempt-1",
+      "profile_hash": null,
+      "profile_id": null,
+      "reuse_of": null,
+      "source_logical_run_id": null,
+      "split_mode": "exact-holdout",
+      "split_seed": 42,
+      "stage": "random_forest",
+      "support": {
+        "attack": 128027,
+        "benign": 97718,
+        "n_test": 225745
+      },
+      "test_set_sha256": "1ecda984732269bed6f2e980b71198ab90dedc3a0b90f3efc0834f636c0e216b",
+      "timesteps": null,
+      "timings": {
+        "phases": {
+          "evaluation": {
+            "duration_seconds": 0.1265505909686908,
+            "throughput_per_second": 1783832.0490802792,
+            "unit": "rows",
+            "units": 225745
+          },
+          "preprocessing": {
+            "duration_seconds": 5.229357681935653,
+            "throughput_per_second": 541317.5330841391,
+            "unit": "rows",
+            "units": 2830743
+          },
+          "training": {
+            "duration_seconds": 29.81881493201945,
+            "throughput_per_second": 87360.88291700528,
+            "unit": "rows",
+            "units": 2604998
+          }
+        }
+      },
+      "train_max_rows": null,
+      "train_rows": 2604998,
+      "train_set_sha256": "c35efb19eb44760c3e742a116009c9a2e1418254dec4d591440ee1b5ad739a11",
+      "y_test_sha256": "25027e3cb9554e0132d43cf1749f4c7801c35ddb28aa9beb7b879762c60d2d05",
+      "y_train_sha256": "e954ff23d3e0d86a9e1b470cd9ae30f932be6c15ffdfec8f2cac59aeb9c817de"
+    }
+  ],
+  "schema_version": "1.0",
+  "summaries": {
+    "qrdqn": {
+      "macro": {
+        "accuracy": {
+          "n_defined": 4,
+          "value": 0.7584406733659709
+        },
+        "balanced_accuracy": {
+          "n_defined": 4,
+          "value": 0.5579836351864697
+        },
+        "block_rate": {
+          "n_defined": 4,
+          "value": 0.13812709836256307
+        },
+        "f1_attack": {
+          "n_defined": 4,
+          "value": 0.1947339748230922
+        },
+        "f1_benign": {
+          "n_defined": 4,
+          "value": 0.8271059751053486
+        },
+        "fnr": {
+          "n_defined": 4,
+          "value": 0.8336643816054771
+        },
+        "fpr": {
+          "n_defined": 4,
+          "value": 0.05036834802158359
+        },
+        "mcc": {
+          "n_defined": 4,
+          "value": 0.1412920070186212
+        },
+        "precision_attack": {
+          "n_defined": 4,
+          "value": 0.27053522543524416
+        },
+        "precision_benign": {
+          "n_defined": 4,
+          "value": 0.7761914911910741
+        },
+        "recall_attack": {
+          "n_defined": 4,
+          "value": 0.1663356183945229
+        },
+        "recall_benign": {
+          "n_defined": 4,
+          "value": 0.9496316519784164
+        },
+        "specificity": {
+          "n_defined": 4,
+          "value": 0.9496316519784164
+        }
+      },
+      "n_folds": 4,
+      "pooled": {
+        "accuracy": 0.7301355052616405,
+        "balanced_accuracy": 0.6009498641057152,
+        "block_rate": 0.13978871064066392,
+        "f1_attack": 0.38322747350758823,
+        "f1_benign": 0.8272819713897275,
+        "fn": 207750,
+        "fnr": 0.7184280690105923,
+        "fp": 54337,
+        "fpr": 0.07967220277797735,
+        "mcc": 0.2662383861089113,
+        "precision_attack": 0.5997569239835003,
+        "precision_benign": 0.7513226879892748,
+        "recall_attack": 0.28157193098940775,
+        "recall_benign": 0.9203277972220226,
+        "specificity": 0.9203277972220226,
+        "tn": 627670,
+        "tp": 81423
+      },
+      "pooled_confusion_matrix": {
+        "fn": 207750,
+        "fp": 54337,
+        "tn": 627670,
+        "tp": 81423
+      }
+    },
+    "random_forest": {
+      "macro": {
+        "accuracy": {
+          "n_defined": 4,
+          "value": 0.8066512235686786
+        },
+        "balanced_accuracy": {
+          "n_defined": 4,
+          "value": 0.6711777891106193
+        },
+        "block_rate": {
+          "n_defined": 4,
+          "value": 0.09473881638705758
+        },
+        "f1_attack": {
+          "n_defined": 4,
+          "value": 0.4017445096111786
+        },
+        "f1_benign": {
+          "n_defined": 4,
+          "value": 0.853871427369802
+        },
+        "fnr": {
+          "n_defined": 4,
+          "value": 0.6543190352148225
+        },
+        "fpr": {
+          "n_defined": 4,
+          "value": 0.003325386563938916
+        },
+        "mcc": {
+          "n_defined": 4,
+          "value": 0.3600097353680429
+        },
+        "precision_attack": {
+          "n_defined": 4,
+          "value": 0.5234420444730381
+        },
+        "precision_benign": {
+          "n_defined": 4,
+          "value": 0.7791439249292481
+        },
+        "recall_attack": {
+          "n_defined": 4,
+          "value": 0.3456809647851775
+        },
+        "recall_benign": {
+          "n_defined": 4,
+          "value": 0.9966746134360611
+        },
+        "specificity": {
+          "n_defined": 4,
+          "value": 0.9966746134360611
+        }
+      },
+      "n_folds": 4,
+      "pooled": {
+        "accuracy": 0.7853353652258078,
+        "balanced_accuracy": 0.64189654101854,
+        "block_rate": 0.08798883832039375,
+        "f1_attack": 0.44350365431123306,
+        "f1_benign": 0.8670195326503093,
+        "fn": 206099,
+        "fnr": 0.7127186839711868,
+        "fp": 2379,
+        "fpr": 0.0034882339917332228,
+        "mcc": 0.45810126606012624,
+        "precision_attack": 0.9721601348109488,
+        "precision_benign": 0.7673109208593618,
+        "recall_attack": 0.2872813160288132,
+        "recall_benign": 0.9965117660082667,
+        "specificity": 0.9965117660082667,
+        "tn": 679628,
+        "tp": 83074
+      },
+      "pooled_confusion_matrix": {
+        "fn": 206099,
+        "fp": 2379,
+        "tn": 679628,
+        "tp": 83074
+      }
+    }
+  }
+}

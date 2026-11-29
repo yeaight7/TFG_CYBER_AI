@@ -1,0 +1,20 @@
+{
+  "keep": 2,
+  "removed": [],
+  "retained": [
+    {
+      "filename": "attempt-1_500000_steps.zip",
+      "mtime_ns": 1795920238000000000,
+      "sha256": "f5e6a8fe7bcf510d7803995c17042c8b7131ac42474acea5ecd3724ebd8ac4d7",
+      "size_bytes": 31015390
+    },
+    {
+      "filename": "attempt-1_1000000_steps.zip",
+      "mtime_ns": 1795921532000000000,
+      "sha256": "b92ff7b0b3336a038cd1068eba41e2336cde0b1ff3335d2f2986e98185786387",
+      "size_bytes": 31017457
+    }
+  ],
+  "status": "completed",
+  "updated_at": "2026-11-29T03:19:33.850112+00:00"
+}

@@ -1,0 +1,74 @@
+{
+  "boot_seed": 12345,
+  "bootstrap": "stratified",
+  "ci_level": 0.95,
+  "confusion_counts": {
+    "fn": 358,
+    "fp": 3525,
+    "tn": 451095,
+    "tp": 111171
+  },
+  "metrics_ci": {
+    "accuracy": {
+      "boot_mean": 0.993142,
+      "boot_std": 0.000109,
+      "ci95_high": 0.993355,
+      "ci95_low": 0.992928,
+      "point": 0.993141
+    },
+    "balanced_accuracy": {
+      "boot_mean": 0.994519,
+      "boot_std": 0.000107,
+      "ci95_high": 0.99473,
+      "ci95_low": 0.994306,
+      "point": 0.994518
+    },
+    "f1_attack": {
+      "boot_mean": 0.982837,
+      "boot_std": 0.00027,
+      "ci95_high": 0.983366,
+      "ci95_low": 0.98231,
+      "point": 0.982836
+    },
+    "fnr": {
+      "boot_mean": 0.003209,
+      "boot_std": 0.000171,
+      "ci95_high": 0.003551,
+      "ci95_low": 0.002878,
+      "point": 0.00321
+    },
+    "fpr": {
+      "boot_mean": 0.007753,
+      "boot_std": 0.00013,
+      "ci95_high": 0.008009,
+      "ci95_low": 0.007503,
+      "point": 0.007754
+    },
+    "mcc": {
+      "boot_mean": 0.978703,
+      "boot_std": 0.000334,
+      "ci95_high": 0.979358,
+      "ci95_low": 0.978052,
+      "point": 0.978701
+    },
+    "precision_attack": {
+      "boot_mean": 0.969269,
+      "boot_std": 0.000499,
+      "ci95_high": 0.970232,
+      "ci95_low": 0.968282,
+      "point": 0.969267
+    },
+    "recall_attack": {
+      "boot_mean": 0.996791,
+      "boot_std": 0.000171,
+      "ci95_high": 0.997122,
+      "ci95_low": 0.996449,
+      "point": 0.99679
+    }
+  },
+  "n_boot": 10000,
+  "n_test": 566149,
+  "source_manifest_sha256": "d837fb23f73c765f42048104411b030d60edd619f327dbf0aaeb45f5da32f728",
+  "source_predictions_sha256": "e125cc4cf17f26c34e2fc2e35a087f96a7e761aabacb615e591f6909226b7108",
+  "source_run_id": "attempt-1"
+}

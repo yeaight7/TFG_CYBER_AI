@@ -1,0 +1,9 @@
+{
+  "bootstrap_seed": 12345,
+  "job_type": "fresh_main_bootstrap_ci",
+  "n_resamples": 10000,
+  "source_manifest_sha256": "d837fb23f73c765f42048104411b030d60edd619f327dbf0aaeb45f5da32f728",
+  "source_predictions_sha256": "e125cc4cf17f26c34e2fc2e35a087f96a7e761aabacb615e591f6909226b7108",
+  "source_run_id": "attempt-1",
+  "stratified": true
+}

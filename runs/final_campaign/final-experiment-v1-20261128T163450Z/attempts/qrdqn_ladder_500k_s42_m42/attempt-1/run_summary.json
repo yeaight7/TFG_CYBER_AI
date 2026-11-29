@@ -1,0 +1,629 @@
+{
+  "artifact_paths": {
+    "config": "config.json",
+    "environment": "environment.json",
+    "feature_names": "feature_names.json",
+    "metrics": "metrics.json",
+    "model": "model.zip",
+    "monitoring": "monitoring.json",
+    "predictions": "predictions.npz",
+    "run_summary": "run_summary.json",
+    "scaler": "scaler.joblib",
+    "stderr": "stderr.log",
+    "stdout": "stdout.log",
+    "system_metrics": "system_metrics.csv",
+    "tensorboard": "tensorboard",
+    "tensorboard_scalars": "tensorboard_scalars",
+    "timing": "timing.json",
+    "train_percentiles": "train_percentiles.npz"
+  },
+  "device_selected": "cuda",
+  "hardware": {
+    "cgroup": {
+      "cpu": {
+        "limit_cpus": 31.13,
+        "period_us": 100000,
+        "quota_us": 3113000
+      },
+      "memory": {
+        "current_bytes": 14354116608,
+        "limit_bytes": 124999999488
+      },
+      "version": 2
+    },
+    "cpu": {
+      "architecture": "x86_64",
+      "frequency": {
+        "current_mhz": 1920.6388242187497,
+        "max_mhz": 3300.0,
+        "min_mhz": 1500.0
+      },
+      "logical_cpus": 256,
+      "model": "AMD EPYC 9575F 64-Core Processor",
+      "physical_cores": 128,
+      "process_available_cpus": 256,
+      "sockets": 2,
+      "vendor": "AuthenticAMD"
+    },
+    "errors": [],
+    "gpus": [
+      {
+        "driver_version": "595.112.07",
+        "index": 0,
+        "memory_total_bytes": 102641958912,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+        "pci_bus_id": "00000000:61:00.0",
+        "power_limit_watts": 600.0,
+        "uuid": "GPU-f52d3e1a-b51b-ee92-35e7-2e8ed26f308c"
+      }
+    ],
+    "memory": {
+      "available_bytes": 957920161792,
+      "buffers_bytes": 354775040,
+      "cached_bytes": 619345166336,
+      "free_bytes": 346175852544,
+      "percent": 11.4,
+      "total_bytes": 1081643065344,
+      "used_bytes": 123722903552
+    },
+    "nvidia_smi": {
+      "available": true,
+      "gpu_count": 1,
+      "gpus": [
+        {
+          "driver_version": "595.112.07",
+          "index": 0,
+          "memory_total_bytes": 102641958912,
+          "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+          "pci_bus_id": "00000000:61:00.0",
+          "power_limit_watts": 600.0,
+          "uuid": "GPU-f52d3e1a-b51b-ee92-35e7-2e8ed26f308c"
+        }
+      ],
+      "status": "available"
+    },
+    "runtime": {
+      "container": true,
+      "hostname": "6c97595e5140",
+      "machine": "x86_64",
+      "release": "6.8.0-149-generic",
+      "system": "Linux",
+      "version": "#149-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:21:10 UTC 2026",
+      "wsl": false
+    },
+    "schema_version": "1.0",
+    "status": "completed",
+    "storage": {
+      "cache": {
+        "free_bytes": 247181760069632,
+        "measured_path": "/workspace/tfg-final-campaign/cicids2017-cache",
+        "requested_path": "/workspace/tfg-final-campaign/cicids2017-cache",
+        "total_bytes": 1032696205934592,
+        "used_bytes": 785514445864960
+      },
+      "dataset": {
+        "free_bytes": 247181760069632,
+        "measured_path": "/workspace/tfg-final-campaign/inputs/datasets/CICIDS2017",
+        "requested_path": "/workspace/tfg-final-campaign/inputs/datasets/CICIDS2017",
+        "total_bytes": 1032696205934592,
+        "used_bytes": 785514445864960
+      },
+      "repository": {
+        "free_bytes": 247181760069632,
+        "measured_path": "/workspace/tfg-final-campaign/repo",
+        "requested_path": "/workspace/tfg-final-campaign/repo",
+        "total_bytes": 1032696205934592,
+        "used_bytes": 785514445864960
+      },
+      "run_artifacts": {
+        "free_bytes": 247181760069632,
+        "measured_path": "/workspace/tfg-final-campaign/repo/runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1",
+        "requested_path": "/workspace/tfg-final-campaign/repo/runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1",
+        "total_bytes": 1032696205934592,
+        "used_bytes": 785514445864960
+      }
+    },
+    "swap": {
+      "free_bytes": 0,
+      "percent": 0.0,
+      "total_bytes": 0,
+      "used_bytes": 0
+    },
+    "torch_cuda_devices": [
+      {
+        "compute_capability": [
+          12,
+          0
+        ],
+        "index": 0,
+        "multiprocessor_count": 188,
+        "name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+        "total_memory_bytes": 101973491712
+      }
+    ]
+  },
+  "metrics": {
+    "accuracy": 0.9895451550740176,
+    "balanced_accuracy": 0.9877317581895069,
+    "block_rate": 0.20143813731014273,
+    "confusion_matrix": {
+      "fn": 1702,
+      "fp": 4217,
+      "tn": 450403,
+      "tp": 109827
+    },
+    "f1_attack": 0.9737601574656541,
+    "f1_benign": 0.9934721111693181,
+    "fn": 1702,
+    "fnr": 0.01526060486510235,
+    "fp": 4217,
+    "fpr": 0.009275878755884035,
+    "mcc": 0.9673270402200829,
+    "precision_attack": 0.9630230437375048,
+    "precision_benign": 0.9962353877970825,
+    "recall_attack": 0.9847393951348976,
+    "recall_benign": 0.990724121244116,
+    "reward_per_sample": 0.2610558351246757,
+    "reward_total": 147796.5,
+    "specificity": 0.990724121244116,
+    "support": {
+      "attack": 111529,
+      "benign": 454620,
+      "n_test": 566149
+    },
+    "tn": 450403,
+    "tp": 109827
+  },
+  "monitoring": {
+    "errors": [],
+    "field_coverage": {
+      "gpu_fan_speed_percent": 54,
+      "gpu_memory_clock_mhz": 54,
+      "gpu_memory_free_bytes": 54,
+      "gpu_memory_total_bytes": 54,
+      "gpu_memory_used_bytes": 54,
+      "gpu_memory_utilization_percent": 54,
+      "gpu_performance_state": 54,
+      "gpu_power_limit_watts": 54,
+      "gpu_power_watts": 54,
+      "gpu_sm_clock_mhz": 54,
+      "gpu_temperature_c": 54,
+      "gpu_utilization_percent": 54,
+      "process_cpu_percent": 54,
+      "process_read_bytes": 54,
+      "process_rss_bytes": 54,
+      "process_threads": 54,
+      "process_vms_bytes": 54,
+      "process_write_bytes": 54,
+      "system_cpu_frequency_mhz": 54,
+      "system_cpu_percent": 54,
+      "system_disk_read_bytes": 54,
+      "system_disk_write_bytes": 54,
+      "system_load_15m": 54,
+      "system_load_1m": 54,
+      "system_load_5m": 54,
+      "system_ram_available_bytes": 54,
+      "system_ram_free_bytes": 54,
+      "system_ram_percent": 54,
+      "system_ram_total_bytes": 54,
+      "system_ram_used_bytes": 54,
+      "system_swap_free_bytes": 54,
+      "system_swap_percent": 54,
+      "system_swap_total_bytes": 54,
+      "system_swap_used_bytes": 54,
+      "timestamp": 54
+    },
+    "fields": [
+      "timestamp",
+      "process_cpu_percent",
+      "system_cpu_percent",
+      "process_rss_bytes",
+      "system_ram_used_bytes",
+      "system_ram_total_bytes",
+      "gpu_utilization_percent",
+      "gpu_memory_used_bytes",
+      "gpu_memory_total_bytes",
+      "gpu_power_watts",
+      "gpu_temperature_c",
+      "process_vms_bytes",
+      "process_threads",
+      "process_read_bytes",
+      "process_write_bytes",
+      "system_load_1m",
+      "system_load_5m",
+      "system_load_15m",
+      "system_cpu_frequency_mhz",
+      "system_ram_available_bytes",
+      "system_ram_free_bytes",
+      "system_ram_percent",
+      "system_swap_used_bytes",
+      "system_swap_free_bytes",
+      "system_swap_total_bytes",
+      "system_swap_percent",
+      "system_disk_read_bytes",
+      "system_disk_write_bytes",
+      "gpu_memory_utilization_percent",
+      "gpu_memory_free_bytes",
+      "gpu_power_limit_watts",
+      "gpu_sm_clock_mhz",
+      "gpu_memory_clock_mhz",
+      "gpu_fan_speed_percent",
+      "gpu_performance_state"
+    ],
+    "gpu_monitoring": {
+      "samples_with_data": 54,
+      "tool": "nvidia-smi"
+    },
+    "interval_seconds": 30.0,
+    "sample_count": 54,
+    "schema_version": "2.0",
+    "selected_gpu_index": 0,
+    "sources": {
+      "gpu": "nvidia-smi",
+      "process_system": "psutil"
+    },
+    "started_at": "2026-11-28T21:17:24.444740+00:00",
+    "statistics": {
+      "gpu_fan_speed_percent": {
+        "last": 50.0,
+        "max": 52.0,
+        "mean": 47.98148148148148,
+        "min": 35.0,
+        "samples": 54
+      },
+      "gpu_memory_clock_mhz": {
+        "last": 13365.0,
+        "max": 13365.0,
+        "mean": 13125.0,
+        "min": 405.0,
+        "samples": 54
+      },
+      "gpu_memory_free_bytes": {
+        "last": 98986622976.0,
+        "max": 101969821696.0,
+        "mean": 99041867396.74074,
+        "min": 98986622976.0,
+        "samples": 54
+      },
+      "gpu_memory_total_bytes": {
+        "last": 102641958912.0,
+        "max": 102641958912.0,
+        "mean": 102641958912.0,
+        "min": 102641958912.0,
+        "samples": 54
+      },
+      "gpu_memory_used_bytes": {
+        "last": 2988441600.0,
+        "max": 2988441600.0,
+        "mean": 2933177761.185185,
+        "min": 4194304.0,
+        "samples": 54
+      },
+      "gpu_memory_utilization_percent": {
+        "last": 83.0,
+        "max": 91.0,
+        "mean": 84.42592592592592,
+        "min": 0.0,
+        "samples": 54
+      },
+      "gpu_power_limit_watts": {
+        "last": 600.0,
+        "max": 600.0,
+        "mean": 600.0,
+        "min": 600.0,
+        "samples": 54
+      },
+      "gpu_power_watts": {
+        "last": 405.16,
+        "max": 407.95,
+        "mean": 391.6951851851852,
+        "min": 18.53,
+        "samples": 54
+      },
+      "gpu_sm_clock_mhz": {
+        "last": 2820.0,
+        "max": 2827.0,
+        "mean": 2765.0185185185187,
+        "min": 180.0,
+        "samples": 54
+      },
+      "gpu_temperature_c": {
+        "last": 63.0,
+        "max": 63.0,
+        "mean": 60.111111111111114,
+        "min": 43.0,
+        "samples": 54
+      },
+      "gpu_utilization_percent": {
+        "last": 92.0,
+        "max": 98.0,
+        "mean": 92.05555555555556,
+        "min": 0.0,
+        "samples": 54
+      },
+      "process_cpu_percent": {
+        "last": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "samples": 54
+      },
+      "process_read_bytes": {
+        "last": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "samples": 54
+      },
+      "process_rss_bytes": {
+        "last": 4414349312.0,
+        "max": 4414349312.0,
+        "mean": 3984448701.6296296,
+        "min": 825577472.0,
+        "samples": 54
+      },
+      "process_threads": {
+        "last": 388.0,
+        "max": 388.0,
+        "mean": 385.55555555555554,
+        "min": 256.0,
+        "samples": 54
+      },
+      "process_vms_bytes": {
+        "last": 51269066752.0,
+        "max": 51269066752.0,
+        "mean": 51069495826.96296,
+        "min": 40580628480.0,
+        "samples": 54
+      },
+      "process_write_bytes": {
+        "last": 4096.0,
+        "max": 4096.0,
+        "mean": 4020.1481481481483,
+        "min": 0.0,
+        "samples": 54
+      },
+      "system_cpu_frequency_mhz": {
+        "last": 1699.1564257812497,
+        "max": 3569.5318828125,
+        "mean": 1763.6114954427085,
+        "min": 1548.9209609375,
+        "samples": 54
+      },
+      "system_cpu_percent": {
+        "last": 3.0,
+        "max": 4.8,
+        "mean": 2.446296296296296,
+        "min": 0.0,
+        "samples": 54
+      },
+      "system_disk_read_bytes": {
+        "last": 56345939046912.0,
+        "max": 56345939046912.0,
+        "mean": 56345236799089.78,
+        "min": 56344209506816.0,
+        "samples": 54
+      },
+      "system_disk_write_bytes": {
+        "last": 145899708228608.0,
+        "max": 145899708228608.0,
+        "mean": 145751502244560.6,
+        "min": 145636074091520.0,
+        "samples": 54
+      },
+      "system_load_15m": {
+        "last": 7.74560546875,
+        "max": 10.10009765625,
+        "mean": 8.073766637731481,
+        "min": 6.85791015625,
+        "samples": 54
+      },
+      "system_load_1m": {
+        "last": 8.8486328125,
+        "max": 15.7158203125,
+        "mean": 6.428105107060185,
+        "min": 4.060546875,
+        "samples": 54
+      },
+      "system_load_5m": {
+        "last": 8.26513671875,
+        "max": 8.66552734375,
+        "mean": 6.535942925347222,
+        "min": 5.5546875,
+        "samples": 54
+      },
+      "system_ram_available_bytes": {
+        "last": 980926230528.0,
+        "max": 982417444864.0,
+        "mean": 957364617519.4073,
+        "min": 931961753600.0,
+        "samples": 54
+      },
+      "system_ram_free_bytes": {
+        "last": 281643069440.0,
+        "max": 346416312320.0,
+        "mean": 307123800822.5185,
+        "min": 250174816256.0,
+        "samples": 54
+      },
+      "system_ram_percent": {
+        "last": 9.3,
+        "max": 13.8,
+        "mean": 11.481481481481481,
+        "min": 9.2,
+        "samples": 54
+      },
+      "system_ram_total_bytes": {
+        "last": 1081643065344.0,
+        "max": 1081643065344.0,
+        "mean": 1081643065344.0,
+        "min": 1081643065344.0,
+        "samples": 54
+      },
+      "system_ram_used_bytes": {
+        "last": 100716834816.0,
+        "max": 149681311744.0,
+        "mean": 124278447824.59259,
+        "min": 99225620480.0,
+        "samples": 54
+      },
+      "system_swap_free_bytes": {
+        "last": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "samples": 54
+      },
+      "system_swap_percent": {
+        "last": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "samples": 54
+      },
+      "system_swap_total_bytes": {
+        "last": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "samples": 54
+      },
+      "system_swap_used_bytes": {
+        "last": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "samples": 54
+      }
+    },
+    "status": "completed",
+    "stopped_at": "2026-11-28T21:43:59.439977+00:00"
+  },
+  "run": {
+    "algorithm": "QRDQN",
+    "attempt": 1,
+    "campaign_id": "final-experiment-v1-20261128T163450Z",
+    "logical_run_id": "qrdqn_ladder_500k_s42_m42",
+    "model_seed": 42,
+    "profile_hash": "17bbeb3f8020f7a1f8860e70b9fbf65b495f71d3dc40e1e30f24dfa86299a19a",
+    "profile_id": "main-v1",
+    "run_id": "attempt-1",
+    "split_mode": "random",
+    "split_seed": 42
+  },
+  "schema_version": "1.0",
+  "tensorboard_scalars": {
+    "rollout/ep_len_mean": [
+      {
+        "csv": "tensorboard_scalars/attempt-1_0__rollout__ep_len_mean.csv",
+        "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+        "last_step": 640000,
+        "last_value": 10000.0,
+        "last_wall_time": 1795902180.9039035,
+        "samples": 16
+      }
+    ],
+    "rollout/ep_rew_mean": [
+      {
+        "csv": "tensorboard_scalars/attempt-1_0__rollout__ep_rew_mean.csv",
+        "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+        "last_step": 640000,
+        "last_value": 1016.6328125,
+        "last_wall_time": 1795902180.9039445,
+        "samples": 16
+      }
+    ],
+    "rollout/exploration_rate": [
+      {
+        "csv": "tensorboard_scalars/attempt-1_0__rollout__exploration_rate.csv",
+        "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+        "last_step": 640000,
+        "last_value": 0.019999999552965164,
+        "last_wall_time": 1795902180.9039497,
+        "samples": 16
+      }
+    ],
+    "time/fps": [
+      {
+        "csv": "tensorboard_scalars/attempt-1_0__time__fps.csv",
+        "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+        "last_step": 640000,
+        "last_value": 420.0,
+        "last_wall_time": 1795902180.903955,
+        "samples": 16
+      }
+    ],
+    "train/learning_rate": [
+      {
+        "csv": "tensorboard_scalars/attempt-1_0__train__learning_rate.csv",
+        "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+        "last_step": 640000,
+        "last_value": 4.999999873689376e-05,
+        "last_wall_time": 1795902180.903959,
+        "samples": 15
+      }
+    ],
+    "train/loss": [
+      {
+        "csv": "tensorboard_scalars/attempt-1_0__train__loss.csv",
+        "event_dir": "runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_ladder_500k_s42_m42/attempt-1/tensorboard/attempt-1_0",
+        "last_step": 640000,
+        "last_value": 2.7999258041381836,
+        "last_wall_time": 1795902180.903963,
+        "samples": 15
+      }
+    ]
+  },
+  "timing": {
+    "phases": {
+      "evaluation": {
+        "duration_seconds": 0.07956795091740787,
+        "throughput_per_second": 7115289.428373829,
+        "unit": "rows",
+        "units": 566149
+      },
+      "preprocessing": {
+        "duration_seconds": 3.7097438260680065,
+        "throughput_per_second": 287391.5423777446,
+        "unit": "rows",
+        "units": 1066149
+      },
+      "training": {
+        "duration_seconds": 1581.7901486459887,
+        "throughput_per_second": 418.7660421118528,
+        "unit": "timesteps",
+        "units": 662400
+      }
+    }
+  },
+  "training_execution": {
+    "actual_timesteps": 662400,
+    "completion_reason": "requested_timesteps_reached",
+    "overshoot_timesteps": 30,
+    "requested_timesteps": 662370
+  },
+  "training_hyperparameters": {
+    "batch_size": 2048,
+    "buffer_size": 1000000,
+    "exploration_final_eps": 0.02,
+    "exploration_fraction": 0.1,
+    "exploration_initial_eps": 1.0,
+    "gamma": 0.0,
+    "gradient_steps": 20,
+    "learning_rate": 5e-05,
+    "learning_starts": 50000,
+    "max_grad_norm": 10.0,
+    "policy": "MlpPolicy",
+    "policy_kwargs": {
+      "n_quantiles": 200,
+      "net_arch": [
+        1024,
+        1024,
+        512
+      ]
+    },
+    "target_update_interval": 10000,
+    "tau": 1.0,
+    "train_freq": 100
+  }
+}
