@@ -1,6 +1,6 @@
 # Thesis figure audit
 
-## November campaign manuscript figures
+## Final campaign manuscript figures
 
 The manuscript shows nine figures from campaign `final-experiment-v1-20261128T163450Z`. The renderer reads the validated campaign aggregates, and the figure manifest records the input and output checksums. [Renderer](../../scripts/make_final_campaign_thesis_figures.py) · [Validated aggregates](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) · [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json)
 
@@ -16,9 +16,11 @@ The manuscript shows nine figures from campaign `final-experiment-v1-20261128T16
 | [Matched QRDQN and Random Forest](../../memoria/figuras/final_campaign/final_qrdqn_vs_rf.pdf) | Attack recall and F1 across all matched partitions from `qrdqn_vs_rf.csv`. |
 | [Phase 2 offline inference](../../memoria/figuras/final_campaign/final_phase2_diagnostics.pdf) | Lab-capture metrics and available scaling diagnostics from `phase2_fresh_main.json`. |
 
-The November MAIN matrix uses raw counts for shading and each cell's share of the full test set for percentage labels. The historical matrices use row-normalised shading and percentages within each true class.
+The campaign MAIN matrix uses raw counts for shading and each cell's share of the full test set for percentage labels. The development-run matrices use row-normalised shading and percentages within each true class.
 
-Historical figures F8–F15 are outside the manuscript body. The artifact appendix keeps the historical catalogue, and the historical figure manifest records their source data. [Artifact appendix](../../memoria/capitulos/anexo_d_artefactos.tex) · [Historical figure manifest](../../memoria/figuras/figures_manifest.json)
+The artifact appendix lists the development runs. The archived figure manifest records the source data for figures F8–F15. [Artifact appendix](../../memoria/capitulos/anexo_d_artefactos.tex) · [Archived figure manifest](../../memoria/figuras/figures_manifest.json)
+
+Figure 5.1 groups the campaign design by evaluation setting. Its accompanying text identifies the two reused QRDQN runs. [Vector diagram](../../memoria/figuras/f18_campana_final.tex) · [Campaign specification](../../experiments/final_experiment_campaign.json)
 
 ## Archived September supervision audit
 
