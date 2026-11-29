@@ -4,7 +4,7 @@ This undergraduate thesis evaluates an offline network-flow defender. A QRDQN po
 
 | Start here | What you can inspect |
 | --- | --- |
-| [Spanish thesis (PDF)](memoria/memoria.pdf) · [LaTeX source](memoria/memoria.tex) | Research question, method, results and limitations |
+| [Current Spanish thesis source](memoria/memoria.tex) · [Earlier draft PDF](memoria/memoria.pdf) | Research question, method, results and limitations |
 | [Results](docs/results.md) · [Run artifacts](runs/README.md) | Each measured claim and the evidence for its specific run |
 | [Reproducibility](docs/reproducibility.md) · [Campaign operating guide](docs/gpu_experimental_environment.md) | Locked environment, inputs, experiment commands and verification |
 | [Spanish defense materials](docs/defensa/README.md) | Oral script, practice questions and tutor’s answer guide |
@@ -13,7 +13,7 @@ This undergraduate thesis evaluates an offline network-flow defender. A QRDQN po
 
 The defender receives 76 canonical flow features and 76 presence indicators. It never observes the ground-truth label. Identifiers, timestamps and ports that can reveal the label are excluded. The random split measures in-dataset performance. Day splits and four targeted file holdouts test generalization across captures. Lab results use operator-labeled traffic and have limited external validity.
 
-The completed November campaign is indexed on the [results page](docs/results.md#final-campaign-evidence). The [campaign matrix](experiments/final_experiment_campaign.json) defines its MAIN run and comparisons. The June MAIN remains a historical baseline with its own [configuration](runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/config.json) and [metrics](runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/metrics.json).
+The thesis reports results from the final campaign, `final-experiment-v1-20261128T163450Z`. Its MAIN run and comparisons are documented in the [campaign matrix](experiments/final_experiment_campaign.json) and [results index](docs/results.md#final-campaign-evidence). The June development run remains traceable through its [configuration](runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/config.json) and [metrics](runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/metrics.json).
 
 ## Reproduce the workflow
 

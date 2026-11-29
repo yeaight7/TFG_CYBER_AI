@@ -27,6 +27,6 @@ The project evaluates a binary network-flow defender offline. Phase 1 uses curat
 
 The [locked matrix](../experiments/final_experiment_campaign.json) defines 22 primary training executions, five auxiliary jobs and two logical aliases. Preserve profile hashes, split hashes, resume bindings, manifest/checksum verification, and the ability to read historical artifacts. Each meaningful training or evaluation run has an exact run ID, config and metrics or validation results.
 
-Use the [results index](../docs/results.md) to find measurements. Keep historical MAIN and fresh campaign evidence distinguishable. Update thesis results and figures from validated artifacts through the [finalization register](../docs/thesis/FINALIZATION_REGISTER.md).
+Use the [results index](../docs/results.md) to find measurements. Report thesis results from campaign `final-experiment-v1-20261128T163450Z`. Cite the June development test only for provenance. Update thesis results and figures from validated artifacts through the [finalization register](../docs/thesis/FINALIZATION_REGISTER.md).
 
 When changing a reward, split, preprocessing step, mapping or evaluation protocol, document its effect on current behavior and reproducibility of historical results.
