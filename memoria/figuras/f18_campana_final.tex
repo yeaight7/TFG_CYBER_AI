@@ -4,8 +4,8 @@
     inner xsep=7pt, inner ysep=5pt, minimum height=16mm},
   node distance=2.5mm and 3mm]
   \node[bloque] (main) {
-    \textcolor{tesisAzulOscuro}{\textbf{Partición aleatoria (MAIN)}}\\
-    División estratificada 80/20\\
+    \textcolor{tesisAzulOscuro}{\textbf{QRDQN principal}}\\
+    Partición aleatoria completa (80/20)\\
     Semilla 42 en partición y modelo\\
     $3\,000\,000$ de pasos};
   \node[bloque, right=of main] (dia) {
@@ -14,14 +14,14 @@
     Prueba el jueves y el viernes\\
     $3\,000\,000$ de pasos};
   \node[bloque, below=of main] (escenarios) {
-    \textcolor{tesisAzulOscuro}{\textbf{Cuatro escenarios retenidos}}\\
+    \textcolor{tesisAzulOscuro}{\textbf{Cuatro capturas reservadas}}\\
     Web Attacks, Infiltration, PortScan\\
     y DDoS (un CSV por ensayo)\\
     $1\,000\,000$ de pasos por modelo};
   \node[bloque, right=of escenarios] (rf) {
     \textcolor{tesisAzulOscuro}{\textbf{Comparación con Random Forest}}\\
     Dos tamaños en la partición aleatoria\\
-    Por días y cuatro CSV retenidos\\
+    Por días y por captura reservada\\
     Mismas filas en cada par de modelos};
   \node[bloque, below=of escenarios] (tamano) {
     \textcolor{tesisAzulOscuro}{\textbf{Tamaño de entrenamiento}}\\

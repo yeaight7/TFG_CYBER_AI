@@ -17,9 +17,9 @@ El objetivo general se concreta en cuatro objetivos contractuales, C1 a C4, que 
 \toprule
 \multicolumn{2}{p{12.6cm}}{\textbf{C1 --- Pipeline experimental reproducible con contrato de datos canónico}} \\
 \midrule
-Descripción & Construir un pipeline offline de extremo a extremo (ingesta de CICIDS2017, limpieza anti-fuga, esquema canónico de $76+76=152$ dimensiones, entrenamiento y evaluación) cuyas cifras sean reproducibles a partir de los artefactos persistidos por ejecución: \texttt{RUN\_ID}, configuración, métricas, escalador y percentiles de entrenamiento. \\
+Descripción & Construir un pipeline offline de extremo a extremo (ingesta de CICIDS2017, limpieza anti-fuga, esquema canónico de $76+76=152$ dimensiones, entrenamiento y evaluación) cuyas cifras sean reproducibles a partir de los artefactos persistidos por ejecución: configuración, métricas, escalador y percentiles de entrenamiento. \\
 Tipo & Producto (infraestructura experimental). \\
-Verificación & Esquema de artefactos~3.0 y catálogo del Anexo~\ref{cap:anexo-artefactos}; Algoritmos~\ref{alg:entrenamiento-qrdqn} y~\ref{alg:mapeo-canonico} contrastados con el código fuente; pruebas automatizadas del repositorio. \\
+Verificación & Esquema de artefactos~3.0 y archivos del Anexo~\ref{cap:anexo-artefactos}; Algoritmos~\ref{alg:entrenamiento-qrdqn} y~\ref{alg:mapeo-canonico} contrastados con el código fuente; pruebas automatizadas del repositorio. \\
 Capítulos & 4, 5 y 6; anexos A y D. \\
 \bottomrule
 \end{tabular}
@@ -34,7 +34,7 @@ Capítulos & 4, 5 y 6; anexos A y D. \\
 \toprule
 \multicolumn{2}{p{12.6cm}}{\textbf{C2 --- Defensor RL evaluado mediante una escalera de validación con control de fugas}} \\
 \midrule
-Descripción & Entrenar un agente QRDQN distribucional sobre la representación canónica ---con $\gamma=0$, es decir, una formulación de bandido contextual sensible al coste--- y evaluarlo mediante MAIN aleatoria, día completo, escalera de tamaños, semillas 42--46, cuatro escenarios retenidos y controles auxiliares, haciendo explícito qué pregunta resuelve cada bloque. \\
+Descripción & Entrenar un defensor QRDQN con $\gamma=0$ y medir cómo cambia la detección al separar días o capturas, variar el presupuesto de entrenamiento o cambiar la semilla del modelo. \\
 Tipo & Producto y evaluación. \\
 Verificación & Especificación congelada de campaña, artefactos completos por ejecución y agregado validado. Resultados en el Capítulo~\ref{cap:resultados}. \\
 Capítulos & 4, 5 y 6. \\
@@ -70,7 +70,7 @@ Capítulos & 4, 6 y 7. \\
 \midrule
 Descripción & Comparar QRDQN con una línea base Random Forest bajo el mismo protocolo (misma representación canónica, mismas particiones y mismas métricas) y comprobar la transferencia del pipeline mediante la inferencia offline de la Fase 2 sobre tráfico de laboratorio generado por el operador, declarando su validez externa limitada. \\
 Tipo & Evaluación. \\
-Verificación & Pares QRDQN--Random Forest en MAIN, un millón de filas, día completo y cuatro holdouts; inferencia de Fase~2 vinculada a la MAIN fresca. Véanse las Secciones~\ref{sec:campana-pares} y~\ref{sec:campana-lab}. \\
+Verificación & Siete comparaciones entre QRDQN y Random Forest con las mismas filas y evaluación del QRDQN principal en el laboratorio (Secciones~\ref{sec:campana-pares} y~\ref{sec:campana-lab}). \\
 Capítulos & 5, 6, 7 y 8. \\
 \bottomrule
 \end{tabular}
@@ -106,7 +106,7 @@ El cuarto objetivo específico es configurar y entrenar un agente Quantile Regre
 
 La implementación práctica utiliza el módulo QRDQN de la biblioteca \texttt{sb3-contrib} \parencite{SB3ContribQRDQNDocs}, que proporciona una implementación estable y probada del algoritmo con arquitectura de red configurable, buffer de repetición, esquema de exploración e hiperparámetros de entrenamiento. El objetivo incluye seleccionar una configuración razonable por defecto, validar que el bucle de entrenamiento converge en el benchmark interno, y persistir todos los artefactos del modelo entrenado junto con la configuración y el estado de preprocesamiento utilizados para producirlos. La reproducibilidad exige que un modelo almacenado pueda cargarse y evaluarse de forma idéntica en una fecha posterior sin necesidad de reconstruir el pipeline de entrenamiento completo desde cero.
 
-\textbf{Criterio de verificación (OBJ-04).} La MAIN completó $3\,000\,000$ de pasos con el perfil \texttt{main-v1}. La validación directa reprodujo sus predicciones (Sección~\ref{sec:resultados-main}).
+\textbf{Criterio de verificación (OBJ-04).} El QRDQN principal completó $3\,000\,000$ de pasos. La validación directa reprodujo sus predicciones (Sección~\ref{sec:resultados-main}).
 
 \subsection{Comparación con línea base supervisada (OBJ-05)}
 El quinto objetivo específico es implementar una línea base supervisada robusta, utilizando principalmente Random Forest \parencite{LiuLang2019IDSSurvey}, para ofrecer una evaluación comparativa justa, con el mismo protocolo, del valor empírico del agente QRDQN. Random Forest se elige como línea base principal porque está bien establecido para la clasificación tabular, gestiona interacciones no lineales entre características sin un preprocesamiento extenso, es robusto ante características irrelevantes y tiende a obtener buenos resultados en benchmarks de NIDS basados en flujos \parencite{Apruzzese2022CrossEvaluationNIDS}. Utilizar el mismo esquema de características, el mismo protocolo de partición y las mismas métricas de evaluación tanto para el agente de RL como para la línea base es esencial; cualquier discrepancia en el preprocesamiento, la disponibilidad de características o las condiciones de evaluación comprometería la validez de la comparación.
@@ -120,12 +120,12 @@ El sexto objetivo específico es diseñar pipelines de preprocesamiento y protoc
 
 Las transformaciones de escalado deben ajustarse exclusivamente sobre la partición de entrenamiento y luego aplicarse a las particiones de validación y prueba utilizando únicamente los parámetros aprendidos de los datos de entrenamiento. Ajustar un escalador sobre el conjunto de datos completo antes de la partición permite que la información distribucional del conjunto de prueba influya en la normalización de las características de entrenamiento, una forma sutil de fuga de información que puede inflar el rendimiento reportado en conjuntos de datos con una estructura temporal o de escenario marcada. El escalador ajustado se persiste como parte del artefacto de la ejecución para que pueda recargarse y aplicarse de forma idéntica durante la inferencia de la Fase 2 sobre tráfico de laboratorio, garantizando que se utilice la misma normalización para flujos fuera de distribución sin que ninguna información sobre su distribución llegue al estado del escalador.
 
-\textbf{Criterio de verificación (OBJ-06).} El escalado se ajustó en entrenamiento. La campaña documenta validación directa, etiquetas barajadas, coincidencias de características y pruebas con días y CSV retenidos.
+\textbf{Criterio de verificación (OBJ-06).} El escalado se ajustó en entrenamiento. La campaña documenta validación directa, etiquetas barajadas, coincidencias de características y pruebas con días y capturas reservadas.
 
 \subsection{Análisis de escala de entrenamiento y eficiencia de datos (OBJ-07)}
 El séptimo objetivo específico es evaluar el rendimiento tanto del agente de RL como de las líneas base supervisadas bajo distintas cantidades de datos de entrenamiento, identificando las características de eficiencia de datos de la formulación propuesta y evaluando con qué rapidez converge QRDQN en comparación con las alternativas supervisadas. Los métodos de RL profundo pueden ser muy demandantes en cuanto a muestras, y su dinámica de aprendizaje difiere sustancialmente de la de los métodos de árboles de decisión en conjunto. Comprender cuánto tráfico etiquetado requiere cada enfoque para alcanzar un rendimiento útil es prácticamente relevante: el tráfico de ataque etiquetado es costoso de recopilar, y los escenarios de despliegue reales pueden no tener acceso a los grandes conjuntos de datos equilibrados disponibles en los benchmarks académicos \parencite{Ring2019DatasetSurvey}.
 
-Los experimentos de escala de entrenamiento utilizan subconjuntos de entrenamiento progresivamente más grandes extraídos de la misma partición, midiendo cómo cambian la precisión, el recall, el F1, la tasa de falsos positivos y la tasa de falsos negativos a medida que crece el presupuesto. La comparación entre QRDQN y Random Forest en cada nivel de presupuesto revela si la formulación de RL tiene un requisito mayor de muestras, si converge más lentamente, o si alcanza una meseta de rendimiento final diferente. Estos resultados se interpretan como evidencia interna sobre esta combinación específica de formulación y benchmark, no como afirmaciones generales sobre la eficiencia de datos de RL en todos los contextos de NIDS.
+La escala de tamaños utiliza seis subconjuntos de entrenamiento anidados de la misma partición. Al crecer el número de filas aumenta también el presupuesto de pasos de QRDQN. Las métricas describen el efecto conjunto de ambos recursos. Random Forest proporciona una comparación en dos tamaños, un millón de filas y el conjunto de entrenamiento completo.
 
 \textbf{Criterio de verificación (OBJ-07).} Las Tablas~\ref{tab:campana-escalera} y~\ref{tab:campana-semillas} recogen los seis presupuestos de la escalera y las cinco semillas.
 
@@ -134,7 +134,7 @@ El octavo objetivo específico es construir un pipeline de inferencia offline ro
 
 El pipeline de inferencia aplica recorte opcional por percentiles y z-score para gestionar los valores de características brutas fuera de distribución que caen fuera del rango observado durante el entrenamiento en CICIDS2017. El escalador ajustado de la Fase 1 se carga y aplica sin reajuste, preservando la integridad de la separación entre entrenamiento y prueba. La máscara de presencia/ausencia en el vector de observación codifica explícitamente cualquier característica que no haya podido calcularse a partir de la captura de laboratorio, haciendo visible el caso de datos incompletos en la entrada de predicción en lugar de imputarlo silenciosamente. El resultado esperado de este objetivo es un conjunto de artefactos de predicción y métricas que permitan comparar directamente los resultados del tráfico de laboratorio con los de la validación de la Fase 1, proporcionando evidencia concreta sobre cómo varía el rendimiento bajo un cambio de dominio.
 
-\textbf{Criterio de verificación (OBJ-08).} La ejecución \path{phase2_fresh_main} vinculó la inferencia de laboratorio con el modelo, escalador y percentiles de la MAIN final (Sección~\ref{sec:campana-lab}).
+\textbf{Criterio de verificación (OBJ-08).} La inferencia de laboratorio utilizó el QRDQN principal, su escalador y sus percentiles de entrenamiento (Sección~\ref{sec:campana-lab}).
 
 La Tabla~\ref{tab:trazabilidad} relaciona cada objetivo con su comprobación en el código o en los resultados de la campaña.
 
@@ -149,21 +149,21 @@ Objetivo & Capítulos & Evidencia (ejecución o artefacto) & Estado \\
 OBJ-01 & 4 & Contrato de características en código (\texttt{canonical\_schema.py}); Algoritmo~\ref{alg:mapeo-canonico} & Completado \\
 OBJ-02 & 4 & Código y pruebas del vector de 152 dimensiones; semántica de máscara documentada & Diseño completado \\
 OBJ-03 & 4 & \texttt{rl\_defender\_env.py}; Algoritmo~\ref{alg:env-step}; Tablas~\ref{tab:reward-matrix} y~\ref{tab:recompensa-multiobjetivo} & Completado \\
-OBJ-04 & 4--6 & MAIN de noviembre y validación directa & Evaluado \\
+OBJ-04 & 4--6 & QRDQN principal y validación directa & Evaluado \\
 OBJ-05 & 5--7 & Matriz RF emparejada con QRDQN & Evaluado \\
 OBJ-06 & 4--6 & Anti-fuga, escalado train-only y controles de campaña & Evaluado \\
 OBJ-07 & 5--7 & Escalera de tamaños y estudio de semillas & Evaluado \\
 OBJ-08 & 5--8 & Inferencia registrada de laboratorio & Evaluado \\
 \bottomrule
 \end{tabular}
-\caption[Matriz de trazabilidad de objetivos]{Matriz de trazabilidad entre objetivos específicos, capítulos, evidencia y estado tras la campaña de noviembre. Fuente: elaboración propia.}
+\caption[Matriz de trazabilidad de objetivos]{Matriz de trazabilidad entre objetivos específicos, capítulos, evidencia y resultados de la evaluación. Fuente: elaboración propia.}
 \label{tab:trazabilidad}
 \end{table}
 
 \section{Alcance del trabajo}
 El trabajo está delimitado por los requisitos de una evaluación offline de un pipeline de aprendizaje automático tabular. Comprende la ingesta de registros de flujo en formato CSV tanto de CICIDS2017 como de capturas de laboratorio, la aplicación de escalado estándar y recorte opcional de valores atípicos, la ejecución de bucles de entrenamiento mediante el framework Stable Baselines3 (\texttt{sb3-contrib}), y la generación de artefactos de ejecución estructurados y reproducibles que persisten modelos, métricas, escaladores y ficheros de configuración junto a cada ejecución de entrenamiento. La experimentación interna se realiza íntegramente sobre el conjunto de datos CICIDS2017, utilizando particiones explícitas entre entrenamiento y prueba y una escalera de validación multietapa para evaluar el comportamiento del modelo bajo condiciones progresivamente más estrictas antes de probarlo con tráfico capturado externamente.
 
-El alcance incluye la MAIN aleatoria, los controles directos, la partición completa por días, la escalera de tamaños, cinco semillas de modelo sobre un millón de filas, cuatro holdouts dirigidos, RF emparejado y la inferencia offline de laboratorio. Los cuatro holdouts no constituyen un leave-one-CSV-out exhaustivo. Cada bloque aporta evidencia diferenciada y forma parte del diseño aprobado.
+El estudio comprende la partición aleatoria completa y sus controles, la partición por días, seis tamaños de entrenamiento, cinco semillas del modelo con un millón de filas y cuatro capturas reservadas de las ocho disponibles. Incluye siete comparaciones con Random Forest y la inferencia offline sobre la captura de laboratorio.
 
 \section{No objetivos}
 Esta tesis excluye explícitamente el desarrollo de monitorización de red en línea o la interceptación de paquetes en tiempo real. El sistema no se integrará con cortafuegos, reglas de \texttt{iptables}, controladores de redes definidas por software (SDN, del inglés \emph{Software-Defined Networking}), ni sistemas de prevención de intrusiones (IPS, del inglés \emph{Intrusion Prevention System}) activos. Estas exclusiones existen porque el despliegue en producción requeriría un diseño de sistema sustancialmente diferente, una validación de seguridad y una metodología de pruebas operacionales que quedan fuera del alcance de un estudio académico controlado. La tesis está diseñada como un prototipo experimental, no como un producto operativo destinado a su uso en producción.
@@ -173,7 +173,7 @@ La tesis tampoco pretende resolver el problema más amplio de las operaciones ci
 \section{Entregables experimentales}
 El proyecto produjo un sistema de inferencia offline y un conjunto de artefactos por ejecución. El modelo, el escalador, los informes de métricas y las configuraciones permiten identificar las condiciones en que se obtuvo cada resultado.
 
-La campaña midió precisión, sensibilidad y F1 de ataque, tasas de error y matrices de confusión. La escalera y las semillas caracterizan la respuesta al presupuesto y la variación del aprendizaje. El día completo, los archivos retenidos y la inferencia de laboratorio evalúan cambios de población.
+La campaña midió precisión, sensibilidad y F1 de ataque, tasas de error y matrices de confusión. La escalera y las semillas caracterizan la respuesta al presupuesto y la variación del aprendizaje. La partición por días, las capturas reservadas y la inferencia de laboratorio evalúan cambios de población.
 
 \section{Restricciones}
 El desarrollo del proyecto está condicionado por un conjunto de restricciones que delimitan qué evidencia puede producirse y cómo debe interpretarse. La Tabla~\ref{tab:restricciones} las cataloga en dos categorías: \emph{factores de dato}, impuestos por las fuentes de datos disponibles, y \emph{factores estratégicos}, decisiones de alcance adoptadas para mantener el proyecto abordable, reproducible y seguro. Ninguna de estas restricciones se oculta en los capítulos posteriores: cada una reaparece, cuantificada cuando es posible, en los resultados y en las limitaciones.
@@ -195,8 +195,8 @@ RES-D4 & No se dispone de tráfico de producción etiquetado de forma independie
 \multicolumn{3}{l}{\textit{Factores estratégicos}} \\
 \addlinespace
 RES-E1 & Evaluación exclusivamente offline; sin bloqueo en vivo ni integración con cortafuegos, SDN o IPS. & El sistema es un instrumento de medición experimental; un despliegue exigiría diseño y validación adicionales. \\
-RES-E2 & Tiempo de cómputo limitado para los experimentos. & La matriz se limita a 22 ejecuciones primarias físicas, cinco auxiliares y cuatro holdouts dirigidos. \\
-RES-E3 & Cinco semillas solo en el punto de un millón de filas; MAIN completa con una semilla. & La dispersión caracteriza estabilidad local y no varianza global del perfil completo. \\
+RES-E2 & Tiempo de cómputo limitado para los experimentos. & La matriz se limita a 22 entrenamientos y cinco trabajos auxiliares, con cuatro capturas reservadas. \\
+RES-E3 & Cinco semillas con un millón de filas y una con el entrenamiento completo. & La dispersión observada se refiere al presupuesto y a la partición del estudio de semillas. \\
 RES-E4 & Un único algoritmo de RL (QRDQN) y una única línea base supervisada (Random Forest). & Las conclusiones algorítmicas se limitan a esta pareja bajo el protocolo común. \\
 \bottomrule
 \end{tabular}
@@ -216,17 +216,17 @@ La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Ane
 \midrule
 \multicolumn{4}{l}{\textit{Hardware}} \\
 \addlinespace
-GPU & NVIDIA RTX PRO 6000 Blackwell & Entrenamiento de la MAIN & Anexo~\ref{cap:anexo-entorno} \\
+GPU & NVIDIA RTX PRO 6000 Blackwell & QRDQN principal & Anexo~\ref{cap:anexo-entorno} \\
 Entorno de desarrollo & Estación de trabajo & Código, pruebas, documentación y construcción de la memoria & Entorno de trabajo \\
 \addlinespace
 \multicolumn{4}{l}{\textit{Software}} \\
 \addlinespace
-Software de entrenamiento & PyTorch 2.15.0 y CUDA 13.2 & Entrenamiento de la MAIN & Anexo~\ref{cap:anexo-entorno} \\
+Software de entrenamiento & PyTorch 2.15.0 y CUDA 13.2 & QRDQN principal & Anexo~\ref{cap:anexo-entorno} \\
 Contratos de instalación & \texttt{pyproject.toml} y \texttt{uv.lock} & Reproducción local, plataforma experimental y pruebas & Manifiestos del repositorio \\
 Construcción de la memoria & TeX Live 2025 en Windows & Producción y revisión del PDF & Anexo~\ref{cap:anexo-entorno} \\
 \bottomrule
 \end{tabular}
-\caption[Recursos hardware y software del proyecto]{Recursos de desarrollo y entrenamiento. Las versiones de la MAIN proceden de su archivo de entorno.}
+\caption[Recursos hardware y software del proyecto]{Recursos de desarrollo y entrenamiento. Las versiones del QRDQN principal proceden de su archivo de entorno.}
 \label{tab:recursos}
 \end{table}
 
@@ -253,13 +253,13 @@ Diseño experimental y revisión del borrador & julio -- 1 de septiembre de 2026
 Ejecución de la campaña final y cierre de sus artefactos & 28 -- 29 de noviembre de 2026 \\
 \bottomrule
 \end{tabular}
-\caption[Hitos y fases del proyecto]{Hitos contractuales y fases documentadas hasta el cierre de la campaña de noviembre. Fuente: elaboración propia a partir del calendario contractual y del repositorio.}
+\caption[Hitos y fases del proyecto]{Hitos contractuales y fases documentadas hasta la evaluación experimental. Fuente: elaboración propia a partir del calendario contractual y del repositorio.}
 \label{tab:hitos}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{\input{figuras/f1_gantt}}
-\caption[Diagrama de Gantt del proyecto]{Calendario del TFG desde la firma del contrato hasta la campaña de noviembre. Fuente: elaboración propia a partir del calendario contractual y del repositorio.}
+\caption[Diagrama de Gantt del proyecto]{Calendario del TFG desde la firma del contrato hasta la evaluación experimental. Fuente: elaboración propia a partir del calendario contractual y del repositorio.}
 \label{fig:gantt}
 \end{figure}

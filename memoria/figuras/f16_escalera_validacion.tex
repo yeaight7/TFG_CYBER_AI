@@ -2,11 +2,11 @@
 % Fuente: experiments/final_experiment_campaign.json y protocolo de la memoria.
 \begin{tikzpicture}[node distance=4mm]
   \node[cajaDato, text width=10.8cm] (random)
-    {\textbf{1. Control intradistribución}\\MAIN aleatoria + validación directa + bootstrap + duplicados + etiquetas barajadas};
+    {\textbf{1. Control intradistribución}\\partición aleatoria, validación directa, remuestreo, coincidencias y etiquetas barajadas};
   \node[cajaProceso, text width=10.8cm, above=of random] (day)
     {\textbf{2. Separación temporal interna}\\entrenamiento lunes--miércoles; prueba jueves--viernes};
   \node[cajaProceso, text width=10.8cm, above=of day] (holdout)
-    {\textbf{3. Escenarios retenidos dirigidos}\\Web Attacks, Infiltration, PortScan y DDoS};
+    {\textbf{3. Cuatro capturas reservadas}\\Web Attacks, Infiltration, PortScan y DDoS};
   \node[cajaModelo, text width=10.8cm, above=of holdout] (phase2)
     {\textbf{4. Cambio de fuente}\\inferencia offline sobre la captura cerrada de laboratorio};
 

@@ -208,7 +208,7 @@ La Figura~\ref{fig:agente-entorno} representa el bucle agente--entorno usado en 
 \begin{figure}[htbp]
 \centering
 \resizebox{0.9\textwidth}{!}{\input{figuras/f3_agente_entorno}}
-\caption[Interacción agente--entorno]{Interacción agente--entorno y matriz de recompensa de la decisión \texttt{PERMIT}/\texttt{BLOCK}. Fuente: elaboración propia a partir de \texttt{src/rl\_defender\_env.py} y del perfil \texttt{main-v1}.}
+\caption[Interacción agente--entorno]{Interacción del agente con el entorno y recompensas para las decisiones \texttt{PERMIT} y \texttt{BLOCK}. Fuente: implementación del entorno y configuración de QRDQN.}
 \label{fig:agente-entorno}
 \end{figure}
 
@@ -298,12 +298,12 @@ El DQN estándar aproxima los valores-acción con una red neuronal y selecciona 
 
 La metodología no asume que QRDQN sea inherentemente superior a los clasificadores supervisados para datos de flujo tabulares. En cambio, evalúa QRDQN como el representante principal de RL bajo el mismo preprocesamiento, las mismas particiones y las mismas métricas utilizadas por las líneas base.
 
-La arquitectura de red del perfil \texttt{main-v1} se resume en la Figura~\ref{fig:arquitectura-qrdqn}: una entrada de 152 dimensiones, tres capas densas ocultas y una salida distribucional de 200 cuantiles por cada una de las dos acciones.
+La Figura~\ref{fig:arquitectura-qrdqn} muestra la arquitectura de QRDQN: una entrada de 152 dimensiones, tres capas densas ocultas y una salida de 200 cuantiles para cada una de las dos acciones.
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{\input{figuras/f5_arquitectura_qrdqn}}
-\caption[Arquitectura QRDQN del perfil main-v1]{Arquitectura QRDQN del perfil congelado \texttt{main-v1}: observación canónica, capas densas, cuantiles por acción y decisión final por media de cuantiles. Fuente: elaboración propia a partir del perfil \texttt{main-v1} y de la configuración de la ejecución principal.}
+\caption[Arquitectura de QRDQN]{Red utilizada por QRDQN. Cada acción tiene una distribución de valores estimada a partir de la observación canónica. La decisión utiliza la media de sus cuantiles. Fuente: configuración del modelo entrenado.}
 \label{fig:arquitectura-qrdqn}
 \end{figure}
 
@@ -381,7 +381,7 @@ El Algoritmo~\ref{alg:entrenamiento-qrdqn} formaliza este pipeline de entrenamie
 \end{algorithm}
 
 \subsection{Procedencia de los hiperparámetros}
-Los hiperparámetros ($\gamma = 0$, arquitectura \texttt{[1024, 1024, 512]}, $200$ cuantiles, tasa de aprendizaje $5\times10^{-5}$, $20$ pasos de gradiente y $3\,000\,000$ de pasos para el perfil completo) constituyen el perfil fijo \texttt{main-v1}, establecido manualmente y congelado antes de la campaña final. No proceden de una búsqueda automática. El repositorio conserva una sonda Optuna exploratoria cuyo espacio no contiene esta combinación; por tanto, el perfil no debe presentarse como un óptimo seleccionado por esa sonda.
+La arquitectura, los 200 cuantiles, la tasa de aprendizaje de $5\times10^{-5}$, el descuento $\gamma=0$ y los 20 pasos de gradiente por ciclo se fijaron manualmente antes del entrenamiento. El QRDQN principal se entrenó durante $3\,000\,000$ de pasos.
 
 El listado completo de valores congelados se recoge en la Tabla~\ref{tab:hiperparametros-main}.
 
@@ -412,12 +412,12 @@ Semilla de partición & 42 & \texttt{split\_seed}; fija la división de datos \\
 Semilla del modelo & 42 & \texttt{model\_seed}; controla aprendizaje e inicialización \\
 \bottomrule
 \end{tabular}
-\caption[Hiperparámetros congelados del perfil main-v1]{Hiperparámetros congelados del perfil \texttt{main-v1}. Perfil fijado a mano, no procedente de la sonda Optuna. Fuente: especificación de campaña y perfil mantenido en el repositorio.}
+\caption[Hiperparámetros de QRDQN]{Configuración de QRDQN fijada antes de los ensayos. El presupuesto de pasos indicado corresponde a la partición aleatoria completa. Fuente: especificación experimental y configuración guardada durante el entrenamiento.}
 \label{tab:hiperparametros-main}
 \end{table}
 
 \subsection{Persistencia del modelo y el preprocesamiento}
-El entrenamiento produce un directorio de ejecución conforme al esquema de artefactos~3.0. Este conserva configuración, métricas, entorno, monitorización, tiempos, resumen, modelo, escalador, percentiles de entrenamiento, nombres de características, manifiesto y sumas SHA-256. Persistir el preprocesamiento es esencial porque la Fase~2 debe reutilizar exactamente el estado de MAIN. Reajustar un escalador sobre tráfico de laboratorio filtraría información de la distribución de inferencia y rompería la trazabilidad.
+El entrenamiento produce un directorio de ejecución conforme al esquema de artefactos~3.0. Este conserva configuración, métricas, entorno, monitorización, tiempos, resumen, modelo, escalador, percentiles de entrenamiento, nombres de características, manifiesto y sumas SHA-256. Persistir el preprocesamiento es esencial porque la Fase~2 debe reutilizar exactamente el preprocesamiento ajustado al entrenar el QRDQN principal. Reajustar un escalador sobre tráfico de laboratorio filtraría información de la distribución de inferencia y rompería la trazabilidad.
 
 \section{Marco de implementación}
 El pipeline experimental está implementado en Python y se apoya en un conjunto de bibliotecas de código abierto bien establecidas. El componente de RL profundo principal utiliza la extensión \texttt{sb3-contrib} de Stable Baselines3, que proporciona una implementación contrastada de QRDQN con arquitectura de red configurable, buffer de repetición, programa de exploración y actualizaciones de la red objetivo \parencite{SB3ContribQRDQNDocs}. El envoltorio del entorno sigue la API de Gymnasium \parencite{GymnasiumDocs}, haciendo que el conjunto de datos de flujos sea compatible con cualquier bucle de entrenamiento que cumpla con Gymnasium sin cambios en la implementación del algoritmo.
@@ -426,7 +426,7 @@ El pipeline experimental está implementado en Python y se apoya en un conjunto 
 La carga y el preprocesamiento de datos se apoyan en \texttt{pandas} para la ingesta de CSV, la estandarización de columnas y la lectura fragmentada de ficheros grandes. Las matrices de características se convierten a arrays de \texttt{numpy} y se castean a \texttt{float32} antes de entrar en el entorno de Gymnasium o en la línea base supervisada. La estandarización utiliza \texttt{StandardScaler} de \texttt{scikit-learn}, elegido por su compatibilidad con el protocolo de serialización de \texttt{sklearn}, que permite persistir y recargar los escaladores ajustados sin reimplementación. La línea base de Random Forest también utiliza \texttt{scikit-learn}, consumiendo los mismos arrays de entrada que entran en el entorno de RL. Esta ruta de datos compartida garantiza que cualquier diferencia de rendimiento entre los dos modelos refleje el comportamiento algorítmico y no una discrepancia en el manejo de los datos.
 
 \subsection{Gestión de artefactos}
-Cada ejecución produce un \texttt{RUN\_ID} único y autocontenido. Los trabajos de validación e inferencia generan artefactos independientes que enlazan la ejecución fuente y la especificación. Al cerrar la campaña, el exportador copia cada ejecución física sellada y genera un paquete comprimido con suma de comprobación; los puntos declarados como alias reutilizan la misma procedencia sin duplicar binarios. Git conserva la especificación, índices y evidencia ligera revisable, mientras que Git LFS se reserva para binarios rastreados que lo requieran.
+Cada entrenamiento tiene un identificador propio. Las validaciones y la inferencia de laboratorio conservan un enlace al modelo y a la partición utilizados. El repositorio publica la especificación, los índices, las métricas y los manifiestos. Las sumas de comprobación permiten verificar las copias de los archivos de cada entrenamiento.
 
 \subsection{Controles de reproducibilidad}
 \texttt{split\_seed} gobierna la selección y partición de filas; \texttt{model\_seed} se propaga a \texttt{numpy}, \texttt{random}, \texttt{torch}, el entorno y el modelo. Cada punto conserva ambos valores. El estudio de semillas mantiene fijo \texttt{split\_seed=42} y cambia \texttt{model\_seed=42--46}, con un directorio por ejecución. Estos controles reducen ambigüedad, aunque no eliminan todo el indeterminismo de kernels GPU; el entorno real y sus versiones se capturan en \texttt{environment.json}.
