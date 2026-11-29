@@ -212,7 +212,7 @@ La Figura~\ref{fig:agente-entorno} representa el bucle agente--entorno usado en 
 \label{fig:agente-entorno}
 \end{figure}
 
-La penalización por falso negativo domina la señal de recompensa. Un agente que emite \texttt{PERMIT} en cada observación acumula un retorno muy negativo en tráfico con alta proporción de ataques, mientras que un agente que emite \texttt{BLOCK} en cada observación acumula penalizaciones por falsos positivos sin obtener crédito por detección de ataques. La estructura de recompensa está por tanto diseñada para alejar al agente de políticas constantes degeneradas y conducirlo hacia un comportamiento discriminativo. La recompensa cero para el verdadero negativo es deliberada: recompensar explícitamente cada paso benigno correcto sesgaría al agente hacia maximizar la tasa de permiso en lugar de la calidad de detección. Estos valores son supuestos experimentales, no costes empresariales medidos. Se registran con cada ejecución para que las ejecuciones históricas puedan distinguirse de los valores por defecto actuales.
+La penalización por falso negativo domina la señal de recompensa. Un agente que emite \texttt{PERMIT} en cada observación acumula un retorno muy negativo en tráfico con alta proporción de ataques, mientras que un agente que emite \texttt{BLOCK} en cada observación acumula penalizaciones por falsos positivos sin obtener crédito por detección de ataques. La estructura de recompensa está por tanto diseñada para alejar al agente de políticas constantes degeneradas y conducirlo hacia un comportamiento discriminativo. La recompensa cero para el verdadero negativo es deliberada: recompensar explícitamente cada paso benigno correcto sesgaría al agente hacia maximizar la tasa de permiso en lugar de la calidad de detección. Estos valores son supuestos experimentales, no costes empresariales medidos. Se registran con cada ejecución para que se puedan consultar los valores utilizados en el entrenamiento.
 
 Los valores de la Tabla~\ref{tab:reward-matrix} admiten además una lectura como compromiso multiobjetivo implícito entre dos objetivos operativos, seguridad (minimizar ataques admitidos) e impacto (minimizar el bloqueo de tráfico legítimo), que se resume en la Tabla~\ref{tab:recompensa-multiobjetivo}.
 
@@ -303,7 +303,7 @@ La arquitectura de red del perfil \texttt{main-v1} se resume en la Figura~\ref{f
 \begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{\input{figuras/f5_arquitectura_qrdqn}}
-\caption[Arquitectura QRDQN del perfil main-v1]{Arquitectura QRDQN del perfil congelado \texttt{main-v1}: observación canónica, capas densas, cuantiles por acción y decisión final por media de cuantiles. Fuente: elaboración propia a partir del perfil actual y del artefacto histórico coherente con esa arquitectura.}
+\caption[Arquitectura QRDQN del perfil main-v1]{Arquitectura QRDQN del perfil congelado \texttt{main-v1}: observación canónica, capas densas, cuantiles por acción y decisión final por media de cuantiles. Fuente: elaboración propia a partir del perfil \texttt{main-v1} y de la configuración de la ejecución principal.}
 \label{fig:arquitectura-qrdqn}
 \end{figure}
 
@@ -383,7 +383,7 @@ El Algoritmo~\ref{alg:entrenamiento-qrdqn} formaliza este pipeline de entrenamie
 \subsection{Procedencia de los hiperparámetros}
 Los hiperparámetros ($\gamma = 0$, arquitectura \texttt{[1024, 1024, 512]}, $200$ cuantiles, tasa de aprendizaje $5\times10^{-5}$, $20$ pasos de gradiente y $3\,000\,000$ de pasos para el perfil completo) constituyen el perfil fijo \texttt{main-v1}, establecido manualmente y congelado antes de la campaña final. No proceden de una búsqueda automática. El repositorio conserva una sonda Optuna exploratoria cuyo espacio no contiene esta combinación; por tanto, el perfil no debe presentarse como un óptimo seleccionado por esa sonda.
 
-El listado completo de valores congelados se recoge en la Tabla~\ref{tab:hiperparametros-main}. La MAIN histórica comparte estos valores relevantes, pero no sustituye la ejecución fresca exigida por la campaña.
+El listado completo de valores congelados se recoge en la Tabla~\ref{tab:hiperparametros-main}.
 
 \begin{table}[htbp]
 \centering
