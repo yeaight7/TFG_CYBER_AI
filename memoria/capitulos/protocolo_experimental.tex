@@ -1,28 +1,28 @@
 \chapter{Protocolo experimental}
 \label{cap:protocolo-experimental}
 
-El protocolo distingue entre el diseño aprobado y la evidencia ya ejecutada. La especificación autoritativa de la campaña final es \path{experiments/final_experiment_campaign.json}; los artefactos históricos se conservan para contexto, pero no satisfacen una celda final por coincidencia aproximada. El perfil científico \texttt{main-v1} está congelado y la campaña no modifica arquitectura, recompensa, contrato canónico ni hiperparámetros MAIN.
+La campaña experimental de este TFG se diseñó según la especificación \path{experiments/final_experiment_campaign.json}. El perfil \texttt{main-v1} fija la arquitectura, la recompensa, el esquema de características y los hiperparámetros de QRDQN.
 
 \section{Preguntas experimentales}
 
 La campaña responde a siete preguntas ordenadas:
 
 \begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=*]
-    \item ¿reproduce una MAIN fresca la capacidad de aprendizaje intradistribución del pipeline actual?;
-    \item ¿coinciden la evaluación persistida y una reevaluación directa del mismo modelo sobre el mismo test?;
-    \item ¿qué parte del resultado aleatorio puede asociarse a duplicados y cuánto cambia al separar días?;
-    \item ¿cómo varía el comportamiento al aumentar el tamaño de entrenamiento y su presupuesto proporcional?;
-    \item ¿cuánto cambia al variar solo la semilla del modelo sobre una partición fija?;
-    \item ¿qué sensibilidad aparece al retener cuatro escenarios dirigidos?;
-    \item ¿los patrones observados son específicos de QRDQN o también aparecen en Random Forest, y cómo se transfieren a la captura de laboratorio?
+    \item ¿Con qué precisión y sensibilidad detecta ataques QRDQN en una partición aleatoria de CICIDS2017?
+    \item ¿Coinciden la evaluación persistida y una reevaluación directa del mismo modelo sobre el mismo test?
+    \item ¿Qué parte del resultado aleatorio puede asociarse a duplicados y cuánto cambia al separar días?
+    \item ¿Cómo varía el comportamiento al aumentar el tamaño de entrenamiento y su presupuesto proporcional?
+    \item ¿Cuánto cambia al variar solo la semilla del modelo sobre una partición fija?
+    \item ¿Qué sensibilidad aparece al retener cuatro escenarios dirigidos?
+    \item ¿Los patrones observados son específicos de QRDQN o también aparecen en Random Forest, y cómo se transfieren a la captura de laboratorio?
 \end{enumerate}
 
-La Figura~\ref{fig:campana-final} muestra las dependencias entre bloques. La MAIN proporciona el modelo o la partición a cuatro auxiliares. El control barajado tiene su propio entrenamiento. Los alias reutilizan una ejecución física identificada.
+La Figura~\ref{fig:campana-final} reúne los ensayos. Los 15 entrenamientos de QRDQN y los siete de Random Forest cubren 24 puntos del diseño. La ejecución principal (MAIN) sirve también como último punto de la escala de tamaños. El ensayo con un millón de filas y semilla 42 inicia la serie de semillas.
 
 \begin{figure}[htbp]
 \centering
 \input{figuras/f18_campana_final}
-\caption[Visión general de la campaña experimental final]{Relación entre la MAIN fresca, la partición completa por días, la escalera de tamaños, la sensibilidad a semilla, los cuatro escenarios retenidos, las comparaciones RF y las validaciones auxiliares. Las flechas indican reutilización de artefactos o comparación emparejada, no resultados. Fuente: elaboración propia a partir de \path{experiments/final_experiment_campaign.json}.}
+\caption[Diseño de la campaña experimental]{Diseño de la evaluación de QRDQN en CICIDS2017. Random Forest utiliza las mismas particiones en siete escenarios. La Fase~2 evalúa el modelo principal en una captura de laboratorio. Fuente: \path{experiments/final_experiment_campaign.json}.}
 \label{fig:campana-final}
 \end{figure}
 
@@ -60,9 +60,9 @@ La separación entre semillas evita que un estudio de estabilidad del modelo cam
 
 El perfil MAIN fija la representación de 152 dimensiones, la arquitectura \texttt{[1024,1024,512]}, 200 cuantiles, tasa de aprendizaje $5\times10^{-5}$, $\gamma=0$, 20 pasos de gradiente por ciclo y la recompensa \texttt{tp=1.5}, \texttt{fp=-2.0}, \texttt{fn=-5.0}, \texttt{omission=0.0}. La ejecución completa usa $3\,000\,000$ de pasos. Estos valores proceden del perfil congelado, cuya firma se registra en la especificación; no se vuelven a ajustar durante la campaña.
 
-La MAIN final \texttt{qrdqn\_main\_random\_full\_s42\_m42} usa el conjunto completo, partición aleatoria estratificada, \texttt{split\_seed=42}, \texttt{model\_seed=42} y $3\,000\,000$ de pasos. Es una ejecución fresca: la MAIN histórica de 2026 no se promueve ni se copia para ocupar esta celda.
+La MAIN final \texttt{qrdqn\_main\_random\_full\_s42\_m42} usa el conjunto completo, partición aleatoria estratificada, \texttt{split\_seed=42}, \texttt{model\_seed=42} y $3\,000\,000$ de pasos.
 
-La referencia de junio de 2026 ordenaba los CSV por nombre antes de aplicar la partición aleatoria. El protocolo actual los ordena por día. Con la misma semilla y los mismos recuentos de etiquetas, los contenidos de prueba tienen hashes distintos. En la campaña, el registro de la MAIN coincide con la huella de los datos de prueba obtenida al reproducir el orden por día. Las parejas QRDQN y Random Forest se comparan sobre sus respectivos escenarios. La referencia histórica se conserva para reproducir su protocolo original.
+Para reproducir la partición hay que concatenar los CSV en el orden de los días. La semilla y los recuentos por clase pueden coincidir incluso cuando cambian los flujos seleccionados. El protocolo verifica la huella de las observaciones de prueba de cada pareja QRDQN--Random Forest (Anexo~\ref{cap:anexo-artefactos}).
 
 \section{Matriz primaria}
 
@@ -70,7 +70,7 @@ La referencia de junio de 2026 ordenaba los CSV por nombre antes de aplicar la p
 
 La MAIN usa una división aleatoria estratificada 80/20. Este diseño conserva la prevalencia aproximada y ofrece el punto intradistribución común para QRDQN y RF. Su objetivo es verificar capacidad de aprendizaje, no generalización externa.
 
-El contraste temporal \texttt{qrdqn\_day\_full\_s42\_m42} entrena con lunes, martes y miércoles y prueba con jueves y viernes. Usa el perfil completo y $3\,000\,000$ de pasos. Sustituye como evidencia temporal principal a la Comprobación~C histórica, que era una red proxy de $30\,000$ pasos.
+El contraste temporal \texttt{qrdqn\_day\_full\_s42\_m42} entrena con lunes, martes y miércoles y prueba con jueves y viernes. Usa el perfil completo y $3\,000\,000$ de pasos.
 
 \subsection{Escalera de tamaños}
 
@@ -101,7 +101,7 @@ La campaña incluyó cinco trabajos auxiliares:
     \item \textbf{bootstrap}: $10\,000$ remuestreos estratificados con semilla 12345 sobre el test fijo;
     \item \textbf{duplicados}: cuantifica duplicados internos y coincidencias exactas entre entrenamiento y prueba;
     \item \textbf{etiquetas barajadas}: control breve de $10\,000$ pasos que debe perder la señal predictiva cuando se destruye la relación con la etiqueta;
-    \item \textbf{Fase 2 fresca}: aplica MAIN, escalador y percentiles finales a la captura de laboratorio.
+    \item \textbf{evaluación de laboratorio (Fase~2)}: aplica MAIN, escalador y percentiles finales a la captura de laboratorio.
 \end{itemize}
 
 El \emph{bootstrap} no reentrena el modelo y no mide varianza entre semillas. El análisis de duplicados tampoco atribuye por sí mismo causalidad al rendimiento. Ambos se interpretan junto con los contrastes que cambian la distribución.
@@ -125,7 +125,7 @@ Las curvas de entrenamiento describen optimización, no evaluación. Los interva
 
 \section{Fase 2: inferencia offline y diagnósticos}
 
-La inferencia fresca carga el modelo, escalador, percentiles y nombres de características de MAIN. El mapeo construye la observación canónica, registra qué columnas fuente están disponibles, sanea valores no finitos de acuerdo con el contrato y aplica el escalador persistido. No vuelve a ajustar ningún estado con la captura de laboratorio.
+La inferencia de la campaña carga el modelo, escalador, percentiles y nombres de características de MAIN. El mapeo construye la observación canónica, registra qué columnas fuente están disponibles, sanea valores no finitos de acuerdo con el contrato y aplica el escalador persistido. No vuelve a ajustar ningún estado con la captura de laboratorio.
 
 Los diagnósticos incluyen presencia de características, valores no finitos, valores estandarizados extremos, recorte respecto a percentiles de entrenamiento y tasa de bloqueo. Si existen etiquetas válidas se calculan las mismas métricas binarias. La Figura~\ref{fig:pipeline-fase2} refleja que el modelo utilizado procede de la MAIN final y que las salidas mantienen procedencia.
 
