@@ -88,18 +88,3 @@ Random Forest & \path{runs/cicids2017/baseline_random_forest_comparison/} & Prue
 Prueba de Fase~2 & \path{runs/phase2/P2v2_pred_20260610_161231_MAIN/} & Prueba de inferencia en laboratorio \\
 \bottomrule
 \end{longtable}
-
-\section{Git, LFS y exportación}
-
-Los JSON, CSV agregados, resúmenes, diagnósticos y manifiestos pequeños son apropiados para revisión en Git. Los modelos, predicciones voluminosas y otros binarios rastreados utilizan Git LFS cuando la política del repositorio lo indica. Los CSV originales, cachés generadas y paquetes de recuperación no se añaden automáticamente al historial.
-
-Tras cada ejecución física validada, la exportación externa contiene una copia restaurable del directorio y un \texttt{tar.gz} con SHA-256. La copia no demuestra por sí sola almacenamiento independiente duradero, pero reduce el riesgo de perder evidencia durante una campaña larga y permite reanudar una exportación sin reentrenar.
-
-\section{Localización de la evidencia final}
-\label{sec:rastro-campana}
-
-La campaña es \path{final-experiment-v1-20261128T163450Z}. Bajo \path{runs/final_campaign/aggregates/}, su directorio contiene \path{campaign_summary.json} y los 16 agregados. El manifiesto de figuras registra el SHA-256 del resumen (\texttt{f97e8d8c0cd6}\ldots). Bajo \path{runs/final_campaign/}, su directorio contiene \path{campaign_state.json}, la especificación original y los intentos físicos. Los campos \path{artifact_dir} se resuelven desde esta segunda ruta.
-
-En \path{qrdqn_vs_rf.csv} cada pareja identifica ambos modelos, la huella del test y sus manifiestos. En los intentos se consultan \path{config.json}, \path{metrics.json} y \path{predictions.npz}. Los alias enlazan el intento que produjo las predicciones.
-
-Bajo \path{attempts/}, la MAIN es \path{qrdqn_main_random_full_s42_m42/attempt-1/}. La entrada \path{export} del estado registra la ruta y el SHA-256 de su archivo comprimido verificado. La validación directa conserva \path{main_direct_validation/attempt-2/validation_results.json}. Los intentos~1 de \path{main_bootstrap_ci}, \path{main_duplicate_analysis} y \path{shuffled_label_validation_s42_m42} guardan, respectivamente, \path{bootstrap_ci.json}, \path{duplicate_analysis.json} y \path{metrics.json}. En \path{phase2_fresh_main/attempt-1/} se conservan las métricas, los diagnósticos y la configuración que vincula el modelo con el CSV privado.
