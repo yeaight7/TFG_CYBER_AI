@@ -2,7 +2,7 @@
 
 ## Final campaign manuscript figures
 
-The manuscript shows nine figures from campaign `final-experiment-v1-20261128T163450Z`. The renderer reads the validated campaign aggregates, and the figure manifest records the input and output checksums. [Renderer](../../scripts/make_final_campaign_thesis_figures.py) · [Validated aggregates](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) · [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json)
+Nine evaluation figures summarize campaign `final-experiment-v1-20261128T163450Z`. The renderer reads the validated campaign aggregates, and the figure manifest records the input and output checksums. [Renderer](../../scripts/make_final_campaign_thesis_figures.py) · [Validated aggregates](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/) · [November figure manifest](../../memoria/figuras/final_campaign/figure_manifest.json)
 
 | Manuscript figure | Plotted data and source |
 |---|---|
@@ -21,6 +21,20 @@ The campaign MAIN matrix uses raw counts for shading and each cell's share of th
 The artifact appendix lists the development runs. The archived figure manifest records the source data for figures F8–F15. [Artifact appendix](../../memoria/capitulos/anexo_d_artefactos.tex) · [Archived figure manifest](../../memoria/figuras/figures_manifest.json)
 
 Figure 5.1 groups the campaign design by evaluation setting. Its accompanying text identifies the two reused QRDQN runs. [Vector diagram](../../memoria/figuras/f18_campana_final.tex) · [Campaign specification](../../experiments/final_experiment_campaign.json)
+
+## Training and resource figures
+
+Seven additional vector figures use the accepted attempts of the same campaign. The renderer checks the aggregate inventory, the attempt manifests and the hashes of the scalar exports and telemetry it reads. For duration comparisons it also checks each aggregate timing against its attempt’s `timing.json`. From the repository root, run `python scripts/make_training_figures.py` with the project dependencies and Matplotlib installed. The scalar CSVs may be materialized or present in the local Git LFS object store. [Renderer](../../scripts/make_training_figures.py) · [Output checksums](../../memoria/figuras/entrenamiento/manifest.json)
+
+| Figure | Training records and interpretation |
+|---|---|
+| [Return on the two full splits](../../memoria/figuras/entrenamiento/aprendizaje_retorno.pdf) | `rollout/ep_rew_mean` from the MAIN and the full day split. Each point summarizes up to 100 completed episodes from the training partition. |
+| [Quantile loss and exploration](../../memoria/figuras/entrenamiento/aprendizaje_perdida_exploracion.pdf) | `train/loss` and `rollout/exploration_rate` from both full runs. The shared exploration series is checked for equality. |
+| [Returns with one CSV held out](../../memoria/figuras/entrenamiento/aprendizaje_escenarios.pdf) | Four QRDQN return series from the attempts in `targeted_holdouts.json`. The corresponding held-out test metrics appear separately in the chapter. |
+| [Training durations](../../memoria/figuras/entrenamiento/aprendizaje_tiempos.pdf) | Seven pairs from `qrdqn_vs_rf.csv`. Elapsed minutes come from the training phase of each attempt. |
+| [Six training budgets](../../memoria/figuras/entrenamiento/aprendizaje_escala.pdf) | Return by observed step from `size_ladder.json`, with the full ladder point resolved to the MAIN. The shortest run has three return records. |
+| [Five model seeds](../../memoria/figuras/entrenamiento/aprendizaje_semillas.pdf) | Return from the five `seed_sensitivity.json` attempts, reusing the 1M ladder attempt for seed 42. The second panel shows each seed’s deviation from the median at the same recorded step. |
+| [GPU use and power](../../memoria/figuras/entrenamiento/aprendizaje_gpu.pdf) | The 254 timestamped device samples in the MAIN’s `system_metrics.csv`. The horizontal axis measures elapsed minutes from the first sample. |
 
 ## Archived September supervision audit
 

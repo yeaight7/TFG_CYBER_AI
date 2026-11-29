@@ -3,7 +3,7 @@
 - [Canonical Spanish source](../../memoria/memoria.tex)
 - [Earlier working draft (PDF)](../../memoria/memoria.pdf)
 - [Finalization register](FINALIZATION_REGISTER.md) for open work, evidence boundaries and submission checks
-- [Figure audit](FIGURE_AUDIT.md) for the nine final campaign figures and the archived September decisions
+- [Figure audit](FIGURE_AUDIT.md) for the nine evaluation figures, seven training and resource figures, and archived September decisions
 - [Defense resources](../defensa/README.md)
 
 The manuscript incorporates results from the final campaign, `final-experiment-v1-20261128T163450Z`. The local review PDF is `scratch/memoria-final-20261128/memoria.pdf` relative to the repository root. Formal submission is pending.
