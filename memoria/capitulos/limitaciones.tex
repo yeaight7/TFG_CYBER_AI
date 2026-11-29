@@ -8,12 +8,14 @@ Al separar por días cambian simultáneamente los escenarios, la composición de
 
 \section{Presupuesto experimental y comparación de modelos}
 
+Los registros de entrenamiento contienen retornos episódicos y pérdidas. La evaluación de ataque sobre el test se hizo al finalizar cada entrenamiento. Por eso las curvas permiten estudiar la optimización, mientras que el paso que habría maximizado la F1 sobre otros datos queda sin determinar.
+
 Las cinco semillas describen la variación del entrenamiento en una sola partición aleatoria, con un millón de filas y $1\,324\,741$ pasos solicitados. La MAIN de tres millones de pasos, el día completo y los modelos de los archivos retenidos se entrenaron con una semilla de modelo por escenario. En la escalera crecieron conjuntamente el número de filas y los pasos. Así, los datos disponibles permiten describir la respuesta a los seis presupuestos ensayados. Quedan por aislar el efecto causal de cada recurso y la sensibilidad a otras particiones.
 
 La comparación cubre QRDQN y una familia supervisada, Random Forest. Las siete parejas comparten las observaciones de entrenamiento y de prueba dentro de cada escenario.
 
 \section{Formulación y validez externa}
 
-Con $\gamma=0$, la acción sobre un flujo carece de efecto sobre el siguiente. La evaluación mide clasificación binaria con costes fijos. Quedan sin modelar la respuesta del tráfico al bloqueo y los costes reales en servicio.
+El entorno fija el orden de los flujos al iniciar el episodio y avanza al siguiente con independencia de la acción elegida. Con $\gamma=0$, la actualización solo utiliza la recompensa inmediata. La evaluación mide clasificación binaria con costes fijos. Quedan sin modelar la respuesta del tráfico al bloqueo y los costes reales en servicio.
 
 La Fase~2 utilizó un único laboratorio doméstico. El operador capturó los paquetes, extrajo los flujos y los etiquetó según la actividad prevista. El hash identifica el CSV privado. Para reproducirlo desde los paquetes hace falta documentar con más detalle ese proceso manual. Las decisiones \texttt{BLOCK} son offline. Para evaluar su uso operativo harían falta observaciones independientes, costes contrastados y medidas de latencia y disponibilidad en servicio.
