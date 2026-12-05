@@ -1,47 +1,44 @@
-# Thesis figure audit
+# Figuras y fuentes de la memoria
 
-## Evaluation figures
+## Evaluación
 
-The manuscript uses nine editorial figures from the final campaign. They summarize the complete random partition, fixed-test uncertainty, exact feature overlap, day-based partition, four reserved captures, matched QRDQN/Random Forest results, training-size budgets, model-seed sensitivity and laboratory evaluation. The editorial PDFs and their manifest are in [`memoria/figuras/evaluacion/`](../../memoria/figuras/evaluacion/).
+Las nueve figuras de evaluación proceden de las tablas validadas de la campaña. El [manifiesto editorial](../../memoria/figuras/evaluacion/figure_manifest.json) identifica cada PDF, las entradas y sus sumas SHA-256.
 
-Reproduce the nine PDFs from the validated campaign aggregate with the same generator and arguments:
+| Figura | Qué representa | Fuente |
+| --- | --- | --- |
+| [Matriz de confusión](../../memoria/figuras/evaluacion/matriz_confusion.pdf) | Recuentos y porcentajes sobre los 566.149 flujos de prueba de la partición aleatoria completa. | [main.json](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main.json) |
+| [Intervalos bootstrap](../../memoria/figuras/evaluacion/intervalos_bootstrap.pdf) | Intervalos del 95 % al remuestrear las predicciones del QRDQN principal. | [main_bootstrap_ci.json](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main_bootstrap_ci.json) |
+| [Coincidencias exactas](../../memoria/figuras/evaluacion/coincidencias_exactas.pdf) | Filas de prueba cuyas características coinciden exactamente con las de alguna fila de entrenamiento. | [main_duplicate_analysis.json](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main_duplicate_analysis.json) |
+| [Partición por días](../../memoria/figuras/evaluacion/particion_por_dias.pdf) | Sensibilidad, F1 de ataque y exactitud balanceada al evaluar jueves y viernes. | [day_split.json](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/day_split.json) |
+| [Capturas reservadas](../../memoria/figuras/evaluacion/capturas_reservadas.pdf) | F1 de ataque de QRDQN y Random Forest en cada uno de los cuatro archivos reservados. | [qrdqn_vs_rf.csv](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/qrdqn_vs_rf.csv) |
+| [QRDQN y Random Forest](../../memoria/figuras/evaluacion/comparacion_qrdqn_rf.pdf) | Sensibilidad y F1 de ataque en las siete comparaciones emparejadas. | [qrdqn_vs_rf.csv](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/qrdqn_vs_rf.csv) |
+| [Tamaño de entrenamiento](../../memoria/figuras/evaluacion/tamano_entrenamiento.pdf) | F1 de ataque y sensibilidad al variar conjuntamente filas y pasos. | [size_ladder.json](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/size_ladder.json) |
+| [Semillas del modelo](../../memoria/figuras/evaluacion/semillas_modelo.pdf) | F1 de ataque y sensibilidad para cinco semillas con el mismo millón de filas. | [seed_sensitivity.json](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/seed_sensitivity.json) |
+| [Evaluación de laboratorio](../../memoria/figuras/evaluacion/inferencia_laboratorio.pdf) | Métricas y diagnósticos de los flujos de la captura privada. | [phase2_fresh_main.json](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/phase2_fresh_main.json) |
+
+## Entrenamiento y recursos
+
+Para localizar los datos, seguir `artifact_dir` desde la tabla hasta el intento aceptado. El [generador](../../scripts/make_training_figures.py) verifica los tiempos y lee los escalares `rollout/ep_rew_mean`, `train/loss` y `rollout/exploration_rate` de los archivos exportados por TensorBoard. El [manifiesto de entrenamiento](../../memoria/figuras/entrenamiento/manifest.json) vincula las siete salidas con la campaña.
+
+| Figura | Qué representa | Fuente |
+| --- | --- | --- |
+| [Retorno episódico](../../memoria/figuras/entrenamiento/aprendizaje_retorno.pdf) | Media móvil de hasta 100 episodios en la partición aleatoria completa y en la partición por días. | [Partición aleatoria](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main.json) · [Días](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/day_split.json) |
+| [Pérdida y exploración](../../memoria/figuras/entrenamiento/aprendizaje_perdida_exploracion.pdf) | Series de pérdida y tasa de exploración de ambos entrenamientos completos. | [Partición aleatoria](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main.json) · [Días](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/day_split.json) |
+| [Una captura reservada](../../memoria/figuras/entrenamiento/aprendizaje_escenarios.pdf) | Retorno en entrenamiento para cada uno de los cuatro archivos reservados. | [Capturas](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/targeted_holdouts.json) |
+| [Duración de entrenamiento](../../memoria/figuras/entrenamiento/aprendizaje_tiempos.pdf) | Minutos de la fase de entrenamiento tomados de los archivos `timing.json` de las siete parejas. | [Parejas](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/qrdqn_vs_rf.csv) |
+| [Seis presupuestos](../../memoria/figuras/entrenamiento/aprendizaje_escala.pdf) | Retorno por paso observado. El presupuesto completo reutiliza el QRDQN principal. | [Tamaños](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/size_ladder.json) |
+| [Cinco semillas](../../memoria/figuras/entrenamiento/aprendizaje_semillas.pdf) | Retorno por paso y desviación respecto a la mediana. La semilla 42 reutiliza el entrenamiento de un millón de filas. | [Semillas](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/seed_sensitivity.json) |
+| [Uso y potencia de la GPU](../../memoria/figuras/entrenamiento/aprendizaje_gpu.pdf) | 254 muestras del QRDQN principal. El eje temporal mide minutos desde la primera muestra. | [Telemetría](../../runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_main_random_full_s42_m42/attempt-1/system_metrics.csv) |
+
+## Generación para revisión
+
+Desde la raíz del repositorio, ejecutar en PowerShell con uv y el entorno bloqueado del proyecto. Los escalares deben estar materializados o disponibles en el almacén local de Git LFS. Cada ejecución crea sus figuras en un directorio de revisión nuevo.
 
 ```powershell
-python scripts/make_final_campaign_thesis_figures.py --editorial --aggregate-dir runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z --output-dir memoria/figuras/evaluacion
+$reviewDir = Join-Path 'scratch' ('figuras-' + [guid]::NewGuid().ToString('N'))
+$tables = 'runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z'
+uv run --locked python scripts/make_final_campaign_thesis_figures.py --editorial --aggregate-dir $tables --output-dir "$reviewDir/evaluacion"
+uv run --locked python scripts/make_training_figures.py --output-dir "$reviewDir/entrenamiento"
 ```
 
-| Manuscript figure | Plotted data and source |
-|---|---|
-| [Confusion matrix](../../memoria/figuras/evaluacion/matriz_confusion.pdf) | Counts and percentages of the complete test partition from `main.json`. |
-| [Bootstrap intervals](../../memoria/figuras/evaluacion/intervalos_bootstrap.pdf) | Fixed-test estimates and 95% stratified bootstrap intervals from `main_bootstrap_ci.json`. |
-| [Exact feature matches](../../memoria/figuras/evaluacion/coincidencias_exactas.pdf) | Exact feature overlap between training and test from `main_duplicate_analysis.json`. |
-| [Day-based partition](../../memoria/figuras/evaluacion/particion_por_dias.pdf) | Attack recall, attack F1 and balanced accuracy from `day_split.json`. |
-| [Reserved captures](../../memoria/figuras/evaluacion/capturas_reservadas.pdf) | Matched attack F1 across four reserved CICIDS2017 captures from `qrdqn_vs_rf.csv`. |
-| [Matched QRDQN and Random Forest](../../memoria/figuras/evaluacion/comparacion_qrdqn_rf.pdf) | Attack recall and F1 across seven matched partitions from `qrdqn_vs_rf.csv`. |
-| [Training-size budgets](../../memoria/figuras/evaluacion/tamano_entrenamiento.pdf) | QRDQN attack F1 and recall under the proportional budgets in `size_ladder.json`. |
-| [Model-seed sensitivity](../../memoria/figuras/evaluacion/semillas_modelo.pdf) | Attack F1 and recall for seeds 42–46 at one million training rows from `seed_sensitivity.json`. |
-| [Laboratory evaluation](../../memoria/figuras/evaluacion/inferencia_laboratorio.pdf) | Offline capture metrics and scaling diagnostics from `phase2_fresh_main.json`. |
-
-The editorial figure manifest records the input and output checksums at [`memoria/figuras/evaluacion/figure_manifest.json`](../../memoria/figuras/evaluacion/figure_manifest.json). The campaign specification and accepted aggregates remain available at [`experiments/final_experiment_campaign.json`](../../experiments/final_experiment_campaign.json) and [`runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/).
-
-The confusion matrix uses raw counts for shading and each cell's share of the complete test set for percentage labels. The archived campaign figures and manifest remain at their original paths under [`memoria/figuras/final_campaign/`](../../memoria/figuras/final_campaign/) and [`memoria/figuras/figures_manifest.json`](../../memoria/figuras/figures_manifest.json); they are retained for provenance, not used as the current manuscript figures.
-
-## Training and resource figures
-
-Seven additional vector figures use accepted campaign attempts. The renderer checks the aggregate inventory, attempt manifests, hashes of scalar exports and telemetry, and the agreement between aggregate timings and each attempt's `timing.json`. From the repository root, run `python scripts/make_training_figures.py` with the project dependencies and Matplotlib installed. Scalar CSVs may be materialized or present in the local Git LFS object store. [Renderer](../../scripts/make_training_figures.py) · [Output checksums](../../memoria/figuras/entrenamiento/manifest.json)
-
-| Figure | Training records and interpretation |
-|---|---|
-| [Return on complete random and day-based partitions](../../memoria/figuras/entrenamiento/aprendizaje_retorno.pdf) | `rollout/ep_rew_mean` for the principal QRDQN model and the day-based partition. Each point summarizes up to 100 completed episodes from the training partition. |
-| [Quantile loss and exploration](../../memoria/figuras/entrenamiento/aprendizaje_perdida_exploracion.pdf) | `train/loss` and `rollout/exploration_rate` from both full-data runs. The shared exploration series is checked for equality. |
-| [Returns with one capture reserved](../../memoria/figuras/entrenamiento/aprendizaje_escenarios.pdf) | Four QRDQN return series from the attempts in `targeted_holdouts.json`. Detection metrics on each reserved capture are reported separately. |
-| [Training durations](../../memoria/figuras/entrenamiento/aprendizaje_tiempos.pdf) | Seven matched pairs from `qrdqn_vs_rf.csv`. Elapsed minutes come from the training phase of each attempt. |
-| [Six training budgets](../../memoria/figuras/entrenamiento/aprendizaje_escala.pdf) | Return by observed step from `size_ladder.json`; the complete-budget point reuses the principal QRDQN model. The shortest run has three return records. |
-| [Five model seeds](../../memoria/figuras/entrenamiento/aprendizaje_semillas.pdf) | Return from five `seed_sensitivity.json` attempts, reusing the one-million-row run for seed 42. The second panel shows each seed's deviation from the median at the same recorded step. |
-| [GPU use and power](../../memoria/figuras/entrenamiento/aprendizaje_gpu.pdf) | The 254 timestamped device samples in the complete-random-partition attempt's `system_metrics.csv`. The horizontal axis measures elapsed minutes from the first sample. |
-
-## Provenance and verification
-
-- Quantitative geometry is rendered programmatically from validated campaign JSON, CSV and run artifacts. Preserve the declared source file, run configuration, metric and split when checking a plotted claim.
-- Archived development figures remain available at their original paths through [`memoria/figuras/figures_manifest.json`](../../memoria/figuras/figures_manifest.json). They are not evidence for the current evaluation results.
-- Inspect caption provenance, readable labels and typography in the built PDF. Keep the complete random partition, day-based partition, reserved captures and laboratory evaluation clearly distinguished.
+Los PDF publicados se verifican contra sus propios manifiestos. En la reproducción local, las 16 figuras presentaron el mismo texto y los mismos píxeles a 150 ppp que las copias versionadas, con sumas SHA-256 distintas. El [manifiesto de las figuras originales de campaña](../../memoria/figuras/final_campaign/figure_manifest.json) conserva las referencias que utiliza el [generador editorial](../../scripts/make_final_campaign_thesis_figures.py).

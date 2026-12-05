@@ -1,10 +1,9 @@
 # Documentation
 
-- [Project overview](../README.md) and [technical context](../.github/AGENT_CONTEXT.md)
-- [Final campaign matrix](../experiments/final_experiment_campaign.json) and [GPU operating guide](gpu_experimental_environment.md)
-- [Reproducibility and artifact policy](reproducibility.md)
-- [Artifact-backed results](results.md) and [experiment history](../experiments/README.md)
-- [Phase 2 scope](phase%202/AGENT_CONTEXT.md) and [offline inference workflow](phase%202/phase2_plan.md)
-- [Canonical thesis source](../memoria/memoria.tex), [submission and figure checks](thesis/README.md), and [Spanish defense preparation](defensa/README.md)
+- [Accepted results and models](results.md) and [run artifact index](../runs/README.md)
+- [Project technical context](../.github/AGENT_CONTEXT.md) and [locked campaign design](../experiments/final_experiment_campaign.json)
+- [Source CSV order, split fingerprints and artifact policy](reproducibility.md) and [campaign operating guide](gpu_experimental_environment.md)
+- [Phase 2 evaluation and offline inference workflow](phase%202/AGENT_CONTEXT.md) and [private input provenance](../pcaps/README.md)
+- [Spanish thesis source](../memoria/memoria.tex), [figure audit](thesis/FIGURE_AUDIT.md), [finalization register](thesis/FINALIZATION_REGISTER.md) and [defense materials](defensa/README.md)
 
-Technical documentation uses English. The canonical thesis and defense materials use Spanish. Check current behavior against the code and tie measured claims to their exact run artifacts.
+Technical documentation uses English. Manuscript, defense and submission materials use Spanish. Cite measurements from the accepted attempt for each result.

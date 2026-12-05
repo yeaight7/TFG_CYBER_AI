@@ -5,7 +5,7 @@ Use this guide to prepare the compute environment, validate inputs, run the camp
 ## Scientific contract
 
 - Use the frozen `main-v1` profile and its recorded content hash.
-- Preserve 76 canonical feature values plus 76 missingness-mask values: 152 observation dimensions.
+- Preserve 76 canonical feature values plus 76 column-presence indicators (152 observation dimensions).
 - Preserve `0 = BENIGN/PERMIT`, `1 = ATTACK/BLOCK`, and rewards `tp=1.5`, `fp=-2.0`, `fn=-5.0`, `omission=0.0`.
 - `split_seed` controls random partitioning and nested train subsets; `model_seed` controls model, environment, and runtime RNG.
 - Fit a new scaler on each run's final training partition only. Transform its test partition with that scaler.
@@ -17,45 +17,45 @@ Use this guide to prepare the compute environment, validate inputs, run the camp
 
 The [principal QRDQN result](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main.json) identifies training run `qrdqn_main_random_full_s42_m42`. It used the complete random training partition, 3,000,000 timesteps, `split_seed=42` and `model_seed=42`.
 
-The [June development test](../runs/cicids2017/MAIN_qrdqn_cicids2017_canonical_full_random_20260609_193655/config.json) has its own archived configuration. The [results index](results.md) identifies the 22 training runs in the campaign.
+Find the frozen model and train-only preprocessing in the [accepted artifact index](results.md#frozen-models-and-preprocessing).
 
 ## Exact campaign matrix
 
-The locked specification is [final_experiment_campaign.json](../experiments/final_experiment_campaign.json). It contains 22 new primary model-training executions, five auxiliary validation, analysis, and inference jobs, and two aliases. These produce 24 logical primary-training result points without duplicating physical evidence.
+The locked specification is [final_experiment_campaign.json](../experiments/final_experiment_campaign.json). The campaign trained 15 QRDQN models and seven Random Forest models. Two QRDQN models each appear in a second comparison, giving 24 primary comparison points. Five auxiliary jobs supply the controls and laboratory evaluation.
 
 ### QRDQN primary-training points
 
-| Logical ID | Partition / subset | Split seed | Model seed | Timesteps | Execution |
+| Logical ID | Partition / subset | Split seed | Model seed | Requested timesteps | Execution |
 |---|---|---:|---:|---:|---|
 | `qrdqn_main_random_full_s42_m42` | Full random train / fixed random test | 42 | 42 | 3,000,000 | Principal QRDQN model |
-| `qrdqn_day_full_s42_m42` | Monday–Wednesday / Thursday–Friday | N/A to file selection | 42 | 3,000,000 | New |
-| `qrdqn_ladder_100k_s42_m42` | Nested 100,000-row train / fixed random test | 42 | 42 | 132,474 | New |
-| `qrdqn_ladder_250k_s42_m42` | Nested 250,000-row train / fixed random test | 42 | 42 | 331,185 | New |
-| `qrdqn_ladder_500k_s42_m42` | Nested 500,000-row train / fixed random test | 42 | 42 | 662,370 | New |
-| `qrdqn_ladder_1m_s42_m42` | Nested 1,000,000-row train / fixed random test | 42 | 42 | 1,324,741 | New |
-| `qrdqn_ladder_2m_s42_m42` | Nested 2,000,000-row train / fixed random test | 42 | 42 | 2,649,482 | New |
+| `qrdqn_day_full_s42_m42` | Monday–Wednesday / Thursday–Friday | N/A to file selection | 42 | 3,000,000 | Trained |
+| `qrdqn_ladder_100k_s42_m42` | Nested 100,000-row train / fixed random test | 42 | 42 | 132,474 | Trained |
+| `qrdqn_ladder_250k_s42_m42` | Nested 250,000-row train / fixed random test | 42 | 42 | 331,185 | Trained |
+| `qrdqn_ladder_500k_s42_m42` | Nested 500,000-row train / fixed random test | 42 | 42 | 662,370 | Trained |
+| `qrdqn_ladder_1m_s42_m42` | Nested 1,000,000-row train / fixed random test | 42 | 42 | 1,324,741 | Trained |
+| `qrdqn_ladder_2m_s42_m42` | Nested 2,000,000-row train / fixed random test | 42 | 42 | 2,649,482 | Trained |
 | `qrdqn_ladder_full_s42_m42` | Full random train / fixed random test | 42 | 42 | 3,000,000 | Reuses the principal QRDQN model |
 | `qrdqn_seed_1m_s42_m42` | Same nested 1,000,000 rows / fixed random test | 42 | 42 | 1,324,741 | Alias of 1M ladder run |
-| `qrdqn_seed_1m_s42_m43` | Same nested 1,000,000 rows / fixed random test | 42 | 43 | 1,324,741 | New |
-| `qrdqn_seed_1m_s42_m44` | Same nested 1,000,000 rows / fixed random test | 42 | 44 | 1,324,741 | New |
-| `qrdqn_seed_1m_s42_m45` | Same nested 1,000,000 rows / fixed random test | 42 | 45 | 1,324,741 | New |
-| `qrdqn_seed_1m_s42_m46` | Same nested 1,000,000 rows / fixed random test | 42 | 46 | 1,324,741 | New |
-| `qrdqn_holdout_webattacks_m42` | Hold out WebAttacks CSV; train on other seven | N/A to file selection | 42 | 1,000,000 | New |
-| `qrdqn_holdout_infilteration_m42` | Hold out Infilteration CSV; train on other seven | N/A to file selection | 42 | 1,000,000 | New |
-| `qrdqn_holdout_portscan_m42` | Hold out PortScan CSV; train on other seven | N/A to file selection | 42 | 1,000,000 | New |
-| `qrdqn_holdout_ddos_m42` | Hold out DDoS CSV; train on other seven | N/A to file selection | 42 | 1,000,000 | New |
+| `qrdqn_seed_1m_s42_m43` | Same nested 1,000,000 rows / fixed random test | 42 | 43 | 1,324,741 | Trained |
+| `qrdqn_seed_1m_s42_m44` | Same nested 1,000,000 rows / fixed random test | 42 | 44 | 1,324,741 | Trained |
+| `qrdqn_seed_1m_s42_m45` | Same nested 1,000,000 rows / fixed random test | 42 | 45 | 1,324,741 | Trained |
+| `qrdqn_seed_1m_s42_m46` | Same nested 1,000,000 rows / fixed random test | 42 | 46 | 1,324,741 | Trained |
+| `qrdqn_holdout_webattacks_m42` | Hold out WebAttacks CSV; train on other seven | N/A to file selection | 42 | 1,000,000 | Trained |
+| `qrdqn_holdout_infilteration_m42` | Hold out Infilteration CSV; train on other seven | N/A to file selection | 42 | 1,000,000 | Trained |
+| `qrdqn_holdout_portscan_m42` | Hold out PortScan CSV; train on other seven | N/A to file selection | 42 | 1,000,000 | Trained |
+| `qrdqn_holdout_ddos_m42` | Hold out DDoS CSV; train on other seven | N/A to file selection | 42 | 1,000,000 | Trained |
 
 ### Random Forest primary-training executions
 
 | Logical ID | Partition / subset | Split seed | Model seed | Execution |
 |---|---|---:|---:|---|
-| `rf_random_full_s42_m42` | Full random train / fixed random test | 42 | 42 | New |
-| `rf_random_1m_s42_m42` | Nested 1,000,000-row train / fixed random test | 42 | 42 | New |
-| `rf_day_full_s42_m42` | Monday–Wednesday / Thursday–Friday | N/A to file selection | 42 | New |
-| `rf_holdout_webattacks_m42` | Hold out WebAttacks CSV; train on other seven | N/A to file selection | 42 | New |
-| `rf_holdout_infilteration_m42` | Hold out Infilteration CSV; train on other seven | N/A to file selection | 42 | New |
-| `rf_holdout_portscan_m42` | Hold out PortScan CSV; train on other seven | N/A to file selection | 42 | New |
-| `rf_holdout_ddos_m42` | Hold out DDoS CSV; train on other seven | N/A to file selection | 42 | New |
+| `rf_random_full_s42_m42` | Full random train / fixed random test | 42 | 42 | Trained |
+| `rf_random_1m_s42_m42` | Nested 1,000,000-row train / fixed random test | 42 | 42 | Trained |
+| `rf_day_full_s42_m42` | Monday–Wednesday / Thursday–Friday | N/A to file selection | 42 | Trained |
+| `rf_holdout_webattacks_m42` | Hold out WebAttacks CSV; train on other seven | N/A to file selection | 42 | Trained |
+| `rf_holdout_infilteration_m42` | Hold out Infilteration CSV; train on other seven | N/A to file selection | 42 | Trained |
+| `rf_holdout_portscan_m42` | Hold out PortScan CSV; train on other seven | N/A to file selection | 42 | Trained |
+| `rf_holdout_ddos_m42` | Hold out DDoS CSV; train on other seven | N/A to file selection | 42 | Trained |
 
 There is no Random Forest six-point ladder and no Random Forest multi-seed study.
 
@@ -69,21 +69,20 @@ There is no Random Forest six-point ladder and no Random Forest multi-seed study
 | `shuffled_label_validation_s42_m42` | Lightweight anti-leakage control | 10,000 timesteps |
 | `phase2_fresh_main` | Classify laboratory flows with the principal model and its saved preprocessing | None |
 
-## Mandatory interpretation caveats
+## Interpreting the comparisons
 
-The four selected CSV holdouts are a targeted four-holdout generalisation study, not exhaustive eight-fold leave-one-CSV-out. They are not claimed to be the only CICIDS2017 CSVs containing attacks.
+The targeted four-holdout generalisation study reserves WebAttacks, Infilteration, PortScan and DDoS in turn. Each model trains on the seven remaining files. Report the support for each reserved capture.
 
-The model-seed block measures **seed sensitivity under a fixed 1M-row / 1,324,741-timestep budget** for model seeds 42–46. The principal QRDQN model was trained with one seed at 3,000,000 timesteps, so its training-seed variance is unknown. Seed 42 reuses the one-million-row training run.
+The model-seed block measures **seed sensitivity under a fixed 1M-row / 1,324,741-timestep budget** for model seeds 42–46. Each seed completed 1,324,800 environment steps. The principal QRDQN model was trained with one seed at 3,000,000 timesteps, so its training-seed variance is unknown. Seed 42 reuses the one-million-row training run.
 
 Bootstrap intervals measure fixed-test sampling precision for one trained model, not training-seed variability. Random-split results measure in-distribution performance and do not replace day or targeted-holdout generalisation evidence. Phase 2 remains a separate offline laboratory-domain evaluation and must not be merged with CICIDS2017 internal-test metrics.
 
 ## Environment setup
 
-The locked Linux campaign environment uses Python 3.12, PyTorch 2.15.0+cu132, and SB3/sb3-contrib 2.9.2. Use a machine with a CUDA 13.2-compatible driver and install the project environment from the lock.
+The locked Linux campaign environment uses Python 3.12, PyTorch 2.15.0+cu132, and SB3/sb3-contrib 2.9.2. For a Linux reproduction, use a CUDA 13.2-compatible driver and run the Bash examples from the checkout root. The [reproducibility notes](reproducibility.md) identify the source revision and lock for the recorded environment.
 
 ```bash
-git clone https://github.com/yeaight7/TFG_CYBER_AI.git
-cd TFG_CYBER_AI
+git lfs pull
 uv sync --locked --python 3.12
 source .venv/bin/activate
 ```
@@ -95,8 +94,8 @@ Materialise the eight curated official CSVs under `datasets/CICIDS2017/` and ver
 Keep the official campaign artifacts beneath the clone. Dataset/cache inputs and the external export destination remain configurable filesystem paths:
 
 ```bash
-export DATASET_ROOT=/path/to/datasets/CICIDS2017
-export CACHE_ROOT=/path/to/cache/cicids2017
+export DATASET_ROOT=datasets/CICIDS2017
+export CACHE_ROOT=.cache/cicids2017
 export ARTIFACT_ROOT=runs/final_campaign
 export SNAPSHOT_ROOT=../final-campaign-exports
 ```
@@ -117,30 +116,6 @@ python scripts/build_cicids_cache.py validate \
 ```
 
 Building creates missing valid shards. Replacing stale data requires the explicit `--rebuild-stale` flag. Official campaign runs use `cache_policy=require`.
-
-## Optional runtime benchmark
-
-Thread benchmarks run in isolated subprocesses and do not select scientific settings automatically:
-
-```bash
-python scripts/benchmark_experimental_runtime.py \
-  --output /path/to/runtime-benchmark.json \
-  --thread-config 1:1 4:1 8:1 16:1
-```
-
-Run the probe with the locked campaign environment to measure the training path. To compare software stacks, repeat it in the CUDA 13.0 reference environment on the same machine:
-
-```bash
-python scripts/benchmark_experimental_runtime.py --campaign-qrdqn --device auto \
-  --thread-config 1:1 4:1 8:1 16:1 \
-  --batch-sizes 2048 4096 8192 16384 32768
-```
-
-This uses a seeded synthetic dataset, the frozen MAIN QRDQN profile, and 50,400 timesteps. It measures warm-up rollout, learned-policy rollout, and optimizer updates separately. Inference includes NumPy-to-device input and device-to-NumPy action transfers. Each batch size gets a warm-up and three timed predictions with exact action comparisons against the 4,096 and 8,192 defaults. Each configuration runs in its own process. The probe writes `config.json` and `metrics.json` under a unique `runs/runtime-probes/` ID. These files are runtime evidence.
-
-For a fixed trained model, append `--inference-run-dir <verified-model-run-dir>`. Add `--inference-observations <prepared-float32.npy>` to reuse an evaluation or Phase 2 input after its normal preprocessing. Use the same model and observation hashes for both stacks. Consider only parity-passing batch sizes and keep the default when the timing spread obscures the difference.
-
-The 15 primary QRDQN runs request 20,399,216 timesteps. SB3 rounds these to 20,399,600 steps across the runs, including 750,000 steps before learning begins, and makes 3,929,920 optimizer updates. Estimate the QRDQN loop time from the sum of warm-up steps, learned-policy steps, and updates divided by their respective measured rates. Then add preprocessing, evaluation, checkpointing, exports, the seven Random Forest runs, and five auxiliary jobs. Measure disk- and CPU-heavy work on the machine used for the estimate. The 200-quantile loss alone has 81,920,000 pairwise elements per update, so VRAM size and advertised FLOPS give limited information about campaign wall time.
 
 ## Optional QRDQN smoke and run telemetry
 
@@ -185,94 +160,48 @@ Interpret CPU counts, memory and storage according to the resources visible to t
 
 ## Campaign dry-run and execution
 
-Dry-run first; it creates no campaign artifacts:
+A reproduction gets its own campaign ID. The accepted [resolved specification](../runs/final_campaign/final-experiment-v1-20261128T163450Z/campaign_spec_resolved.json) records the input SHA-256, 8,192-row evaluation batches and 4,096-row Phase 2 batches. Supply the private input described in the [capture record](../pcaps/README.md).
 
 ```bash
-python scripts/run_campaign.py experiments/final_experiment_campaign.json \
-  --campaign-id final-experiment-v1-<timestamp> \
-  --dataset-root "$DATASET_ROOT" \
-  --cache-root "$CACHE_ROOT" \
-  --artifact-root "$ARTIFACT_ROOT" \
-  --snapshot-root "$SNAPSHOT_ROOT" \
-  --phase2-input pcaps/lab_capture_traffic.csv \
-  --phase2-input-sha256 <SHA256> \
-  --dry-run
+CAMPAIGN_ID="replay-$(date -u +%Y%m%dT%H%M%SZ)"
+PHASE2_INPUT=pcaps/lab_capture_traffic.csv
+PHASE2_SHA256=0dc635ed3456006f6b155779b50db8efe550b39845df2f3523e3bfd7f2b13872
+campaign_args=(
+  experiments/final_experiment_campaign.json
+  --campaign-id "$CAMPAIGN_ID"
+  --dataset-root "$DATASET_ROOT"
+  --cache-root "$CACHE_ROOT"
+  --artifact-root "$ARTIFACT_ROOT"
+  --snapshot-root "$SNAPSHOT_ROOT"
+  --phase2-input "$PHASE2_INPUT"
+  --phase2-input-sha256 "$PHASE2_SHA256"
+)
+python scripts/run_campaign.py "${campaign_args[@]}" --dry-run
 ```
 
-Use the same inputs for execution and resume. Supply the Phase 2 path and hash when starting a campaign that will include Phase 2. The runner binds the cache and Phase 2 hashes to that campaign. Optional `--stage <STAGE_ID>` or `--run <LOGICAL_RUN_ID>` selection never executes missing dependencies automatically.
+The dry-run prints the dispatch plan. To start that reproduction, use the same command without `--dry-run`. To continue an interrupted reproduction, restore the same campaign ID, input paths and runtime options, then use `--resume`. The runner validates completed attempts, records retries in new attempt directories and resolves both aliases to their trained models.
 
-```bash
-python scripts/run_campaign.py experiments/final_experiment_campaign.json \
-  --campaign-id final-experiment-v1-<timestamp> \
-  --dataset-root "$DATASET_ROOT" \
-  --cache-root "$CACHE_ROOT" \
-  --artifact-root "$ARTIFACT_ROOT" \
-  --snapshot-root "$SNAPSHOT_ROOT" \
-  --phase2-input pcaps/lab_capture_traffic.csv \
-  --phase2-input-sha256 <SHA256> \
-  --resume
-```
+## Export and recovery
 
-After comparing parity and throughput, set `--eval-batch-size` for QRDQN evaluation, shuffled-label validation, and direct MAIN validation. Set `--phase2-batch-size` for Phase 2. The defaults are 8,192 and 4,096 respectively. `--torch-threads` and `--torch-inter-op-threads` configure the PyTorch subprocesses when supplied. Repeat the same options on resume. The dry-run lists the resolved settings and the affected commands.
-
-The runner dispatches sequential subprocesses. It skips only checksum-validated completed runs, retains failed/interrupted attempts, and writes retries to new attempt directories.
-
-Canonical physical runs use this on-repository layout:
-
-```text
-runs/final_campaign/<CAMPAIGN_ID>/attempts/<LOGICAL_RUN_ID>/attempt-<N>/...
-```
-
-## Per-run export, optional snapshot, and final bundle
-
-After every completed and validated physical run, the runner exports the complete run directory and creates a verified per-run archive. Logical aliases do not create duplicate exports. With the variables above, the external layout is:
-
-```text
-$SNAPSHOT_ROOT/
-├── runs/final_campaign/<CAMPAIGN_ID>/attempts/<LOGICAL_RUN_ID>/attempt-<N>/...
-└── tarballs/runs/final_campaign/<CAMPAIGN_ID>/attempts/<LOGICAL_RUN_ID>/
-    ├── attempt-<N>.tar.gz
-    ├── attempt-<N>.tar.gz.sha256
-    └── attempt-<N>.export.json
-```
-
-The directory copy and tarball contain every generated run-local file, including ignored and untracked outputs. Extracting a per-run tarball at repository root restores its canonical `runs/final_campaign/.../attempt-<N>/` directory:
-
-```bash
-tar -xzf "$SNAPSHOT_ROOT/tarballs/runs/final_campaign/<CAMPAIGN_ID>/attempts/<LOGICAL_RUN_ID>/attempt-<N>.tar.gz" -C .
-```
-
-The runner retries a failed export on `--resume` without rerunning the validated physical job. Manual per-run retry and optional campaign-wide snapshot/bundle interfaces are:
+The runner copies each validated physical attempt to the external export root and verifies a per-attempt tarball with its SHA-256 sidecar. A failed export can be retried on resume. For example, to repeat the export of the principal attempt from a reproduction that has completed that run:
 
 ```bash
 python scripts/export_campaign.py run \
-  --run-dir "$ARTIFACT_ROOT/<CAMPAIGN_ID>/attempts/<LOGICAL_RUN_ID>/attempt-<N>" \
-  --destination "$SNAPSHOT_ROOT" \
-  --repository-root .
-
-python scripts/export_campaign.py snapshot \
-  --campaign-dir "$ARTIFACT_ROOT/<CAMPAIGN_ID>" \
-  --destination "$SNAPSHOT_ROOT/campaign-snapshots/<CAMPAIGN_ID>"
-
-python scripts/export_campaign.py bundle \
-  --campaign-dir "$ARTIFACT_ROOT/<CAMPAIGN_ID>" \
-  --destination "$SNAPSHOT_ROOT/campaign-bundles/<CAMPAIGN_ID>.tar.gz"
+  --run-dir "$ARTIFACT_ROOT/$CAMPAIGN_ID/attempts/qrdqn_main_random_full_s42_m42/attempt-1" \
+  --destination "$SNAPSHOT_ROOT" --repository-root .
 ```
 
-Exports copy evidence; they never move, delete, or mutate canonical campaign data. Per-run archives are reopened and verified against a complete file inventory and SHA-256 sidecar. The destination may be a sibling directory on the same filesystem or any mounted filesystem path. Its existence alone does not prove off-host or independent durability; the operator remains responsible for manual download/recovery handling and Git/LFS publication.
+The exporter also supports campaign-wide `snapshot` and `bundle` operations. See `python scripts/export_campaign.py --help` and the [artifact policy](reproducibility.md#experimental-artifact-versioning).
 
-## Aggregation and future figures
+## Verify and render published results
 
-Run aggregation only after all required primary and auxiliary evidence validates:
+To reconstruct the validated tables from the accepted attempts, materialize the campaign's LFS files and choose a new output directory. This reads the recorded results without loading a model for prediction.
 
 ```bash
+ACCEPTED_ID=final-experiment-v1-20261128T163450Z
 python scripts/aggregate_campaign.py \
-  --campaign-dir "$ARTIFACT_ROOT/final-experiment-v1-<timestamp>" \
-  --output-dir /path/to/validated-aggregates
-
-python scripts/generate_campaign_figures.py \
-  --aggregate-dir /path/to/validated-aggregates \
-  --output-dir /path/to/future-figures
+  --campaign-dir "runs/final_campaign/$ACCEPTED_ID" \
+  --output-dir "scratch/aggregates-$ACCEPTED_ID"
 ```
 
-Aggregation rejects incomplete, corrupt, failed, historical-substitute, or provenance-incompatible evidence. Figure generation also refuses incomplete aggregates. Output must remain outside the thesis source directory (`memoria/`); no thesis placeholder becomes complete until separately authorised work uses real validated campaign artifacts.
+To inspect the published tables directly, open the [aggregate directory](../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/). The [figure audit](thesis/FIGURE_AUDIT.md) gives the two commands for the nine evaluation PDFs and seven training and resource PDFs used in the manuscript.

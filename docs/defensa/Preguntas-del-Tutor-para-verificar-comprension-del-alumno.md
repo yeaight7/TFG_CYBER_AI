@@ -19,7 +19,7 @@
 ## C. Preprocesamiento y esquema canónico
 
 11. ¿Qué significa que el TFG use un esquema canónico de 76 variables?
-12. ¿Por qué se añade una máscara de ausencia?
+12. ¿Por qué se añaden indicadores de presencia de columnas y qué no indican sobre las celdas individuales?
 13. Si una variable no existe en el tráfico de laboratorio, ¿qué ocurre con ella en el vector de entrada?
 14. ¿Por qué el escalado debe ajustarse solo con datos de entrenamiento?
 15. ¿Qué pasaría si se normalizan los datos antes de separar entrenamiento y prueba?
@@ -90,7 +90,7 @@ Estas preguntas son las más diagnósticas porque obligan a razonar, no solo a r
 4. “¿Dónde podría colarse fuga de información aunque hayas quitado las columnas más obvias?”
 5. “¿Qué no puedes afirmar con tus resultados?”
 6. “Si un tribunal te dice que esto es clasificación disfrazada de RL, ¿cómo responderías?”
-7. “¿Por qué la máscara de ausencia no es un detalle técnico menor?”
+7. “¿Qué expresa la máscara de presencia de columnas y cómo afecta a la inferencia de laboratorio?”
 8. “¿Qué diferencia hay entre generalizar a otro CSV de CICIDS2017 y generalizar a tráfico real?”
 9. “¿Qué cambiaría si en vez de dos acciones tuvieras varias acciones defensivas posibles?”
 10. “Dime una decisión que hayas tomado por seguridad metodológica, aunque redujera el rendimiento aparente.”
