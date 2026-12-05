@@ -1,74 +1,68 @@
-# Phase 2 Context
+# Phase 2 offline inference
 
-This document covers **Phase 2 only**: the transition from offline dataset work to offline inference on traffic captured in a private lab.
+Phase 2 classifies flow features extracted from packets captured in a private,
+isolated lab. The [inference script](../../scripts/predict_real_traffic_v2.py)
+maps each flow to 76 canonical features and 76 column-presence indicators.
+It applies the saved training preprocessing and records permit and block as
+model predictions. The [project context](../../.github/AGENT_CONTEXT.md)
+defines the shared scientific contracts.
 
-Project-wide architecture, invariants, datasets, and current capabilities live in the [project context](../../.github/AGENT_CONTEXT.md).
+## Capture and recorded evidence
 
-## Scope
+The official campaign, `final-experiment-v1-20261128T163450Z`, evaluated the
+principal QRDQN on the full two-million-flow lab table. The operator labeled
+the traffic according to the intended activity. The official evaluation is
+`phase2_fresh_main/attempt-1` and uses the principal model from
+`qrdqn_main_random_full_s42_m42/attempt-1`. Its configuration binds the
+private input and the training artifacts by SHA-256. It applies the saved
+0.5th and 99.5th training percentiles before scaling and records
+`clip_z: null`. See the [capture provenance](../../pcaps/README.md),
+[validated aggregate](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/phase2_fresh_main.json)
+and [accepted attempt](../../runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/phase2_fresh_main/attempt-1/).
 
-Phase 2 is currently scoped to:
+The campaign attempt is the latest evaluation of this frozen model found in
+the checkout. A separate evaluation would need its own run ID, source manifest,
+input hash and predictions.
 
-- capturing traffic in a private lab
-- extracting flow-level features
-- mapping extracted flows to the canonical schema
-- running offline inference with the trained RL model
-- storing standalone evidence under `runs/phase2/` and fresh campaign evidence under the corresponding campaign attempt
+## Optional independent inference with the frozen principal model
 
-## Out of Scope
+Run from the repository root with the locked Python environment, an existing
+flow CSV and the complete accepted training attempt. Materialize the Git LFS
+objects for the training attempt before running inference. The entry point
+verifies the training manifest and reuses the saved model, scaler, feature
+names and percentile bounds. Set the input path to the flow CSV for the
+independent evaluation.
 
-The following are not part of the current Phase 2 baseline:
+```powershell
+$flows = 'pcaps/lab_capture_traffic.csv'
+$sourceRun = 'runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/qrdqn_main_random_full_s42_m42/attempt-1'
+$runId = 'local-phase2-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
+Get-FileHash -Algorithm SHA256 $flows
 
-- active packet or flow blocking in production
-- public internet exposure of the lab
-- adversarial multi-agent RL
-- large-scale operational deployment
-- schema redesign
-
-## Operational Guardrails
-
-### Lab Safety
-
-- keep the lab private and isolated
-- only allow SSH access from controlled sources
-- do not scan targets outside the lab
-- avoid committing credentials or environment secrets
-
-### Data and Repo Safety
-
-- retain practical reproducibility and traceability evidence under the repository's
-  current artifact policy
-- use normal Git for appropriate lightweight evidence and Git LFS for approved
-  large/binary evidence covered by `.gitattributes`
-- respect `.gitignore` for intentionally excluded heavyweight, rebuildable, or
-  sensitive generated exports
-- treat `.gitattributes`, `.gitignore`, and
-  [reproducibility.md](../reproducibility.md#experimental-artifact-versioning) as
-  the authoritative Git/LFS policy; do not add arbitrary large files outside it
-- do not document unverifiable claims as facts
-
-## Run Tracking
-
-Standalone Phase 2 inference uses this layout:
-
-```text
-runs/phase2/<RUN_ID>/
-├── config.json
-├── metrics.json
-├── predictions.csv                  # commit-safe prediction columns only
-├── predictions_sensitive_local.csv  # optional local-only metadata export
-└── diagnostics.json                 # optional, when exported
+$inferenceArgs = @(
+    '--flows', $flows
+    '--run-dir', $sourceRun
+    '--artifact-root', 'runs/phase2'
+    '--run-id', $runId
+    '--batch-size', '4096'
+)
+uv run --locked python scripts/predict_real_traffic_v2.py @inferenceArgs
 ```
 
-By default, `predictions.csv` must not include IPs, ports, timestamps, or label columns. Full metadata exports require `--include-sensitive-metadata` and are written to the ignored local-only file `predictions_sensitive_local.csv`.
+When using the campaign input, compare its hash with the
+[accepted configuration](../../runs/final_campaign/final-experiment-v1-20261128T163450Z/attempts/phase2_fresh_main/attempt-1/config.json).
+The command uses the recorded preprocessing settings. Each independent run
+has its own ID and artifacts. Check `config.json` for the input hash and
+source manifest hash, and `metrics.json` and `diagnostics.json` for the
+outcome. The run also writes `artifact_manifest.json`, telemetry and
+`predictions.npz` with predicted classes and any available truth labels.
+The [campaign operating guide](../gpu_experimental_environment.md#campaign-dry-run-and-execution)
+covers running the campaign job with a bound input hash.
 
-Fresh campaign attempts store predictions as `predictions.npz`, record diagnostics and run provenance, and disallow the sensitive metadata export.
+## Lab and artifact handling
 
-## Maintained Entry Point
-
-Use [`scripts/predict_real_traffic_v2.py`](../../scripts/predict_real_traffic_v2.py).
-The [offline inference guide](phase2_plan.md) records the inputs, provenance,
-and distinction between standalone and campaign attempts.
-
-## Current Open Risk
-
-Phase 2 still shows sensitivity to distribution shift between CICIDS2017 and real lab traffic. When documenting or analysing Phase 2 performance, always tie the claim to the exact run artifact because behaviour changed across committed runs.
+Keep the lab and flow tables private, restrict access to controlled sources
+and keep credentials out of the repository. Treat `.gitattributes`,
+`.gitignore` and the [artifact policy](../reproducibility.md#experimental-artifact-versioning)
+as authoritative for Git LFS, retained run evidence and local-only outputs.
+Preserve accepted campaign artifacts byte for byte.

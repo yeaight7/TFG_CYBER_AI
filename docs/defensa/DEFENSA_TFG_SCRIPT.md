@@ -18,7 +18,7 @@ El entorno presenta un flujo y devuelve una recompensa por permitirlo o bloquear
 
 ### 4. Resultados y sus límites
 
-En la partición aleatoria completa, el QRDQN principal obtuvo 0,99314 de exactitud, 0,99679 de sensibilidad y 0,98284 de F1 de ataque sobre 566.149 flujos de prueba. Random Forest alcanzó una F1 de 0,99665 en esa misma partición. Son resultados internos: el 24,8535 % de las filas de prueba coincidía exactamente con entrenamiento. En la partición por días, entrenar de lunes a miércoles y evaluar jueves y viernes redujo la sensibilidad de QRDQN al 50,12 %, con una FPR del 4,9585 %. Los intervalos bootstrap describen el remuestreo del test con el modelo fijo.
+En la partición aleatoria completa, el QRDQN principal obtuvo 0,99314 de exactitud, 0,99679 de sensibilidad y 0,98284 de F1 de ataque sobre 566.149 flujos de prueba. Random Forest alcanzó una F1 de 0,99665 en esa misma partición. Son resultados internos: el 24,8535 % de las filas de prueba coincidía exactamente con entrenamiento. En la partición por días, entrenar de lunes a miércoles y evaluar jueves y viernes redujo la sensibilidad de QRDQN al 50,12 %, con una FPR del 4,9585 %. Los intervalos bootstrap describen el remuestreo del test con el modelo fijo. En la captura reservada de PortScan, ambos modelos omitieron más del 99,9 % de los ataques.
 
 ### 5. Evaluación de laboratorio
 
