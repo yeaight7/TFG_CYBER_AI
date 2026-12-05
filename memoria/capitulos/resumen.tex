@@ -1,13 +1,13 @@
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
 
-Este trabajo evalúa dos modelos de detección de intrusiones por flujo, QRDQN y Random Forest (RF). Ambos usan 76 características de CICIDS2017 y sus indicadores de presencia, con preprocesamiento ajustado en entrenamiento. En QRDQN, la recompensa penaliza más permitir un ataque que bloquear tráfico benigno. El descuento $\gamma=0$ limita la decisión al flujo actual.
+Se evaluaron dos detectores de intrusiones por flujo, QRDQN y Random Forest (RF), sobre 76 características de CICIDS2017 y sus máscaras de presencia. El preprocesamiento se ajustó en entrenamiento. En QRDQN se penalizó más permitir un ataque que bloquear un flujo benigno. El descuento $\gamma=0$ limita la decisión al flujo actual.
 
-En la partición aleatoria, la F1 de ataque alcanzó $0.98284$ con QRDQN y $0.99665$ con RF. El $24.85$\,\% de los flujos de prueba coincidía exactamente en características con algún flujo de entrenamiento. Con jueves y viernes reservados para prueba, QRDQN detectó el $50.12$\,\% de los ataques y RF el $8.14$\,\%. A cambio, QRDQN clasificó erróneamente como ataque el $4.96$\,\% del tráfico benigno, frente al $0.10$\,\% de RF. En cuatro capturas reservadas, RF aventajó a QRDQN en ataques web y ambos omitieron casi todos los ataques de PortScan.
+En la partición aleatoria completa, la F1 de ataque alcanzó $0.98284$ con QRDQN y $0.99665$ con RF. El $24.85$\,\% de los flujos de prueba coincidía exactamente en características con algún flujo de entrenamiento. Con jueves y viernes reservados para prueba, QRDQN detectó el $50.12$\,\% de los ataques y RF el $8.14$\,\%. A cambio, QRDQN clasificó erróneamente como ataque el $4.96$\,\% del tráfico benigno, frente al $0.10$\,\% de RF. Al reservar cada captura por separado, RF aventajó a QRDQN en ataques web y ambos omitieron más del $99.9$\,\% de los ataques del archivo PortScan. En Infiltration, QRDQN detectó uno de 36 ataques y clasificó como ataque $51\,019$ flujos benignos.
 
-Sobre dos millones de flujos de un laboratorio doméstico, el QRDQN entrenado en la partición aleatoria completa obtuvo una F1 de ataque de $0.98017$ en inferencia offline. Las etiquetas proceden de la actividad que generó el operador. Los resultados muestran que el rendimiento en tráfico mezclado sobreestima la detección al cambiar de captura.
+El QRDQN principal obtuvo una F1 de ataque de $0.98017$ sobre dos millones de flujos de un laboratorio doméstico, etiquetados por el operador según la actividad prevista. Este resultado corresponde a esa captura. En CICIDS2017, separar días y capturas reveló pérdidas de sensibilidad en ambos modelos.
 
-\vspace{0.5em}
+\smallskip
 \noindent\textbf{Palabras clave:} aprendizaje por refuerzo, detección de intrusiones en red, CICIDS2017, generalización, QRDQN.
 
 \clearpage

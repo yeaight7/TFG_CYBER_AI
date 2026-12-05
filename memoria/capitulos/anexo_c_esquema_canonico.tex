@@ -3,9 +3,9 @@
 
 Este anexo fija la enumeración completa del contrato de entrada descrito de forma agrupada en el Capítulo~\ref{cap:diseno-sistema}. El orden procede de \texttt{FEATURES\_CANON}, definido en \texttt{src/canonical\_schema.py}. Para una característica canónica de índice $i$, con $1 \leq i \leq 76$, su valor $x_i$ ocupa la posición $i$ del vector de observación y su indicador $m_i$ ocupa la posición $76+i$. Por tanto, las posiciones 1--76 contienen los valores canónicos y las posiciones 77--152 contienen, en el mismo orden, los indicadores cuyos nombres persistidos siguen el patrón \texttt{m\_<identificador\_canónico>}.
 
-En CICIDS2017, la máscara registra la presencia de la columna fuente tras la limpieza previa al mapeo: los valores no finitos ya se han sustituido. Por tanto, 1 indica que la columna mapeada existe en ese punto del pipeline, no que preserve ausencias fila a fila. Como las 76 columnas tienen correspondencia, en los datos nativos de entrenamiento las posiciones 77--152 valen siempre 1. Ante otra entrada sin columna mapeada, el valor se imputa con cero y su indicador permanece en 0.
+El mapeador asigna uno al indicador si la columna está presente y su celda es finita. Una columna ausente o una celda inválida produce un cero en el valor imputado y en el indicador. En CICIDS2017, el cargador sustituye los valores no finitos antes del mapeo y las 76 columnas tienen correspondencia, por lo que todos los indicadores valen uno antes de estandarizar. En la Fase~2, el mapeador recibe las celdas del extractor tras la armonización de unidades y puede asignar cero a una celda inválida aunque su columna esté presente.
 
-La Tabla~\ref{tab:esquema-canonico-completo} conserva el orden y muestra las dos correspondencias mantenidas por el proyecto, ambas completas para los 76 identificadores. En Flowmeter-py, la presencia efectiva depende de las columnas de cada CSV. La tabla no añade unidades ni descripciones ajenas a las fuentes.
+La Tabla~\ref{tab:esquema-canonico-completo} conserva el orden y muestra las correspondencias de las 76 características para CICIDS2017 y Flowmeter-py.
 
 \begin{landscape}
 \begingroup

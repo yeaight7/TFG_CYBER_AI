@@ -1,26 +1,23 @@
-% Fuente de los datos: planificación real del TFG (hitos y fases del proyecto),
-% proporcionada como especificación de contenido de esta figura.
-% Sin fichero de datos adicional en el repositorio: fechas fijadas por el
-% calendario contractual y de entregas parciales del TFG.
+% Las fechas corresponden a los hitos y fases de la tabla de planificación.
 \ganttset{
   time slot format=isodate,
-  x unit=0.34mm,
-  y unit chart=6mm,
-  y unit title=6mm,
-  bar height=0.6,
+  x unit=0.28mm,
+  y unit chart=7mm,
+  y unit title=7mm,
+  bar height=0.55,
   bar label font=\small\sffamily,
   milestone label font=\small\sffamily,
-  group label font=\small\sffamily,
+  milestone left shift=-3,
+  milestone right shift=4,
+  milestone height=0.7,
   bar/.append style={fill=tesisAzulClaro, draw=tesisAzul},
   milestone/.append style={fill=tesisAzul, draw=tesisAzul},
   title/.append style={draw=tesisBorde, fill=white},
   title label font=\scriptsize\sffamily,
 }
-\begin{ganttchart}[
-    hgrid={draw=tesisRejilla},
-  ]{2025-11-01}{2026-11-29}
+\begin{ganttchart}[hgrid={draw=tesisRejilla}]{2025-11-01}{2026-12-31}
   \gantttitle{2025}{61}
-  \gantttitle{2026}{333} \\
+  \gantttitle{2026}{365} \\
   \gantttitle{nov}{30}
   \gantttitle{dic}{31}
   \gantttitle{ene}{31}
@@ -33,21 +30,19 @@
   \gantttitle{ago}{31}
   \gantttitle{sep}{30}
   \gantttitle{oct}{31}
-  \gantttitle{nov}{29} \\
+  \gantttitle{nov}{30}
+  \gantttitle{dic}{31} \\
   \ganttmilestone{Firma del contrato}{2025-11-11} \\
   \ganttmilestone{Reunión de inicio}{2025-11-18} \\
+  \ganttmilestone{Entrega parcial 1}{2025-12-15} \\
+  \ganttmilestone{Entrega parcial 2}{2026-02-02} \\
+  \ganttmilestone{Entrega parcial 3}{2026-03-17} \\
+  \ganttmilestone{Entrega parcial 4}{2026-05-20} \\
+  \ganttmilestone{Entrega parcial 5}{2026-06-15} \\
   \ganttbar{Implementación inicial}{2025-12-11}{2026-06-09} \\
   \ganttbar{Redacción y revisión de la memoria}{2025-12-12}{2026-11-29} \\
-  \ganttbar{Experimentos preliminares A/B/C}{2026-02-12}{2026-02-23} \\
-  \ganttbar{Captura y pruebas de laboratorio}{2026-02-23}{2026-06-10} \\
-  \ganttmilestone{Prueba de entrenamiento de QRDQN}{2026-06-09} \\
-  \ganttbar{Pruebas de validación y de Random Forest}{2026-06-27}{2026-06-28} \\
   \ganttbar{Diseño experimental}{2026-07-07}{2026-08-31} \\
   \ganttmilestone{Revisión del borrador}{2026-09-01} \\
-  \ganttmilestone{Cierre de campaña}{2026-11-29} \\
-  \ganttmilestone{Entregas parciales 1--5}{2025-12-15}
-  \ganttmilestone{}{2026-02-02}
-  \ganttmilestone{}{2026-03-17}
-  \ganttmilestone{}{2026-05-20}
-  \ganttmilestone{}{2026-06-15} \\
+  \ganttbar[name=campana,bar/.append style={fill=tesisAzul,draw=tesisAzulOscuro,line width=0.8pt}]{Campaña oficial (28--29 nov)}{2026-11-28}{2026-11-29}
+  \fill[tesisAzulOscuro] (campana.center) circle[radius=1.3mm];
 \end{ganttchart}

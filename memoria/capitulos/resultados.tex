@@ -169,7 +169,7 @@ Al entrenar con lunes--miércoles ($1\,668\,530$ filas) y evaluar jueves--vierne
 
 \subsection{Cuatro capturas reservadas}
 
-Se entrenó un modelo por familia con los otros siete CSV y se evaluó sobre el archivo reservado. QRDQN recibió un millón de pasos en cada caso. Los nombres de los escenarios identifican archivos que contienen tanto tráfico benigno como ataques. La Figura~\ref{fig:campana-holdouts} permite comparar la F1 y las tablas anteriores recogen los valores próximos a cero.
+Para cada uno de los cuatro archivos seleccionados se entrenó un QRDQN y un Random Forest con los otros siete CSV. QRDQN recibió un millón de pasos en cada caso. Cada archivo de prueba contiene tráfico benigno y de ataque. Las métricas se calculan sobre sus etiquetas binarias. La restricción RES-D2 reserva el análisis por familia de ataque para un estudio que conserve esas etiquetas. La Figura~\ref{fig:campana-holdouts} compara la F1 y las tablas anteriores detallan los valores próximos a cero.
 
 \begin{description}[leftmargin=1.5em,style=nextline]
 \item[Web Attacks.] De $170\,366$ flujos, $2\,180$ eran ataques ($1.28$\,\%). QRDQN detectó cuatro y RF detectó $1\,628$. RF produjo además 119 falsas alarmas, frente a $1\,318$ de QRDQN.
@@ -215,6 +215,7 @@ La Figura~\ref{fig:apr-tiempos} compara la duración de la fase de entrenamiento
 \label{fig:apr-tiempos}
 \end{figure}
 
+\clearpage
 \section{Tamaño de entrenamiento y sensibilidad a la semilla}
 \label{sec:campana-escala}
 
@@ -298,7 +299,6 @@ La semilla~45 alcanzó la sensibilidad más alta y la mayor FPR. La semilla~46 o
 \label{fig:campana-semillas}
 \end{figure}
 
-\clearpage
 Con la partición y el presupuesto fijos, las cinco curvas de retorno siguieron trayectorias próximas (Figura~\ref{fig:apr-semillas}). En el último registro común, a los $1\,320\,000$ pasos, la media episódica varió entre $2\,313.50$ (semilla 42) y $2\,336.64$ (semilla 45). Esta última obtuvo, sin embargo, la menor F1 de ataque de las cinco en el test (Tabla~\ref{tab:campana-semillas}). Las diferencias respecto a la mediana describen las cinco ejecuciones observadas.
 
 \begin{figure}[!htbp]
@@ -308,18 +308,19 @@ Con la partición y el presupuesto fijos, las cinco curvas de retorno siguieron 
 \label{fig:apr-semillas}
 \end{figure}
 
+\clearpage
 \section{Inferencia en la captura de laboratorio}
 \label{sec:campana-lab}
 
-En la evaluación de laboratorio se aplicó el QRDQN principal a $2\,000\,000$ de flujos. El operador generó y capturó los paquetes en su laboratorio doméstico aislado y etiquetó el tráfico según la actividad prevista. La captura contiene $1\,500\,000$ flujos benignos y $500\,000$ de ataque. Esta población se evalúa por separado de CICIDS2017.
+El QRDQN principal evaluó $2\,000\,000$ de flujos del laboratorio doméstico aislado. El operador generó y capturó los paquetes y etiquetó los flujos según la actividad prevista: $1\,500\,000$ benignos y $500\,000$ de ataque.
 
-El modelo detectó $491\,796$ ataques y omitió $8\,204$. De los flujos benignos, permitió $1\,488\,302$ y clasificó $11\,698$ como ataque. La precisión de ataque fue $0.97677$, la sensibilidad $0.98359$, la F1 $0.98017$ y la FPR $0.77987$\,\%. La decisión predicha fue \texttt{BLOCK} para el $25.1747$\,\% del tráfico. Todas las decisiones se registraron offline.
+El modelo detectó $491\,796$ ataques y omitió $8\,204$. Clasificó correctamente $1\,488\,302$ flujos benignos y marcó $11\,698$ como ataque. La exactitud fue $0.990049$. La precisión de ataque fue $0.97677$, la sensibilidad $0.98359$, la F1 $0.98017$ y la FPR $0.77987$\,\%. La acción predicha fue \texttt{BLOCK} en el $25.1747$\,\% de los flujos.
+
+La inferencia recortó los valores a los percentiles 0,5 y 99,5 de entrenamiento y aplicó el escalador guardado. Con el recorte posterior por $z$ desactivado, la media de $|z|$ en las 76 características fue $0.343$ y su máximo, $9.535$. Una réplica con el modelo congelado requeriría su propio registro de entrada, modelo y resultados.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.94\linewidth]{evaluacion/inferencia_laboratorio.pdf}
-\caption[Evaluación offline sobre la captura de laboratorio]{QRDQN principal aplicado a la captura etiquetada del operador. La tasa de bloqueo cuenta decisiones predichas. El máximo y la media de $|z|$ se calcularon después del preprocesamiento. Datos de las predicciones y diagnósticos registrados en la evaluación de laboratorio.}
+\includegraphics[width=0.86\linewidth]{evaluacion/inferencia_laboratorio.pdf}
+\caption[Evaluación offline sobre la captura de laboratorio]{Evaluación offline del QRDQN principal sobre los flujos etiquetados por el operador. La tasa de bloqueo cuenta acciones predichas. Los valores de $|z|$ corresponden a las características transformadas. Fuente: predicciones y diagnósticos de laboratorio.}
 \label{fig:campana-lab}
 \end{figure}
-
-La inferencia reutilizó el escalador y los percentiles 0.5 y 99.5 de entrenamiento, ligados por hash al QRDQN principal. Tras aplicar esos límites y estandarizar, la media de $|z|$ fue $0.343$ y el máximo $9.535$, sin recorte adicional de $z$. Estos diagnósticos describen la entrada transformada. El resultado corresponde a la captura analizada en esta evaluación. Una evaluación posterior con los modelos congelados tendrá su propio identificador, entrada y resultados.

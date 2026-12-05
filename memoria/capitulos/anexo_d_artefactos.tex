@@ -32,7 +32,7 @@ Manifiesto de artefactos & inventario, tamaño y SHA-256 de los ficheros produci
 \end{minipage}
 \end{center}
 
-Las curvas de aprendizaje usan los registros de TensorBoard de QRDQN. Dos análisis del mismo entrenamiento comparten el modelo y su manifiesto.
+Las curvas de aprendizaje usan los registros de TensorBoard de QRDQN. El último punto de la escalera de tamaños remite al QRDQN principal. El punto con semilla 42 del estudio de semillas remite al entrenamiento con un millón de filas. En ambos casos se conservan el identificador y el manifiesto del modelo reutilizado.
 
 \section{Validación y evaluación de laboratorio}
 
@@ -46,11 +46,11 @@ Las curvas de aprendizaje usan los registros de TensorBoard de QRDQN. Dos análi
 \toprule
 Trabajo & Dependencia & Producto \\
 \midrule
-Validación directa & QRDQN principal & predicciones, conteos y comparación con métricas persistidas \\
+Validación directa & QRDQN principal & predicciones, recuentos y comparación con las métricas guardadas \\
 Remuestreo estratificado & predicciones del QRDQN principal & intervalos estratificados, $10\,000$ remuestreos, semilla 12345 \\
 Flujos duplicados & datos de la partición aleatoria completa & duplicados internos y coincidencias train/test \\
 Etiquetas barajadas & datos de entrenamiento con etiquetas permutadas & control separado de $10\,000$ pasos \\
-Evaluación de laboratorio & QRDQN principal y captura identificada por su huella & predicciones, métricas y diagnósticos de dominio \\
+Evaluación de laboratorio & QRDQN principal y captura identificada por su huella & predicciones, métricas y valores estandarizados extremos \\
 \bottomrule
 \end{tabular}
 \caption[Validación y evaluación de laboratorio]{Datos empleados y resultados guardados para las cinco comprobaciones. Fuente: protocolo experimental.}
