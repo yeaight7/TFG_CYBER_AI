@@ -280,7 +280,7 @@ Dado que el entorno es un conjunto de datos estático, las acciones del agente n
 Esta limitación es explícita en la metodología. El RL se utiliza aquí para estudiar el aprendizaje de decisiones basadas en valor y sensibles al coste sobre registros de flujo, y para establecer un pipeline offline seguro. Las afirmaciones sobre respuesta adversarial en múltiples pasos, adaptación en línea o defensa cibernética activa quedan fuera del alcance implementado.
 
 \section{Agente QRDQN}
-El algoritmo de RL principal es Quantile Regression Deep Q-Network (QRDQN) \parencite{Dabney2018QRDQN}. QRDQN pertenece a la familia del RL distribucional, que modela una distribución sobre los retornos en lugar de únicamente un retorno esperado \parencite{Bellemare2017DistributionalRL}.
+El agente utiliza Quantile Regression Deep Q-Network (QRDQN) \parencite{Dabney2018QRDQN}. QRDQN pertenece a la familia del RL distribucional, que modela una distribución sobre los retornos en lugar de únicamente un retorno esperado \parencite{Bellemare2017DistributionalRL}.
 
 \subsection{Papel algorítmico}
 El DQN estándar aproxima los valores de acción con una red neuronal y selecciona acciones según el retorno esperado estimado \parencite{Mnih2015DQN}. QRDQN aprende cuantiles de la distribución del retorno. La política evaluada aproxima el retorno esperado con la media de esos cuantiles.
@@ -364,7 +364,7 @@ La implementación utiliza el módulo QRDQN de \texttt{sb3-contrib} \parencite{S
 \end{algorithm}
 
 \subsection{Procedencia de los hiperparámetros}
-La arquitectura, los 200 cuantiles, la tasa de aprendizaje de $5\times10^{-5}$, el descuento $\gamma=0$ y los 20 pasos de gradiente por ciclo se fijaron manualmente antes del entrenamiento. El QRDQN principal se entrenó durante $3\,000\,000$ de pasos.
+La arquitectura, los 200 cuantiles, la tasa de aprendizaje de $5\times10^{-5}$, el descuento $\gamma=0$ y los 20 pasos de gradiente por ciclo se fijaron manualmente antes del entrenamiento. El presupuesto para la partición aleatoria completa fue de $3\,000\,000$ de pasos.
 
 El listado completo de valores congelados se recoge en la Tabla~\ref{tab:hiperparametros-main}.
 
@@ -403,7 +403,7 @@ Semilla del modelo & 42 & \texttt{model\_seed}; controla aprendizaje e inicializ
 El entrenamiento produce un directorio de ejecución conforme al esquema de artefactos~3.0. Este conserva configuración, métricas, entorno, monitorización, tiempos, resumen, modelo, escalador, percentiles de entrenamiento, nombres de características, manifiesto y sumas SHA-256. La Fase~2 reutiliza el escalador ajustado en entrenamiento. En esa evaluación se aplican además los percentiles guardados para acotar los valores de la captura antes de estandarizarlos.
 
 \section{Marco de implementación}
-El pipeline experimental está implementado en Python y se apoya en un conjunto de bibliotecas de código abierto bien establecidas. El componente de RL profundo principal utiliza la extensión \texttt{sb3-contrib} de Stable Baselines3, que proporciona una implementación contrastada de QRDQN con arquitectura de red configurable, buffer de repetición, programa de exploración y actualizaciones de la red objetivo \parencite{SB3ContribQRDQNDocs}. El envoltorio del entorno sigue la API de Gymnasium \parencite{GymnasiumDocs}, haciendo que el conjunto de datos de flujos sea compatible con cualquier bucle de entrenamiento que cumpla con Gymnasium sin cambios en la implementación del algoritmo.
+El pipeline experimental está implementado en Python y se apoya en un conjunto de bibliotecas de código abierto bien establecidas. La extensión \texttt{sb3-contrib} de Stable Baselines3 proporciona la implementación de QRDQN, con arquitectura de red configurable, buffer de repetición, programa de exploración y actualizaciones de la red objetivo \parencite{SB3ContribQRDQNDocs}. El envoltorio del entorno sigue la API de Gymnasium \parencite{GymnasiumDocs}, haciendo que el conjunto de datos de flujos sea compatible con cualquier bucle de entrenamiento que cumpla con Gymnasium sin cambios en la implementación del algoritmo.
 
 \subsection{Pila de procesamiento de datos y aprendizaje supervisado}
 La carga de los CSV se apoya en \texttt{pandas} y las matrices se representan como arrays de \texttt{numpy} de tipo \texttt{float32}. Tanto el entorno Gymnasium como Random Forest reciben la observación canónica estandarizada con \texttt{StandardScaler} de \texttt{scikit-learn}. En las parejas de la campaña, ambos escaladores se ajustan sobre las mismas filas de entrenamiento.

@@ -8,11 +8,11 @@
   \node[cajaProceso, text width=5.1cm, above right=7mm and 1mm of random.north] (holdout)
     {\textbf{Cuatro capturas reservadas}\\Web Attacks, Infiltration, PortScan y DDoS};
   \node[cajaModelo, text width=10.8cm, above=7mm of $(day.north)!0.5!(holdout.north)$] (phase2)
-    {\textbf{Cambio de fuente}\\QRDQN principal de la partición aleatoria completa\\evaluado sobre la captura de laboratorio};
+    {\textbf{Cambio de fuente}\\QRDQN entrenado en la partición aleatoria completa\\y aplicado sin reajuste a los flujos de laboratorio};
 
   \draw[flechaAzul] (day.south |- random.north) -- (day.south);
   \draw[flechaAzul] (holdout.south |- random.north) -- (holdout.south);
 
   \node[etiquetaTenue, text width=10.8cm, below=of random]
-    {Los estudios de presupuesto y semilla mantienen el test aleatorio.};
+    {Los estudios de presupuesto y semilla comparten el conjunto de prueba de la partición aleatoria.};
 \end{tikzpicture}

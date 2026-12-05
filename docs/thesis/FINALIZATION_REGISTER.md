@@ -2,7 +2,7 @@
 
 ## Copia de revisión del 5 de diciembre de 2026
 
-La [memoria compilada para revisión](memoria-revision-20261205.pdf) tiene **152 páginas**. Se compiló a partir de la [fuente canónica](../../memoria/memoria.tex) con las correcciones editoriales sobre `f1d2060`. Su SHA-256 es `0892fbe06658f60015350f276cc06f010c93c88ffbe039ad9449532d7a0143c1`. El [PDF histórico](../../memoria/memoria.pdf) conserva sus 188 páginas y su huella `8b30e316a214b3ca84064a9526102e803de9edebcbee63028a197aa205b4eb84`. La revisión local anterior, de 184 páginas, se conserva en `scratch/memoria-final-20261128/`.
+La [memoria compilada para revisión](memoria-revision-20261205.pdf) tiene **152 páginas**. Se compiló a partir de la [fuente canónica](../../memoria/memoria.tex) con las correcciones editoriales sobre `f1d2060`. Su SHA-256 es `8c7a455375fa1603e2d86e736e190e7eff68d153953b443403ce3c5f9cc6c682`. El [PDF histórico](../../memoria/memoria.pdf) conserva sus 188 páginas y su huella `8b30e316a214b3ca84064a9526102e803de9edebcbee63028a197aa205b4eb84`. La revisión local anterior, de 184 páginas, se conserva en `scratch/memoria-final-20261128/`.
 
 ## Manuscrito y evidencia
 
@@ -15,9 +15,13 @@ La [memoria compilada para revisión](memoria-revision-20261205.pdf) tiene **152
 - [x] **Reproducibilidad.** El anexo A identifica la revisión de entrenamiento `529d6f803629c51bd92c3127b25a32ad96e0ce2e`, los ocho CSV curados en el orden del manifiesto, sus SHA-256, las cuatro huellas de la partición aleatoria completa y la huella de la tabla privada de laboratorio. Se cotejaron los ocho archivos locales y la tabla privada con sus huellas. Se comprobó la sintaxis de los siete bloques de PowerShell y se contrastaron comandos, opciones y destinos con las interfaces o el código de los programas. Los bloques y las huellas son recuperables del texto del PDF. El trabajo de revisión utilizó los resultados persistidos. [Manual de reproducibilidad](../../memoria/capitulos/anexo_a_reproducibilidad.tex) · [Orden y huellas publicadas](../reproducibility.md)
 - [x] **Bibliografía.** Se contrastaron identificadores y datos bibliográficos con registros de publicación y fuentes institucionales. Se consultaron las publicaciones originales para las afirmaciones sobre métodos de RL–IDS, poblaciones de evaluación y correcciones de CICIDS2017. La tabla 3.2 identifica método, datos y diferencia de protocolo para seis antecedentes. Se corrigieron autorías, referencias ambiguas y citas que se habían usado fuera de su ámbito. Se distinguieron el conjunto de UNB, las entradas curadas del TFG y las variantes reetiquetadas de otros autores. [Estado del arte](../../memoria/capitulos/estado_del_arte.tex) · [Bibliografía](../../memoria/memoria.bib)
 
+## Terminología de la memoria y de la defensa
+
+La introducción identifica el QRDQN principal por las filas con las que se entrenó. En los resultados se nombra el referente según lo que se mide. Las cifras de detección corresponden al modelo evaluado en una partición concreta. Los pasos, las pérdidas y los tiempos corresponden al entrenamiento. Se aplicó la misma distinción al guion de defensa y a la guía del tutor. En la introducción también se precisó cuándo vale cero el indicador de presencia de una característica del laboratorio. El texto extraído del PDF final contiene 28 menciones a «QRDQN principal», contando índices y pies de figura. Ningún pasaje utiliza «la MAIN» ni «experimento principal».
+
 ## Verificación del PDF
 
-La compilación se ejecutó en Windows con pdfLaTeX, Biber 2.21 y latexmk 4.87 de TeX Live 2025, en `scratch/memoria-revision-20261205/`. Las 76 referencias bibliográficas citadas quedaron resueltas. El registro final no contiene errores, referencias pendientes, caracteres ausentes ni cajas desbordadas. TeX registró 43 avisos de espaciado horizontal holgado (`Underfull hbox`).
+La compilación se ejecutó en Windows con pdfLaTeX, Biber 2.21 y latexmk 4.87 de TeX Live 2025, en `scratch/memoria-revision-terminologia-20261205/`. Las 76 referencias bibliográficas citadas quedaron resueltas. El registro final no contiene errores, referencias pendientes, caracteres ausentes ni cajas desbordadas. TeX registró 43 avisos de espaciado horizontal holgado (`Underfull hbox`).
 
 Se validaron los destinos de los 638 enlaces internos y de los 148 marcadores. Los tres índices enlazan con sus títulos. El texto extraído conserva los acentos, las huellas y los comandos y no presenta caracteres de sustitución ni de control inesperados. Las cajas de palabras quedan dentro de las páginas, incluidas las apaisadas. Las 55 fuentes están incrustadas. El PDF declara `es-ES`. Una fuente de una figura carece de tabla Unicode y el PDF carece de etiquetado estructural. Estas comprobaciones no acreditan conformidad PDF/UA.
 

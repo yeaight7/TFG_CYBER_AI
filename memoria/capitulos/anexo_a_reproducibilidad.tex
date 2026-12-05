@@ -5,11 +5,11 @@ Los archivos de la campaña permiten reconstruir las tablas y consultar las pred
 
 \section{Código, revisión y datos}
 
-El QRDQN principal se entrenó en la revisión \texttt{529d6f8}. El campo de Git de su \texttt{environment.json} conserva el identificador completo:
+Los archivos del QRDQN principal se encuentran en \nolinkurl{attempts/qrdqn_main_random_full_s42_m42/attempt-1}, dentro de la carpeta de la campaña. El archivo \texttt{environment.json} de ese entrenamiento identifica la revisión de Git \texttt{529d6f8}:
 \begin{Verbatim}[fontsize=\small]
 529d6f803629c51bd92c3127b25a32ad96e0ce2e
 \end{Verbatim}
-La copia de revisión de la memoria parte de \texttt{f1d2060} e incluye las correcciones editoriales locales. Esta revisión posterior reúne los intentos aceptados, las tablas y los generadores de las figuras de la memoria.
+La copia de revisión de la memoria parte de \texttt{f1d2060} e incorpora las correcciones editoriales de la memoria. Esta revisión posterior reúne los intentos aceptados, las tablas y los generadores de las figuras de la memoria.
 
 El código y la evidencia se encuentran en el \href{https://github.com/yeaight7/TFG_CYBER_AI}{repositorio del proyecto}. Una vez abierta una copia local con Git LFS, las siguientes órdenes identifican la campaña y materializan los archivos necesarios para la comprobación completa. Conviene mantener las variables en la misma sesión de PowerShell.
 
@@ -82,7 +82,7 @@ Etiquetas de prueba \\
 \texttt{f447be3b9d7da083ef953e38534408b6db03635e5bb8aae8f1f8173c0aa876b2} \\[3pt]
 \bottomrule
 \end{tabular}
-\caption[Huellas de la partición aleatoria completa]{Identidad de las filas y de sus etiquetas, en el orden recibido por el QRDQN principal. Fuente: configuración del intento aceptado y tabla del modelo principal.}
+\caption[Huellas de la partición aleatoria completa]{Huellas de las observaciones y etiquetas, calculadas en el orden que recibió el modelo. Fuente: configuración del entrenamiento y tabla \nolinkurl{main.json}.}
 \label{tab:split-huellas}
 \end{table}
 

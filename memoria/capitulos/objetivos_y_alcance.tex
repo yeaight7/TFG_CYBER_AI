@@ -106,7 +106,7 @@ El cuarto objetivo es entrenar un agente QRDQN que asigne una de las acciones \t
 
 La implementación de \texttt{sb3-contrib} proporciona la red de cuantiles, el búfer de experiencias y el mecanismo de exploración \parencite{SB3ContribQRDQNDocs}. Para interpretar el aprendizaje se conservaron el modelo, su preprocesamiento y las series de retorno, pérdida y exploración.
 
-\textbf{Criterio de verificación (OBJ-04).} El QRDQN principal completó $3\,000\,000$ de pasos. La validación directa reprodujo sus predicciones (Sección~\ref{sec:resultados-main}).
+\textbf{Criterio de verificación (OBJ-04).} Se ejecutaron $3\,000\,000$ de pasos de entrenamiento en la partición aleatoria completa. La validación directa reprodujo las predicciones del modelo (Sección~\ref{sec:resultados-main}).
 
 \subsection{Comparación con línea base supervisada (OBJ-05)}
 El quinto objetivo es comparar QRDQN con Random Forest bajo el mismo protocolo. Los bosques aleatorios son una referencia supervisada en estudios de detección de intrusiones \parencite{LiuLang2019IDSSurvey,Apruzzese2022CrossEvaluationNIDS}. En cada pareja se utilizaron las mismas filas, etiquetas, características y métricas.
@@ -188,7 +188,7 @@ ID & Restricción & Implicación para el proyecto \\
 \multicolumn{3}{l}{\textit{Factores de dato}} \\
 \addlinespace
 RES-D1 & CICIDS2017 presenta problemas documentados: flujos duplicados, inconsistencias de etiquetado y sensibilidad a la partición. & Las coincidencias limitan la interpretación de la partición aleatoria; se analizan duplicados y capturas reservadas. \\
-RES-D2 & El mapeo binario colapsa todas las familias de ataque en una única clase de ataque. & El análisis de errores por familia queda fuera de la ruta principal de RL y exigiría etiquetas de familia preservadas. \\
+RES-D2 & El mapeo binario colapsa todas las familias de ataque en una única clase de ataque. & Para desglosar los errores por familia habría que conservar las etiquetas de cada ataque. \\
 RES-D3 & El tráfico de la Fase 2 procede de un único laboratorio doméstico cerrado, generado por el operador y no adversarial. & Validez externa limitada: la Fase 2 se interpreta como comprobación de transferencia, no como validación de producción. \\
 RES-D4 & No se dispone de tráfico de producción etiquetado de forma independiente. & Las afirmaciones de generalización se restringen al benchmark y al laboratorio. \\
 \addlinespace
@@ -205,7 +205,7 @@ RES-E4 & Un único algoritmo de RL (QRDQN) y una única línea base supervisada 
 \end{table}
 
 \section{Recursos}
-La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Anexo~\ref{cap:anexo-entorno} detalla el hardware y el software de la ejecución principal de la campaña.
+La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Anexo~\ref{cap:anexo-entorno} identifica el equipo y las versiones de software registrados al entrenar QRDQN en la partición aleatoria completa.
 
 \begin{table}[htbp]
 \centering
@@ -216,17 +216,17 @@ La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Ane
 \midrule
 \multicolumn{4}{l}{\textit{Hardware}} \\
 \addlinespace
-GPU & NVIDIA RTX PRO 6000 Blackwell & QRDQN principal & Anexo~\ref{cap:anexo-entorno} \\
+GPU & NVIDIA RTX PRO 6000 Blackwell & Cómputo del entrenamiento & Anexo~\ref{cap:anexo-entorno} \\
 Entorno de desarrollo & Estación de trabajo & Código, pruebas, documentación y construcción de la memoria & Entorno de trabajo \\
 \addlinespace
 \multicolumn{4}{l}{\textit{Software}} \\
 \addlinespace
-Software de entrenamiento & PyTorch 2.15.0 y CUDA 13.2 & QRDQN principal & Anexo~\ref{cap:anexo-entorno} \\
+Software de entrenamiento & PyTorch 2.15.0 y CUDA 13.2 & Implementación y ejecución en GPU & Anexo~\ref{cap:anexo-entorno} \\
 Contratos de instalación & \texttt{pyproject.toml} y \texttt{uv.lock} & Reproducción local, plataforma experimental y pruebas & Manifiestos del repositorio \\
 Construcción de la memoria & TeX Live 2025 en Windows & Producción y revisión del PDF & Anexo~\ref{cap:anexo-entorno} \\
 \bottomrule
 \end{tabular}
-\caption[Recursos hardware y software del proyecto]{Recursos de desarrollo y entrenamiento. Las versiones del QRDQN principal proceden de su archivo de entorno.}
+\caption[Recursos hardware y software del proyecto]{Recursos de desarrollo y entrenamiento. Los datos de la GPU y del software de entrenamiento proceden del inventario de entorno del QRDQN principal.}
 \label{tab:recursos}
 \end{table}
 
