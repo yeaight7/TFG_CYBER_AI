@@ -31,6 +31,6 @@ The optional synthetic smoke test in `src/gpu_preflight.py` checks learning past
 
 ## Manuscript and figures
 
-The [Spanish memoria](../memoria/memoria.tex) is canonical. Use **QRDQN principal** for the trained model, **configuración de QRDQN** for its hyperparameters and **partición aleatoria completa** for the experiment. Technical IDs belong in the [results index](../docs/results.md). The manuscript describes one continuous TFG and its one official campaign.
+The [Spanish memoria](../memoria/memoria.tex) is canonical. Introduce **QRDQN principal** when identifying the model trained on all training rows of the stratified random split. Once the subject is clear, use *el modelo*, *QRDQN*, or omit the subject in Spanish. Use **partición aleatoria completa** for the evaluation setting, **configuración de QRDQN** for hyperparameters, and *entrenamiento* when discussing steps, time or loss. Keep machine identifiers in reproducibility instructions and the [results index](../docs/results.md). The manuscript describes one continuous TFG and its one official campaign.
 
 The [figure audit](../docs/thesis/FIGURE_AUDIT.md) maps nine evaluation PDFs and seven learning, timing and GPU figures to their source records and gives the rendering commands. The [original campaign graphics](../memoria/figuras/final_campaign/) are checksum-backed evidence. Build review copies outside `memoria/` to preserve the tracked PDF. Record manuscript edits and remaining submission work in the [finalization register](../docs/thesis/FINALIZATION_REGISTER.md).

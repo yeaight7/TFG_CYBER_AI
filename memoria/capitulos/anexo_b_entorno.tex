@@ -3,7 +3,7 @@
 
 \section{Equipo de entrenamiento del QRDQN principal}
 
-En la tabla se recogen las especificaciones de la máquina durante el entrenamiento del QRDQN principal. El límite de memoria indica la RAM disponible para el proceso; la memoria de la GPU se registra por separado.
+El límite de RAM de la tabla indica la memoria disponible para el proceso de entrenamiento. La memoria de la GPU se registra por separado.
 
 \begin{table}[htbp]
 \centering
@@ -22,17 +22,17 @@ Python / PyTorch & 3.12.3 / 2.15.0+cu132 \\
 Gymnasium / SB3 / sb3-contrib & 1.2.3 / 2.9.2 / 2.9.2 \\
 \bottomrule
 \end{tabular}
-\caption[Equipo de entrenamiento del QRDQN principal]{Hardware y software registrados durante el entrenamiento sobre la partición aleatoria completa de CICIDS2017. Fuente: inventario de entorno del QRDQN principal.}
+\caption[Hardware y software de entrenamiento]{Hardware y software registrados al entrenar QRDQN sobre la partición aleatoria completa de CICIDS2017. Los datos proceden del inventario de entorno de esa ejecución.}
 \end{table}
 
-El registro de tiempos del QRDQN principal indica $7\,616.40$ segundos de entrenamiento para $3\,000\,000$ de pasos (unas 2~h 7~min). El preprocesamiento se midió por separado y duró $7.52$ segundos. Estos tiempos corresponden a las fases medidas en ese equipo.
+El entrenamiento de $3\,000\,000$ de pasos duró $7\,616.40$ segundos (unas 2~h 7~min). El preprocesamiento se midió por separado y duró $7.52$ segundos.
 
 La telemetría del equipo registró 254 muestras durante $126.82$ minutos, con unos 30 segundos entre lecturas. La mediana de utilización de la GPU fue del 98\,\% y la de potencia fue $402.65$~W (Figura~\ref{fig:apr-gpu}). Son lecturas del dispositivo durante la ejecución. El consumo del equipo completo y las variaciones que se produjeron entre muestras quedan fuera de esta medida.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.96\linewidth]{entrenamiento/aprendizaje_gpu.pdf}
-\caption[Utilización y potencia de la GPU durante el entrenamiento]{Mediciones de la GPU durante el entrenamiento del QRDQN principal. El tiempo se cuenta desde la primera lectura. Fuente: registro de telemetría del equipo.}
+\caption[Utilización y potencia de la GPU durante el entrenamiento]{Utilización y potencia de la GPU durante el entrenamiento del QRDQN principal, según el registro de telemetría. El tiempo se cuenta desde la primera lectura.}
 \label{fig:apr-gpu}
 \end{figure}
 

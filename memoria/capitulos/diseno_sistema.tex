@@ -6,7 +6,7 @@ Este capítulo concreta el diseño del prototipo: contrato de datos, entorno de 
 \section{Visión general metodológica}
 Este capítulo describe el diseño metodológico empleado para construir y evaluar el defensor de ciberseguridad basado en aprendizaje por refuerzo (RL, del inglés \emph{Reinforcement Learning}) propuesto. El objetivo no es presentar un sistema de prevención de intrusiones (IPS, del inglés \emph{Intrusion Prevention System}) listo para producción, sino definir un marco experimental controlado, reproducible y fuera de línea (\emph{offline}) para decisiones de seguridad binarias sobre registros de flujos de red. Cada flujo se trata como un único punto de decisión: el defensor observa una representación numérica del flujo y decide si permitirlo (\texttt{PERMIT}) como tráfico benigno o bloquearlo (\texttt{BLOCK}) como tráfico malicioso.
 
-La metodología es deliberadamente conservadora. Los benchmarks públicos de detección de intrusiones pueden producir resultados inflados cuando el preprocesamiento, la construcción de las particiones, los controles de fuga de información y las comparaciones con líneas base son débiles \parencite{Arp2020DosDontsMLSecurity,Engelen2021CICIDSIssues,Lanvin2023Errors}. Por ello, el pipeline se ha diseñado en torno a contratos de datos explícitos, artefactos de ejecución reproducibles, normalización ajustada únicamente sobre datos de entrenamiento, y una validación progresivamente más estricta. La misma representación canónica se utiliza tanto para el benchmark interno de CICIDS2017 como para la inferencia offline sobre tráfico de laboratorio en la Fase 2, de modo que la pregunta experimental no queda ligada a una convención de nomenclatura de CSV concreta ni a un extractor de características particular.
+La limpieza, la partición y la selección de características pueden inflar los resultados en los conjuntos de detección de intrusiones \parencite{Arp2020DosDontsMLSecurity,Engelen2021CICIDSIssues,Lanvin2023Errors}. La campaña documenta la procedencia de los datos, ajusta el escalador solo en entrenamiento y compara particiones que reservan filas, días o archivos completos. Los adaptadores de CICIDS2017 y del extractor de laboratorio construyen la misma representación canónica.
 
 A grandes rasgos, la metodología comprende seis etapas encadenadas:
 \begin{enumerate}
@@ -55,12 +55,10 @@ El preprocesamiento se trata como parte del método experimental, no como un det
 \subsection{Normalización de columnas y coerción numérica}
 Las columnas CSV en bruto pueden contener espacios iniciales, capitalización inconsistente y tipos de datos mixtos. El cargador primero normaliza los nombres de columna y después convierte las columnas de características a valores numéricos. La matriz de características final se representa como \texttt{float32}, mientras que las etiquetas se representan como \texttt{int64}. Este contrato de tipos mantiene estable la interfaz del entorno, el escalador y el modelo en las etapas posteriores.
 
-No se permite que las filas introduzcan cadenas de texto arbitrarias en el modelo. Las columnas de características no numéricas que sobreviven a la eliminación de identificadores quedan excluidas. Esto evita la introducción accidental de cadenas categóricas cuya codificación sería no controlada o específica de un conjunto de datos.
+El modelo recibe solo las columnas que admite el esquema canónico. La coerción convierte las celdas que no se pueden interpretar como números en valores inválidos, que se tratan como describe la sección siguiente.
 
 \subsection{Valores inválidos, valores ausentes e imputación}
-La extracción de flujos de red puede producir valores numéricos inválidos. Las características de tasa, por ejemplo, pueden volverse infinitas o indefinidas cuando se calculan sobre una duración nula o casi nula. El pipeline sustituye los infinitos y los valores numéricos ausentes por cero antes del mapeo canónico. Esta elección es pragmática: muchos contadores de flujo, tasas y estadísticas agregadas pueden utilizar de forma segura el cero como marcador de posición neutro cuando se acompaña de una señal explícita de presencia/ausencia.
-
-La imputación por cero se acompaña de una máscara de disponibilidad de columnas. En la implementación actual, la limpieza de valores no finitos ocurre antes de construir el esquema canónico: un valor inválido de una columna existente se convierte en cero, pero no cambia su indicador de máscara. Por tanto, la máscara distingue una columna fuente ausente de una columna disponible; no distingue, fila a fila, un cero medido de un valor no finito saneado. Esta limitación se conserva de forma explícita para no atribuir a la representación una semántica que el código no implementa.
+La extracción de flujos puede producir valores no finitos, como las tasas calculadas sobre una duración nula. El cargador de CICIDS2017 sustituye los valores no finitos por cero antes del mapeo canónico. La inferencia de laboratorio delega esta imputación en el mapeador, después de armonizar las unidades temporales. El orden de esas operaciones determina qué ausencias representa la máscara.
 
 \subsection{Exclusión de campos susceptibles de fuga}
 El pipeline de preprocesamiento aplica una política anti-fuga fundamentada en los riesgos de evaluación conocidos en seguridad con ML \parencite{Arp2020DosDontsMLSecurity,Kaufman2011LeakageDataMining}. Se excluyen las direcciones IP de origen y destino, los Flow IDs, las marcas temporales absolutas y los identificadores de endpoints. Los campos de puerto directo también se excluyen porque pueden actuar como indicadores del escenario en conjuntos de datos controlados por scripts. Por ejemplo, un día de ataque puede concentrar tráfico malicioso en servicios concretos, lo que permitiría al modelo memorizar un script de captura en lugar de aprender estadísticas de comportamiento de flujo.
@@ -105,15 +103,13 @@ Temporización activa/inactiva & 6 & Media, desv.\ típica y máximo de las dura
 \end{table}
 
 \subsection{Máscara de presencia/ausencia}
-Diferentes extractores pueden no proporcionar todas las características canónicas, e incluso una columna fuente presente puede contener valores inválidos. El pipeline produce por tanto una máscara de presencia/ausencia de 76 dimensiones. Para cada característica canónica $x_i$, el valor de máscara correspondiente $m_i$ es:
+Diferentes extractores pueden omitir columnas o producir celdas inválidas. Para cada característica canónica $x_i$ de una fila, el mapeador construye un indicador $m_i$.
 \begin{itemize}
-    \item $m_i = 1$ cuando existe una columna fuente mapeada para la característica;
-    \item $m_i = 0$ cuando esa columna fuente no está disponible en el extractor.
+    \item $m_i = 1$ si hay una columna fuente mapeada y la celda es finita al entrar en el mapeo.
+    \item $m_i = 0$ si falta la columna o si la celda es inválida. El mapeador imputa un cero en $x_i$.
 \end{itemize}
 
-La máscara desempeña dos funciones metodológicas. En primer lugar, hace visible la compatibilidad estructural entre el extractor y el contrato canónico. En segundo lugar, facilita los diagnósticos de la Fase~2: un extractor de laboratorio que carece de características disponibles en CICIDS2017 produce un patrón de máscara distinto en lugar de ocultar la ausencia dentro de un vector numérico denso.
-
-Conviene precisar la semántica exacta de la máscara en la implementación actual. La máscara se calcula \emph{después} de la limpieza que sustituye los valores no finitos por cero (\texttt{src/load\_cicids2017.py}: $\pm\infty \to$ NaN $\to 0$), de modo que $m_i = 1$ siempre que la característica canónica tiene una columna fuente mapeada. Como el mapeo CICIDS2017 $\to$ canónico cubre las 76 características, sobre los datos nativos de CICIDS2017 la máscara es \textbf{constante e igual a 1} en todas las filas: codifica la \emph{presencia de la columna fuente}, no la ausencia de valores fila a fila. La máscara solo se vuelve informativa en la inferencia entre dominios o en la Fase 2 de laboratorio, donde algunas columnas fuente no están disponibles y su valor de máscara permanece en 0; un mapeo histórico como NSL-KDD, por ejemplo, solo cubre 3 de las 76 características canónicas. Así, las 152 dimensiones de la observación se componen de 76 valores de características más 76 indicadores de presencia.
+En CICIDS2017, el cargador sanea las celdas antes de construir la máscara y las 76 columnas tienen correspondencia. Todos los indicadores valen uno antes de estandarizar, también cuando el cargador sustituyó una celda por cero. En la Fase~2, el mapeador recibe las celdas del extractor tras la conversión de unidades. En esa vía, tanto una columna ausente como una celda inválida pueden llevar el indicador a cero.
 
 \subsection{Vector de observación final}
 La observación final es:
@@ -146,14 +142,9 @@ La Figura~\ref{fig:vector-observacion} muestra la misma construcción desde el p
         \State $c_i \gets$ nombre canónico $i$-ésimo de \texttt{FEATURES\_CANON}
         \If{existe columna\_fuente tal que $\mu(\text{columna\_fuente}) = c_i$ y columna\_fuente $\in$ columnas($D$)}
             \State $v \gets$ CoerciónNumérica($d[\text{columna\_fuente}]$) \Comment{no numérico $\to$ NaN}
-            \If{$v$ no es finito (NaN o $\pm\infty$)}
-                \State $v \gets 0$
+            \If{$v$ es finito}
+                \State $x_i \gets v$, $m_i \gets 1$
             \EndIf
-            \State $x_i \gets v$
-            \State $m_i \gets 1$ \Comment{columna fuente mapeada y presente}
-        \Else
-            \State $x_i \gets 0$ \Comment{imputación por ausencia de columna fuente}
-            \State $m_i \gets 0$
         \EndIf
     \EndFor
     \State $o \gets \mathrm{concat}(x_1,\dots,x_{76},\, m_1,\dots,m_{76})$ \Comment{vector \texttt{float32} de 152 dimensiones}
@@ -167,7 +158,7 @@ La Figura~\ref{fig:vector-observacion} muestra la misma construcción desde el p
 El defensor se implementa como un entorno compatible con Gymnasium \parencite{GymnasiumDocs}. Esto permite que el código estándar de RL basado en valores interactúe con el conjunto de datos de flujos a través de la interfaz habitual \texttt{reset()} y \texttt{step()}.
 
 \subsection{Espacio de observación}
-El espacio de observación es un espacio vectorial continuo de dimensión 152. Cada observación representa un vector de flujo canónico escalado junto con su máscara de presencia/ausencia. Durante el entrenamiento, las observaciones se extraen de la partición de entrenamiento. Durante la evaluación determinista, el entorno itera a través de la partición de prueba sin barajado, lo que permite comparar las predicciones directamente con las etiquetas verdaderas.
+El espacio de observación tiene 152 dimensiones. Cada observación reúne los valores canónicos del flujo y su máscara, transformados por el escalador. El entorno toma observaciones de la partición de entrenamiento. La evaluación de la campaña genera predicciones deterministas por lotes sobre la matriz de prueba y las compara con las etiquetas en el mismo orden.
 
 \subsection{Espacio de acciones}
 El espacio de acciones es discreto con dos acciones:
@@ -212,7 +203,7 @@ La Figura~\ref{fig:agente-entorno} representa el bucle agente--entorno usado en 
 \label{fig:agente-entorno}
 \end{figure}
 
-La penalización por falso negativo domina la señal de recompensa. Un agente que emite \texttt{PERMIT} en cada observación acumula un retorno muy negativo en tráfico con alta proporción de ataques, mientras que un agente que emite \texttt{BLOCK} en cada observación acumula penalizaciones por falsos positivos sin obtener crédito por detección de ataques. La estructura de recompensa está por tanto diseñada para alejar al agente de políticas constantes degeneradas y conducirlo hacia un comportamiento discriminativo. La recompensa cero para el verdadero negativo es deliberada: recompensar explícitamente cada paso benigno correcto sesgaría al agente hacia maximizar la tasa de permiso en lugar de la calidad de detección. Estos valores son supuestos experimentales, no costes empresariales medidos. Se registran con cada ejecución para que se puedan consultar los valores utilizados en el entrenamiento.
+La acción constante \texttt{PERMIT} recibe $-5$ por ataque y $0$ por flujo benigno. La acción constante \texttt{BLOCK} recibe $+1.5$ por ataque y $-2$ por flujo benigno. El retorno de cada política constante depende de la proporción de ataques del episodio. La matriz premia las detecciones, penaliza ambos errores y asigna recompensa neutra a los permisos correctos. Los cuatro valores son supuestos experimentales registrados con cada ejecución.
 
 Los valores de la Tabla~\ref{tab:reward-matrix} admiten además una lectura como compromiso multiobjetivo implícito entre dos objetivos operativos, seguridad (minimizar ataques admitidos) e impacto (minimizar el bloqueo de tráfico legítimo), que se resume en la Tabla~\ref{tab:recompensa-multiobjetivo}.
 
@@ -225,7 +216,7 @@ Resultado & Recompensa & Objetivo operativo & Lectura \\
 FN (ataque permitido) & $-5.0$ & Seguridad & Coste dominante: un ataque queda admitido \\
 FP (benigno bloqueado) & $-2.0$ & Impacto & Penaliza el bloqueo de tráfico legítimo \\
 TP (ataque bloqueado) & $+1.5$ & Seguridad & Crédito positivo por detección correcta de un ataque \\
-TN/omisión (benigno permitido) & $\phantom{-}0.0$ & Neutralidad deliberada & Evita sesgar al agente hacia maximizar la tasa de permiso \\
+TN (benigno permitido) & $\phantom{-}0.0$ & Recompensa neutra & Permitir un flujo benigno deja el retorno sin cambios \\
 \bottomrule
 \end{tabular}
 \caption[Lectura multiobjetivo de la función de recompensa]{Lectura multiobjetivo de la función de recompensa del entorno del defensor binario: cada resultado se asocia al objetivo operativo de seguridad o de impacto al que responde. Fuente: elaboración propia a partir de \texttt{src/rl\_defender\_env.py}.}
@@ -238,11 +229,9 @@ Un episodio es una secuencia de decisiones sobre flujos. Al reiniciar, el entorn
 Este diseño proporciona a los algoritmos estándar de RL un flujo de transiciones manteniendo el entrenamiento offline y seguro. Ninguna acción afecta al conjunto de datos fuente, al flujo siguiente ni al entorno de red.
 
 \subsection{Estado del entorno y protocolo de transición}
-En cada llamada a \texttt{reset()}, el entorno selecciona la partición asignada al modo actual (entrenamiento o evaluación), baraja opcionalmente el índice si el modo de barajado está activo, reinicia el contador de pasos interno y devuelve la primera observación junto con un diccionario de metadatos. En cada llamada a \texttt{step()}, el entorno registra la acción del agente, recupera la etiqueta de verdad del índice de flujo actual, calcula la recompensa escalar a partir de la matriz de recompensa, avanza el índice y devuelve la siguiente observación, la recompensa, un indicador de terminación, un indicador de truncación y el diccionario de metadatos.
+El entorno selecciona la partición al construirse. Al llamar a \texttt{reset()}, reinicia el índice y el contador, baraja los índices si está configurado para ello y devuelve la primera observación. En \texttt{step()} usa la etiqueta del flujo actual y la acción para calcular la recompensa. Después avanza y devuelve la observación, la recompensa, los indicadores de terminación y truncación y los metadatos del flujo evaluado.
 
-La condición de terminación es el agotamiento del conjunto de datos o un número máximo de pasos configurable. En el modo de entrenamiento, el orden barajado garantiza que las transiciones del minibatch muestreen una distribución amplia de tipos de flujo durante un único episodio. En el modo de evaluación, el entorno es determinista: la misma partición recorrida en el mismo orden produce la misma secuencia de observaciones, recompensas y etiquetas. Este determinismo es esencial para la evaluación reproducible porque implica que las diferencias en métricas entre dos modelos guardados reflejan únicamente el comportamiento del modelo y no el ruido de muestreo en el bucle de evaluación.
-
-La separación entre los modos de entrenamiento y evaluación se aplica a nivel del entorno y no se deja al llamante. Pasar el indicador de modo correcto en el momento de la construcción establece tanto el conjunto de índices como el comportamiento de barajado, lo que evita un error frecuente en el que la evaluación hereda accidentalmente el orden barajado de un entorno de entrenamiento.
+El entorno termina el episodio al agotar los índices y lo trunca al alcanzar el límite de pasos. En entrenamiento, el barajado cambia el orden de los flujos al reiniciar. La interfaz también admite un modo de evaluación sin barajado. Las métricas de la campaña proceden de la predicción determinista por lotes.
 
 El Algoritmo~\ref{alg:env-step} muestra el pseudocódigo del paso de decisión \texttt{step(a)} tal y como está implementado, que aplica la matriz de recompensas de la Tabla~\ref{tab:reward-matrix} a la etiqueta real del índice actual, hace avanzar el puntero de muestras y evalúa de forma independiente las condiciones de terminación (agotamiento del conjunto de índices) y truncación (límite de pasos por episodio).
 
@@ -291,12 +280,12 @@ Dado que el entorno es un conjunto de datos estático, las acciones del agente n
 Esta limitación es explícita en la metodología. El RL se utiliza aquí para estudiar el aprendizaje de decisiones basadas en valor y sensibles al coste sobre registros de flujo, y para establecer un pipeline offline seguro. Las afirmaciones sobre respuesta adversarial en múltiples pasos, adaptación en línea o defensa cibernética activa quedan fuera del alcance implementado.
 
 \section{Agente QRDQN}
-El algoritmo de RL principal es Quantile Regression Deep Q-Network (QRDQN) \parencite{Dabney2018QRDQN}. QRDQN pertenece a la familia del RL distribucional, que modela una distribución sobre los retornos en lugar de únicamente un retorno esperado \parencite{Bellemare2017DistributionalRL}.
+El agente utiliza Quantile Regression Deep Q-Network (QRDQN) \parencite{Dabney2018QRDQN}. QRDQN pertenece a la familia del RL distribucional, que modela una distribución sobre los retornos en lugar de únicamente un retorno esperado \parencite{Bellemare2017DistributionalRL}.
 
 \subsection{Papel algorítmico}
-El DQN estándar aproxima los valores-acción con una red neuronal y selecciona acciones según el retorno esperado estimado \parencite{Mnih2015DQN}. QRDQN extiende esta idea aprendiendo los cuantiles de la distribución del retorno. Esto es relevante para la tesis porque la estructura de recompensa es asimétrica: los falsos negativos conllevan una penalización mucho mayor que la recompensa que generan los permisos benignos correctos. Una visión distribucional puede representar más información sobre la variabilidad del retorno que una única estimación de la media.
+El DQN estándar aproxima los valores de acción con una red neuronal y selecciona acciones según el retorno esperado estimado \parencite{Mnih2015DQN}. QRDQN aprende cuantiles de la distribución del retorno. La política evaluada aproxima el retorno esperado con la media de esos cuantiles.
 
-La metodología no asume que QRDQN sea inherentemente superior a los clasificadores supervisados para datos de flujo tabulares. En cambio, evalúa QRDQN como el representante principal de RL bajo el mismo preprocesamiento, las mismas particiones y las mismas métricas utilizadas por las líneas base.
+La campaña evalúa QRDQN y Random Forest con la misma representación, las mismas particiones y las mismas métricas por escenario.
 
 La Figura~\ref{fig:arquitectura-qrdqn} muestra la arquitectura de QRDQN: una entrada de 152 dimensiones, tres capas densas ocultas y una salida de 200 cuantiles para cada una de las dos acciones.
 
@@ -314,59 +303,53 @@ Para una única transición $(s, a, r, s')$, sea $a^* = \arg\max_a \sum_j \theta
 \[
     \delta_{ij} = r + \gamma\,\theta_j^-(s', a^*) - \theta_i(s, a)
 \]
-el error de diferencia temporal entre el cuantil fuente $i$ y el cuantil objetivo $j$ calculado mediante bootstrapping. QRDQN minimiza la función de pérdida de regresión cuantílica de Huber sumada sobre todos los $N^2$ pares de cuantiles:
+el error de diferencia temporal entre el cuantil fuente $i$ y el cuantil objetivo $j$ en la formulación general. Con el descuento de la campaña, $\gamma=0$, el objetivo de cada cuantil se reduce a la recompensa inmediata $r$. QRDQN minimiza la función de pérdida de regresión cuantílica de Huber sumada sobre todos los $N^2$ pares de cuantiles:
 \[
     \mathcal{L} = \frac{1}{N}\sum_{i=1}^{N}\sum_{j=1}^{N}
         \bigl|\hat{\tau}_i - \mathbf{1}[\delta_{ij} < 0]\bigr|\cdot L_\kappa(\delta_{ij}),
 \]
 donde $L_\kappa$ es la pérdida de Huber elemento a elemento con umbral $\kappa$:
 \[
-    L_\kappa(\delta) = \begin{cases} \tfrac{1}{2}\delta^2 & \text{si } |\delta| \leq \kappa, \\ \kappa\bigl(|\delta| - \tfrac{1}{2}\kappa\bigr) & \text{en caso contrario.}\end{cases}
+    L_\kappa(\delta) = \begin{cases} \tfrac{1}{2}\delta^2 & \text{si } |\delta| \leq \kappa, \\ \kappa(|\delta| - \tfrac{1}{2}\kappa) & \text{en caso contrario.}\end{cases}
 \]
-A diferencia de C51, que representa los retornos sobre un soporte categórico fijo, QRDQN no impone ninguna restricción sobre el soporte de la distribución del retorno y se adapta automáticamente a la escala de las recompensas \parencite{Bellemare2017DistributionalRL}. En el entorno de recompensa asimétrica de esta tesis, la distribución del retorno puede desarrollar colas negativas pronunciadas cuando los eventos de falso negativo son frecuentes, lo que hace que una visión distribucional sea más informativa que una estimación escalar de la media para comprender el comportamiento del agente en torno a la frontera de decisión PERMIT/BLOCK.
+QRDQN aprende valores de cuantil sobre un soporte que se ajusta durante el entrenamiento. C51 define un soporte categórico fijo \parencite{Bellemare2017DistributionalRL}.
 
 \subsection{Factor de descuento \texorpdfstring{$\gamma = 0$}{gamma = 0}: formulación de un solo paso}
-En todas las ejecuciones de esta tesis, incluida la ejecución oficial, el factor de descuento se fija en $\gamma = 0$ (valor registrado en el artefacto de configuración de la ejecución). La elección es deliberada y coherente con la formulación conjunto-de-datos-como-entorno: dado que el entorno es un conjunto de datos estático y las acciones del agente no afectan a los estados futuros, no existe dependencia temporal entre flujos que un factor de descuento positivo pudiera explotar.
+La configuración de QRDQN fija $\gamma = 0$. Las acciones dejan intacto el orden de los flujos del episodio y la recompensa corresponde a la decisión sobre el flujo actual.
 
 Con $\gamma = 0$, el error de diferencia temporal definido más arriba se reduce a
 \[
     \delta_{ij} = r - \theta_i(s, a),
 \]
-es decir, el término de bootstrapping $\gamma\,\theta_j^-(s', a^*)$ se anula y la red objetivo deja de contribuir. Cada cuantil aprendido $\theta_i(s,a)$ regresa por tanto hacia la recompensa inmediata de la decisión, y QRDQN actúa como un estimador distribucional de un solo paso: formalmente, un \emph{bandit contextual sensible al coste}, y no un proceso de decisión de Markov secuencial.
-
-Esta reducción no vacía de contenido la elección de QRDQN. La cabeza distribucional sigue modelando la distribución completa de la recompensa asimétrica en torno a la frontera \texttt{PERMIT}/\texttt{BLOCK} —y no únicamente su media—, lo que aporta información sobre la incertidumbre del valor bajo coste asimétrico. La diferencia frente a un clasificador supervisado no reside en la presencia de dinámica secuencial, inexistente aquí por diseño, sino en que el aprendizaje se realiza mediante valores sobre una matriz de coste explícita (con la penalización de falso negativo muy superior a la de falso positivo) en lugar de mediante entropía cruzada sobre etiquetas. La tesis no reivindica autonomía secuencial ni respuesta adversarial en múltiples pasos: tal y como se recoge en las limitaciones de la formulación, esas capacidades quedan fuera del alcance implementado.
+El término de continuación $\gamma\,\theta_j^-(s', a^*)$ se anula. Los cuantiles se ajustan a las recompensas inmediatas por acción y la tarea se reduce a un \emph{bandido contextual sensible al coste}. La asimetría procede de la matriz de recompensas. En la evaluación, la política elige la acción cuya media de cuantiles es mayor.
 
 \subsection{Estrategia de exploración}
-Durante el entrenamiento, el agente emplea una política $\varepsilon$-greedy. Con probabilidad $\varepsilon$ selecciona una acción uniformemente aleatoria de $\{\texttt{PERMIT}, \texttt{BLOCK}\}$; con probabilidad $1-\varepsilon$ selecciona la acción cuya estimación media de cuantiles es más alta \parencite{Mnih2015DQN}. $\varepsilon$ decae linealmente desde un valor inicial cercano a uno hasta un valor final pequeño a lo largo de una fracción fija del total de pasos de entrenamiento, y luego permanece constante. En el entorno de acción binaria, el presupuesto de exploración es relativamente barato porque solo existen dos alternativas. La fracción de exploración y el valor final de $\varepsilon$ se almacenan en el artefacto de configuración de la ejecución para que las ejecuciones con diferentes programas no se mezclen o comparen en silencio sin tener en cuenta sus diferencias de exploración.
+El agente elige acciones uniformemente al azar durante los primeros $50\,000$ pasos de recogida de experiencias. Después aplica una política $\varepsilon$-greedy. Con probabilidad $\varepsilon$ elige al azar y con probabilidad $1-\varepsilon$ elige la acción cuya media de cuantiles es mayor \parencite{Mnih2015DQN}. El calendario de $\varepsilon$ decae linealmente de 1 a 0,02 durante el primer 10\,\% del presupuesto solicitado de cada entrenamiento. A partir de ese punto se mantiene en 0,02.
 
 \subsection{Configuración del entrenamiento}
-La implementación utiliza el módulo QRDQN de \texttt{sb3-contrib} \parencite{SB3ContribQRDQNDocs}. El modelo emplea una política de perceptrón multicapa sobre las observaciones de 152 dimensiones. El entrenamiento utiliza un buffer de repetición, actualizaciones por minibatch, una red objetivo y predicción determinista durante la evaluación. El script de entrenamiento mantenido admite preajustes rápidos y completos, modos de partición aleatoria y por día, semillas explícitas, límites de filas configurables y pasos temporales configurables.
-
-Los valores por defecto del preajuste completo actual utilizan lotes más grandes y más pasos de gradiente que el preajuste rápido. Esta separación permite al proyecto ejecutar comprobaciones rápidas de humo sin confundirlas con las ejecuciones finales del benchmark. Cualquier resultado reportado debe incluir el identificador exacto de la ejecución y la configuración.
-
-El Algoritmo~\ref{alg:entrenamiento-qrdqn} formaliza este pipeline de entrenamiento de extremo a extremo, desde la carga de los datos brutos de CICIDS2017 hasta la persistencia de los artefactos finales, con independencia del preajuste concreto o de los valores de hiperparámetros seleccionados en cada ejecución. La secuencia de pasos que ejecuta el script mantenido es única; solo los valores de las variables de configuración, documentados aparte, distinguen una ejecución de otra.
+La implementación utiliza el módulo QRDQN de \texttt{sb3-contrib} \parencite{SB3ContribQRDQNDocs}. La política emplea un perceptrón multicapa sobre 152 dimensiones y se entrena con repetición de experiencias y actualizaciones por lotes. El Algoritmo~\ref{alg:entrenamiento-qrdqn} resume el recorrido de la campaña, desde la preparación de la partición hasta la evaluación y la persistencia de los artefactos.
 
 \begin{algorithm}[htbp]
 \caption[Entrenamiento del defensor QRDQN]{Entrenamiento del agente defensor QRDQN sobre CICIDS2017: carga y limpieza de datos, mapeo canónico, partición train/test, ajuste del escalador exclusivamente sobre train, bucle de entrenamiento QRDQN con $\gamma=0$ y persistencia de artefactos. Fuente: elaboración propia a partir de \texttt{src/train\_rl\_defender.py}.}
 \label{alg:entrenamiento-qrdqn}
 \footnotesize
 \begin{algorithmic}[1]
-\Require CSV de CICIDS2017; semilla; preajuste (rápido/completo); modo de partición (aleatorio/día); hiperparámetros QRDQN $\eta, B, G, \tau, \varepsilon_0, \varepsilon_T, f_\varepsilon$
+\Require Caché canónica de CICIDS2017, partición, semillas de partición y de modelo, presupuesto de pasos e hiperparámetros QRDQN
 \Ensure Modelo QRDQN, escalador, percentiles de entrenamiento, configuración y métricas de test persistidos
-\State Fijar la semilla en \texttt{numpy}/\texttt{random}/\texttt{torch}; cargar y limpiar los CSV según el preajuste \Comment{sin escalar}
-\State Mapear a esquema canónico (76 características + máscara de 76) $\rightarrow$ observaciones de 152 dimensiones; particionar en $(X_{\text{train}},y_{\text{train}})$, $(X_{\text{test}},y_{\text{test}})$
+\State Cargar la caché sin escalar y obtener $(X_{\text{train}},y_{\text{train}})$ y $(X_{\text{test}},y_{\text{test}})$. Seleccionar el subconjunto de entrenamiento si procede
 \State Calcular percentiles $p_{0.5}, p_{99.5}$ de $X_{\text{train}}$ sin escalar; ajustar $\Sigma=$\texttt{StandardScaler} solo sobre $X_{\text{train}}$ \Comment{$X_{\text{test}}$ no interviene en el ajuste}
 \State $X_{\text{train}} \leftarrow \Sigma(X_{\text{train}})$; $X_{\text{test}} \leftarrow \Sigma(X_{\text{test}})$; persistir $\Sigma$, percentiles, nombres de características y metadatos del entorno
 \State Construir el entorno Gymnasium sobre $(X_{\text{train}}, y_{\text{train}})$ con la matriz de recompensa fijada
-\State Inicializar red de cuantiles $\theta$, red objetivo $\theta^- \leftarrow \theta$, buffer $\mathcal{D} \leftarrow \emptyset$, $\varepsilon \leftarrow \varepsilon_0$, $t \leftarrow 0$
-\While{$t < $ total de pasos temporales}
-    \State Observar $s$; con probabilidad $\varepsilon$, $a \leftarrow$ acción aleatoria en $\{\texttt{PERMIT}, \texttt{BLOCK}\}$; en caso contrario $a \leftarrow \arg\max_{a'} \tfrac{1}{N}\sum_{i} \theta_i(s, a')$
-    \State Ejecutar $a$; observar $r, s', \text{terminado}$; almacenar $(s, a, r, s', \text{terminado})$ en $\mathcal{D}$; $t \leftarrow t+1$
-    \State Actualizar $\varepsilon$ por decaimiento lineal de $\varepsilon_0$ a $\varepsilon_T$ sobre la fracción $f_\varepsilon$ del total de pasos
-    \If{$t \bmod \text{intervalo de red objetivo} = 0$}
-        \State $\theta^- \leftarrow \tau\,\theta + (1-\tau)\,\theta^-$ \Comment{$\tau=1$: copia dura}
-    \EndIf
-    \If{$t \bmod \text{train\_freq} = 0$ y $t \geq \text{learning\_starts}$}
+\State Inicializar con la semilla del modelo la red de cuantiles $\theta$, la red objetivo $\theta^- \leftarrow \theta$ y el entorno. Fijar $\mathcal{D} \leftarrow \emptyset$, $\varepsilon \leftarrow \varepsilon_0$, $t \leftarrow 0$
+\While{$t$ sea menor que el presupuesto solicitado}
+    \For{cada paso del ciclo de \texttt{train\_freq} interacciones}
+        \State Observar $s$ y elegir $a$ al azar durante el calentamiento o con probabilidad $\varepsilon$. En los demás casos elegir $a \leftarrow \arg\max_{a'} \tfrac{1}{N}\sum_{i} \theta_i(s, a')$
+        \State Ejecutar $a$ y guardar la transición en $\mathcal{D}$. Incrementar $t$ y actualizar $\varepsilon$ según el calendario de exploración
+        \If{$t$ alcanza un múltiplo del intervalo de actualización de la red objetivo}
+            \State $\theta^- \leftarrow \tau\,\theta + (1-\tau)\,\theta^-$
+        \EndIf
+    \EndFor
+    \If{$t > \texttt{learning\_starts}$}
         \For{$g = 1, \dots, G$}
             \State Muestrear de $\mathcal{D}$ un minibatch $\{(s_k, a_k, r_k, s'_k, \text{terminado}_k)\}_{k=1}^{B}$
             \State Para cada $k$ y cada cuantil objetivo $j=1,\dots,N$: $\quad y_j \leftarrow r_k$ \Comment{$\gamma=0$: sin bootstrap ni $\theta^-$; regresión hacia $r_k$}
@@ -375,13 +358,13 @@ El Algoritmo~\ref{alg:entrenamiento-qrdqn} formaliza este pipeline de entrenamie
         \EndFor
     \EndIf
 \EndWhile
-\State Guardar el modelo; evaluar de forma determinista sobre $(X_{\text{test}}, y_{\text{test}})$; calcular matriz de confusión y métricas
+\State Guardar el modelo. Predecir $X_{\text{test}}$ de forma determinista por lotes y comparar las predicciones con $y_{\text{test}}$
 \State Persistir configuración final, métricas de test y manifiesto de artefactos
 \end{algorithmic}
 \end{algorithm}
 
 \subsection{Procedencia de los hiperparámetros}
-La arquitectura, los 200 cuantiles, la tasa de aprendizaje de $5\times10^{-5}$, el descuento $\gamma=0$ y los 20 pasos de gradiente por ciclo se fijaron manualmente antes del entrenamiento. El QRDQN principal se entrenó durante $3\,000\,000$ de pasos.
+La arquitectura, los 200 cuantiles, la tasa de aprendizaje de $5\times10^{-5}$, el descuento $\gamma=0$ y los 20 pasos de gradiente por ciclo se fijaron manualmente antes del entrenamiento. El presupuesto para la partición aleatoria completa fue de $3\,000\,000$ de pasos.
 
 El listado completo de valores congelados se recoge en la Tabla~\ref{tab:hiperparametros-main}.
 
@@ -417,13 +400,13 @@ Semilla del modelo & 42 & \texttt{model\_seed}; controla aprendizaje e inicializ
 \end{table}
 
 \subsection{Persistencia del modelo y el preprocesamiento}
-El entrenamiento produce un directorio de ejecución conforme al esquema de artefactos~3.0. Este conserva configuración, métricas, entorno, monitorización, tiempos, resumen, modelo, escalador, percentiles de entrenamiento, nombres de características, manifiesto y sumas SHA-256. Persistir el preprocesamiento es esencial porque la Fase~2 debe reutilizar exactamente el preprocesamiento ajustado al entrenar el QRDQN principal. Reajustar un escalador sobre tráfico de laboratorio filtraría información de la distribución de inferencia y rompería la trazabilidad.
+El entrenamiento produce un directorio de ejecución conforme al esquema de artefactos~3.0. Este conserva configuración, métricas, entorno, monitorización, tiempos, resumen, modelo, escalador, percentiles de entrenamiento, nombres de características, manifiesto y sumas SHA-256. La Fase~2 reutiliza el escalador ajustado en entrenamiento. En esa evaluación se aplican además los percentiles guardados para acotar los valores de la captura antes de estandarizarlos.
 
 \section{Marco de implementación}
-El pipeline experimental está implementado en Python y se apoya en un conjunto de bibliotecas de código abierto bien establecidas. El componente de RL profundo principal utiliza la extensión \texttt{sb3-contrib} de Stable Baselines3, que proporciona una implementación contrastada de QRDQN con arquitectura de red configurable, buffer de repetición, programa de exploración y actualizaciones de la red objetivo \parencite{SB3ContribQRDQNDocs}. El envoltorio del entorno sigue la API de Gymnasium \parencite{GymnasiumDocs}, haciendo que el conjunto de datos de flujos sea compatible con cualquier bucle de entrenamiento que cumpla con Gymnasium sin cambios en la implementación del algoritmo.
+El pipeline experimental está implementado en Python y se apoya en un conjunto de bibliotecas de código abierto bien establecidas. La extensión \texttt{sb3-contrib} de Stable Baselines3 proporciona la implementación de QRDQN, con arquitectura de red configurable, buffer de repetición, programa de exploración y actualizaciones de la red objetivo \parencite{SB3ContribQRDQNDocs}. El envoltorio del entorno sigue la API de Gymnasium \parencite{GymnasiumDocs}, haciendo que el conjunto de datos de flujos sea compatible con cualquier bucle de entrenamiento que cumpla con Gymnasium sin cambios en la implementación del algoritmo.
 
 \subsection{Pila de procesamiento de datos y aprendizaje supervisado}
-La carga y el preprocesamiento de datos se apoyan en \texttt{pandas} para la ingesta de CSV, la estandarización de columnas y la lectura fragmentada de ficheros grandes. Las matrices de características se convierten a arrays de \texttt{numpy} y se castean a \texttt{float32} antes de entrar en el entorno de Gymnasium o en la línea base supervisada. La estandarización utiliza \texttt{StandardScaler} de \texttt{scikit-learn}, elegido por su compatibilidad con el protocolo de serialización de \texttt{sklearn}, que permite persistir y recargar los escaladores ajustados sin reimplementación. La línea base de Random Forest también utiliza \texttt{scikit-learn}, consumiendo los mismos arrays de entrada que entran en el entorno de RL. Esta ruta de datos compartida garantiza que cualquier diferencia de rendimiento entre los dos modelos refleje el comportamiento algorítmico y no una discrepancia en el manejo de los datos.
+La carga de los CSV se apoya en \texttt{pandas} y las matrices se representan como arrays de \texttt{numpy} de tipo \texttt{float32}. Tanto el entorno Gymnasium como Random Forest reciben la observación canónica estandarizada con \texttt{StandardScaler} de \texttt{scikit-learn}. En las parejas de la campaña, ambos escaladores se ajustan sobre las mismas filas de entrenamiento.
 
 \subsection{Gestión de artefactos}
 Cada entrenamiento tiene un identificador propio. Las validaciones y la inferencia de laboratorio conservan un enlace al modelo y a la partición utilizados. El repositorio publica la especificación, los índices, las métricas y los manifiestos. Las sumas de comprobación permiten verificar las copias de los archivos de cada entrenamiento.

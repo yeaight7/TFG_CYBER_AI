@@ -4,9 +4,13 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{fancyvrb}
+\fvset{samepage=true}
+\usepackage{upquote}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{geometry}
 \usepackage{titlesec}
@@ -22,7 +26,7 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{fancyhdr}
-\usepackage{microtype}
+\usepackage[nopatch=footnote]{microtype} % No hay notas al pie en el manuscrito.
 
 % Nombres en español para los flotantes de algoritmos
 \floatname{algorithm}{Algoritmo}
@@ -122,14 +126,17 @@
 \clearpage
 \tableofcontents
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{\listfigurename}
 \begingroup\setstretch{1.25}
 \listoffigures
 \endgroup
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{\listalgorithmname}
 \listofalgorithms
 \endgroup
@@ -154,7 +161,7 @@
 
 \printbibliography[heading=bibintoc, title={Bibliografía}]
 
-% ---------- Anexos (contenido en F10) ----------
+% ---------- Anexos ----------
 \appendix
 \input{capitulos/anexo_a_reproducibilidad}
 \input{capitulos/anexo_b_entorno}

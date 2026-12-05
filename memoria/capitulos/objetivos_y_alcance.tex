@@ -3,12 +3,12 @@
 Este capítulo concreta los objetivos verificables de la tesis, delimita su alcance y documenta los recursos y la planificación que sostienen la evaluación experimental.
 
 \section{Objetivo general}
-El objetivo general de esta tesis es diseñar, implementar y evaluar rigurosamente un defensor de ciberseguridad basado en aprendizaje por refuerzo, de carácter fuera de línea (\emph{offline}), que toma decisiones binarias sensibles al coste (\texttt{PERMIT} o \texttt{BLOCK}) sobre observaciones de flujos de red estandarizados. Este objetivo se persigue mediante un flujo de procesamiento (\emph{pipeline}) experimental controlado que opera íntegramente sobre datos de flujo etiquetados y estáticos, priorizando el rigor metodológico y la reproducibilidad sobre cualquier pretensión de preparación para el despliegue.
+El objetivo general de esta tesis es diseñar, implementar y evaluar un detector de intrusiones basado en aprendizaje por refuerzo, de carácter fuera de línea (\emph{offline}), que toma decisiones binarias sensibles al coste (\texttt{PERMIT} o \texttt{BLOCK}) sobre observaciones de flujos de red estandarizados. Este objetivo se persigue mediante un flujo de procesamiento (\emph{pipeline}) experimental controlado que opera íntegramente sobre datos de flujo etiquetados y estáticos, priorizando el rigor metodológico y la reproducibilidad sobre cualquier pretensión de preparación para el despliegue.
 
-El enfoque se fundamenta en la observación de que la detección de intrusiones implica costes inherentemente asimétricos: permitir un ataque conlleva consecuencias que son, en general, considerablemente más graves que las de generar una falsa alarma. Una formulación basada en recompensas hace explícita esta asimetría en el objetivo de aprendizaje, en lugar de dejarla implícita en un ajuste posterior de umbrales. La pregunta central que guía el trabajo es si un algoritmo de RL distribucional como QRDQN puede configurarse, entrenarse y evaluarse de forma que demuestre un comportamiento sensible al coste y medible sobre un benchmark público bien estudiado, manteniéndose a la vez comparable con sólidas líneas base supervisadas bajo las mismas condiciones controladas.
+Permitir un ataque y bloquear tráfico benigno pueden tener costes diferentes. La recompensa expresa la importancia asignada a cada error en el experimento. La pregunta central es cómo cambia la detección de QRDQN frente a Random Forest cuando ambos se evalúan sobre una mezcla aleatoria de flujos y cuando se separan días o capturas completas.
 
 \section{Objetivos contractuales}
-El objetivo general se concreta en cuatro objetivos contractuales, C1 a C4, que constituyen el compromiso verificable de esta tesis. Siguiendo el estilo de especificación de un proyecto de desarrollo de software, cada uno se formula con una descripción cerrada, un tipo, un criterio de verificación anclado en artefactos concretos y los capítulos en los que se materializa (Tablas~\ref{tab:obj-c1} a~\ref{tab:obj-c4}). La cobertura efectiva de estos compromisos se retoma en la síntesis de resultados y en las conclusiones.
+El objetivo general se concreta en cuatro objetivos contractuales, C1 a C4, que constituyen el compromiso verificable de esta tesis. Siguiendo el estilo de especificación de un proyecto de desarrollo de software, cada uno se formula con una descripción cerrada, un tipo, un criterio de verificación anclado en artefactos concretos y los capítulos en los que se materializa (Tablas~\ref{tab:obj-c1} a~\ref{tab:obj-c4}). C1 se desarrolla en OBJ-01 y OBJ-02; C2, en OBJ-03, OBJ-04, OBJ-06 y OBJ-07; C3, en OBJ-03 y OBJ-04; y C4, en OBJ-05 y OBJ-08. Los resultados y las limitaciones de cada evaluación se exponen en los capítulos 6 a 8.
 
 \begin{table}[htbp]
 \centering
@@ -66,7 +66,7 @@ Capítulos & 4, 6 y 7. \\
 \small
 \begin{tabular}{lp{10.4cm}}
 \toprule
-\multicolumn{2}{p{12.6cm}}{\textbf{C4 --- Comparación honesta con línea base y transferencia a tráfico externo}} \\
+\multicolumn{2}{p{12.6cm}}{\textbf{C4 --- Comparación con una línea base y transferencia a tráfico externo}} \\
 \midrule
 Descripción & Comparar QRDQN con una línea base Random Forest bajo el mismo protocolo (misma representación canónica, mismas particiones y mismas métricas) y comprobar la transferencia del pipeline mediante la inferencia offline de la Fase 2 sobre tráfico de laboratorio generado por el operador, declarando su validez externa limitada. \\
 Tipo & Evaluación. \\
@@ -81,60 +81,60 @@ Capítulos & 5, 6, 7 y 8. \\
 \section{Objetivos específicos}
 
 \subsection{Representación del tráfico basada en flujos (OBJ-01)}
-El primer objetivo específico es extraer y normalizar datos de tráfico de red en registros tabulares de flujos, garantizando que el formato de entrada sea compatible tanto con benchmarks públicos como CICIDS2017 como con capturas de laboratorio offline. Los flujos de red son resúmenes bidireccionales de intercambios de paquetes que comparten una quíntupla común, y su estructura tabular compacta y de anchura fija los hace muy adecuados como entradas para modelos de aprendizaje automático \parencite{Sperotto2010FlowIDS,Umer2017FlowIDS}. Alcanzar este objetivo requiere auditar las características disponibles en los ficheros CSV generados por CICFlowMeter, identificar qué campos contienen señal estadística legítima y cuáles representan artefactos de extracción o posibles vectores de fuga de información.
+El primer objetivo es representar en un formato común los flujos de CICIDS2017 y los extraídos en el laboratorio. Un registro de flujo reúne estadísticas de un conjunto de paquetes y puede describir uno o ambos sentidos de una comunicación \parencite{Sperotto2010FlowIDS,Umer2017FlowIDS}. Para este trabajo se identificaron las columnas de cada fuente que correspondían a las magnitudes de interés.
 
-Este objetivo implica también definir un contrato de características estable que tienda un puente entre las publicaciones académicas en formato CSV y las exportaciones brutas de CICFlowMeter. Un contrato estable significa que el conjunto de características utilizado como entrada al modelo no varía entre experimentos, que los campos excluidos por razones de fuga se excluyen de forma consistente, y que cualquier persona que lea el código fuente puede verificar exactamente qué medidas llegan al modelo. Esta estabilidad es un requisito previo para todos los objetivos posteriores, ya que todos los demás componentes del pipeline dependen de un espacio de observación bien definido y auditable.
+Las columnas de origen pueden tener nombres distintos para una misma magnitud. La correspondencia con los nombres canónicos fija qué medidas llegan al modelo y en qué orden.
 
-\textbf{Criterio de verificación (OBJ-01).} El contrato de características es auditable en el código (\texttt{src/canonical\_schema.py}) y se aplica de forma idéntica a los CSV de CICIDS2017 y a los flujos de laboratorio de la Fase 2; el capítulo de diseño documenta el mapeo, los campos excluidos y su justificación (Algoritmo~\ref{alg:mapeo-canonico}).
+\textbf{Criterio de verificación (OBJ-01).} El orden de las características está definido en \texttt{src/canonical\_schema.py} y es común a los datos de CICIDS2017 y a los flujos de laboratorio; el capítulo de diseño documenta el mapeo, los campos excluidos y su justificación (Algoritmo~\ref{alg:mapeo-canonico}).
 
 \subsection{Preprocesamiento canónico y esquema de características (OBJ-02)}
 El segundo objetivo específico es definir y hacer cumplir un esquema canónico estricto de 76 características junto con una máscara de presencia/ausencia de 76 valores, lo que da lugar a un vector de observación estable de 152 dimensiones. Las 76 características canónicas se extraen de estadísticas de estilo CICFlowMeter que cubren la duración del flujo, conteos de paquetes y bytes, distribuciones de tiempos de llegada, conteos de flags TCP, estadísticas de longitud de paquetes, resúmenes de periodos activos e inactivos, y métricas de tasa de flujo. Los campos que podrían exponer información de identidad específica del conjunto de datos, como las direcciones IP de origen y destino, las marcas temporales absolutas, los \textit{Flow ID} y los números de puerto que funcionan como proxies directos del tipo de ataque, se excluyen explícitamente a nivel de esquema, en lugar de filtrarse en pasos de preprocesamiento ad hoc.
 
-La máscara de 76 valores registra si existe una columna fuente mapeada para cada característica canónica. No es una máscara de validez por fila: los valores no finitos de una columna existente se sanean antes del mapeo y conservan indicador~1. Sobre CICIDS2017 nativo la cobertura es completa y la máscara es constante; al pasar a otro extractor puede revelar columnas ausentes. Juntos, valores y máscara constituyen el contrato estructural del que dependen los componentes posteriores.
+En los ocho CSV curados de CICIDS2017, las 76 columnas tenían correspondencia. El cargador saneó las celdas no finitas antes del mapeo, de modo que sus indicadores valían uno antes de escalar. En la vía del laboratorio, el mapeo se aplicó directamente a las características de flujo: tanto una columna ausente como una celda inválida recibieron valor e indicador cero.
 
 \textbf{Criterio de verificación (OBJ-02).} El código y las pruebas fijan 152 dimensiones y el capítulo de diseño documenta la semántica exacta de la máscara. Los artefactos de preprocesamiento registran el orden de las características.
 
 \subsection{Entorno de aprendizaje por refuerzo (OBJ-03)}
-El tercer objetivo específico es construir una interfaz conjunto-de-datos-como-entorno compatible con Gymnasium \parencite{GymnasiumDocs} que presente los registros de flujo al agente como una secuencia de observaciones. El entorno envuelve un conjunto de datos etiquetado estático de modo que cada llamada a \texttt{step()} devuelve un registro de flujo como observación, junto con la recompensa calculada a partir de la acción anterior del agente y la etiqueta verdadera del último registro. Esta formulación permite que los bucles de entrenamiento de RL estándar, desarrollados para entornos interactivos, se apliquen directamente a conjuntos de datos de flujo offline sin modificar el algoritmo.
+El tercer objetivo es presentar los registros de flujo al agente mediante la interfaz de Gymnasium \parencite{GymnasiumDocs}. En cada paso, el entorno calcula la recompensa a partir de la acción elegida y la etiqueta del flujo actual, y entrega la observación siguiente.
 
-El entorno debe implementar una función de recompensa asimétrica y sensible al coste que penalice los falsos negativos más que los falsos positivos, reflejando los perfiles de riesgo en ciberseguridad en los que los ataques no detectados son operacionalmente más perjudiciales que las falsas alarmas \parencite{Lee2002CostSensitiveIDS,Cardenas2006IDSFramework}. Los pesos de recompensa específicos se tratan como parámetros experimentales configurables en lugar de constantes universales fijas, ya que la relación de costes adecuada depende del modelo de amenaza y del contexto operativo del escenario de despliegue. El entorno debe también admitir reinicios reproducibles, gestión de límites de episodios y particiones del conjunto de datos configurables, de modo que la misma interfaz pueda utilizarse tanto para el entrenamiento como para la evaluación bajo distintos modos de partición.
+La función de recompensa penaliza más los falsos negativos que los falsos positivos. Sus pesos expresan una elección de diseño del experimento. En un entorno operativo, la relación entre ambos costes dependería de las consecuencias de una omisión y del coste de atender o ejecutar un bloqueo \parencite{Lee2002CostSensitiveIDS,Cardenas2006IDSFramework}.
 
-\textbf{Criterio de verificación (OBJ-03).} El entorno implementado (\texttt{src/rl\_defender\_env.py}; Algoritmo~\ref{alg:env-step}) expone la interfaz Gymnasium con la matriz de recompensa asimétrica registrada en el artefacto de configuración de cada ejecución (Tabla~\ref{tab:reward-matrix}) y con evaluación determinista sin barajado.
+\textbf{Criterio de verificación (OBJ-03).} El Algoritmo~\ref{alg:env-step} describe el paso del entorno y la Tabla~\ref{tab:reward-matrix} recoge las cuatro recompensas de la configuración utilizada.
 
 \subsection{Agente de decisión binaria basado en QRDQN (OBJ-04)}
-El cuarto objetivo específico es configurar y entrenar un agente Quantile Regression Deep Q-Network \parencite{Dabney2018QRDQN}, aprovechando su enfoque distribucional para la estimación del valor, para navegar el espacio de acciones binario \texttt{PERMIT}/\texttt{BLOCK} a partir de las observaciones canónicas de 152 dimensiones. QRDQN extiende el DQN estándar estimando la distribución completa de los retornos esperados en lugar de solo la media, utilizando un conjunto de cuantiles aprendidos y una pérdida de regresión cuantílica. Esta representación distribucional resulta de interés en un contexto sensible al coste porque proporciona información más rica sobre la dispersión y la forma de los posibles resultados, no solo el retorno promedio, y en principio permite que la política sea más conservadora ante los peores casos.
+El cuarto objetivo es entrenar un agente QRDQN que asigne una de las acciones \texttt{PERMIT} o \texttt{BLOCK} a cada observación de 152 dimensiones. QRDQN aproxima mediante cuantiles la distribución del retorno de cada acción \parencite{Dabney2018QRDQN}. En la evaluación determinista, la política eligió la acción con mayor media de los cuantiles.
 
-La implementación práctica utiliza el módulo QRDQN de la biblioteca \texttt{sb3-contrib} \parencite{SB3ContribQRDQNDocs}, que proporciona una implementación estable y probada del algoritmo con arquitectura de red configurable, buffer de repetición, esquema de exploración e hiperparámetros de entrenamiento. El objetivo incluye seleccionar una configuración razonable por defecto, validar que el bucle de entrenamiento converge en el benchmark interno, y persistir todos los artefactos del modelo entrenado junto con la configuración y el estado de preprocesamiento utilizados para producirlos. La reproducibilidad exige que un modelo almacenado pueda cargarse y evaluarse de forma idéntica en una fecha posterior sin necesidad de reconstruir el pipeline de entrenamiento completo desde cero.
+La implementación de \texttt{sb3-contrib} proporciona la red de cuantiles, el búfer de experiencias y el mecanismo de exploración \parencite{SB3ContribQRDQNDocs}. Para interpretar el aprendizaje se conservaron el modelo, su preprocesamiento y las series de retorno, pérdida y exploración.
 
-\textbf{Criterio de verificación (OBJ-04).} El QRDQN principal completó $3\,000\,000$ de pasos. La validación directa reprodujo sus predicciones (Sección~\ref{sec:resultados-main}).
+\textbf{Criterio de verificación (OBJ-04).} Se ejecutaron $3\,000\,000$ de pasos de entrenamiento en la partición aleatoria completa. La validación directa reprodujo las predicciones del modelo (Sección~\ref{sec:resultados-main}).
 
 \subsection{Comparación con línea base supervisada (OBJ-05)}
-El quinto objetivo específico es implementar una línea base supervisada robusta, utilizando principalmente Random Forest \parencite{LiuLang2019IDSSurvey}, para ofrecer una evaluación comparativa justa, con el mismo protocolo, del valor empírico del agente QRDQN. Random Forest se elige como línea base principal porque está bien establecido para la clasificación tabular, gestiona interacciones no lineales entre características sin un preprocesamiento extenso, es robusto ante características irrelevantes y tiende a obtener buenos resultados en benchmarks de NIDS basados en flujos \parencite{Apruzzese2022CrossEvaluationNIDS}. Utilizar el mismo esquema de características, el mismo protocolo de partición y las mismas métricas de evaluación tanto para el agente de RL como para la línea base es esencial; cualquier discrepancia en el preprocesamiento, la disponibilidad de características o las condiciones de evaluación comprometería la validez de la comparación.
+El quinto objetivo es comparar QRDQN con Random Forest bajo el mismo protocolo. Los bosques aleatorios son una referencia supervisada en estudios de detección de intrusiones \parencite{LiuLang2019IDSSurvey,Apruzzese2022CrossEvaluationNIDS}. En cada pareja se utilizaron las mismas filas, etiquetas, características y métricas.
 
-Esta comparación cumple varios propósitos. En primer lugar, determina si la formulación QRDQN ofrece alguna ventaja empírica sobre un clasificador supervisado bien ajustado en condiciones controladas. En segundo lugar, proporciona una comprobación de cordura sobre la dificultad de la tarea en el benchmark, ya que un Random Forest que alcanza puntuaciones muy altas contextualiza lo que QRDQN logra. En tercer lugar, fundamenta cualquier discusión sobre el diseño de la función de recompensa sensible al coste en evidencia concreta. Si ambos modelos se evalúan utilizando las mismas métricas ponderadas por coste, la comparación revela si la función de recompensa de RL conduce realmente al agente hacia un punto de operación diferente al de un modelo supervisado entrenado con los mismos datos, o si ambos enfoques convergen a un comportamiento similar.
+La comparación describe las diferencias de detección y falsas alarmas entre ambos modelos en cada escenario. Atribuir una diferencia a la recompensa requeriría variar sus pesos y mantener fijas las demás condiciones.
 
 \textbf{Criterio de verificación (OBJ-05).} La Tabla~\ref{tab:campana-rendimiento} recoge las siete parejas de modelos sobre las mismas observaciones por escenario.
 
 \subsection{Evaluación con control de fugas (OBJ-06)}
-El sexto objetivo específico es diseñar pipelines de preprocesamiento y protocolos de validación que impidan estrictamente la fuga de información en todos los niveles de evaluación. Esto requiere la exclusión programática de campos identificativos, como las direcciones IP de origen y destino, las marcas temporales absolutas, los Flow ID y los proxies directos de puertos, en la fase de carga de datos antes de que comience cualquier entrenamiento de modelos \parencite{Arp2020DosDontsMLSecurity,Kaufman2011LeakageDataMining}. Estos campos se excluyen a nivel de esquema mediante el contrato canónico de características, en lugar de depender de un filtrado ad hoc que podría aplicarse de forma inconsistente en distintas ejecuciones o versiones del conjunto de datos.
+El sexto objetivo específico es diseñar pipelines de preprocesamiento y protocolos de validación que reduzcan fuentes identificables de fuga y documenten los límites de la evaluación. Esto requiere la exclusión programática de campos identificativos, como las direcciones IP de origen y destino, las marcas temporales absolutas, los Flow ID y los proxies directos de puertos, en la fase de carga de datos antes de que comience cualquier entrenamiento de modelos \parencite{Arp2020DosDontsMLSecurity,Kaufman2011LeakageDataMining}. Estos campos se excluyen a nivel de esquema mediante el contrato canónico de características, en lugar de depender de un filtrado ad hoc que podría aplicarse de forma inconsistente en distintas ejecuciones o versiones del conjunto de datos.
 
-Las transformaciones de escalado deben ajustarse exclusivamente sobre la partición de entrenamiento y luego aplicarse a las particiones de validación y prueba utilizando únicamente los parámetros aprendidos de los datos de entrenamiento. Ajustar un escalador sobre el conjunto de datos completo antes de la partición permite que la información distribucional del conjunto de prueba influya en la normalización de las características de entrenamiento, una forma sutil de fuga de información que puede inflar el rendimiento reportado en conjuntos de datos con una estructura temporal o de escenario marcada. El escalador ajustado se persiste como parte del artefacto de la ejecución para que pueda recargarse y aplicarse de forma idéntica durante la inferencia de la Fase 2 sobre tráfico de laboratorio, garantizando que se utilice la misma normalización para flujos fuera de distribución sin que ninguna información sobre su distribución llegue al estado del escalador.
+El escalador se ajustó con las filas seleccionadas para el entrenamiento de cada modelo. El mismo escalador transformó sus filas de prueba. En el laboratorio se reutilizó el del QRDQN principal, después de aplicar los límites calculados sobre los valores de entrenamiento.
 
-\textbf{Criterio de verificación (OBJ-06).} El escalado se ajustó en entrenamiento. La campaña documenta validación directa, etiquetas barajadas, coincidencias de características y pruebas con días y capturas reservadas.
+\textbf{Criterio de verificación (OBJ-06).} El escalado se ajustó en entrenamiento. La campaña documenta validación directa, etiquetas barajadas, coincidencias de características y pruebas con días y capturas reservadas; las coincidencias entre entrenamiento y prueba limitan la interpretación de la partición aleatoria.
 
-\subsection{Análisis de escala de entrenamiento y eficiencia de datos (OBJ-07)}
-El séptimo objetivo específico es evaluar el rendimiento tanto del agente de RL como de las líneas base supervisadas bajo distintas cantidades de datos de entrenamiento, identificando las características de eficiencia de datos de la formulación propuesta y evaluando con qué rapidez converge QRDQN en comparación con las alternativas supervisadas. Los métodos de RL profundo pueden ser muy demandantes en cuanto a muestras, y su dinámica de aprendizaje difiere sustancialmente de la de los métodos de árboles de decisión en conjunto. Comprender cuánto tráfico etiquetado requiere cada enfoque para alcanzar un rendimiento útil es prácticamente relevante: el tráfico de ataque etiquetado es costoso de recopilar, y los escenarios de despliegue reales pueden no tener acceso a los grandes conjuntos de datos equilibrados disponibles en los benchmarks académicos \parencite{Ring2019DatasetSurvey}.
+\subsection{Evaluación del presupuesto de entrenamiento y de la semilla (OBJ-07)}
+El séptimo objetivo específico es describir el rendimiento de QRDQN bajo distintos presupuestos de entrenamiento y comparar ambos modelos en los dos tamaños disponibles. El coste de obtener tráfico etiquetado hace relevante estudiar la relación entre datos, cómputo y rendimiento \parencite{Ring2019DatasetSurvey}.
 
 La escala de tamaños utiliza seis subconjuntos de entrenamiento anidados de la misma partición. Al crecer el número de filas aumenta también el presupuesto de pasos de QRDQN. Las métricas describen el efecto conjunto de ambos recursos. Random Forest proporciona una comparación en dos tamaños, un millón de filas y el conjunto de entrenamiento completo.
 
 \textbf{Criterio de verificación (OBJ-07).} Las Tablas~\ref{tab:campana-escalera} y~\ref{tab:campana-semillas} recogen los seis presupuestos de la escalera y las cinco semillas.
 
 \subsection{Validación complementaria con tráfico de laboratorio (OBJ-08)}
-El octavo objetivo específico es construir un pipeline de inferencia offline robusto capaz de ingerir tráfico capturado por el operador en un entorno de laboratorio doméstico cerrado y no adversarial, y producir predicciones a partir de un modelo entrenado en CICIDS2017. Este nivel de validación ofrece una indicación parcial, de validez externa limitada, de si el esquema canónico de características y el modelo entrenado se comportan de forma razonable sobre flujos extraídos de un entorno de red distinto del benchmark, potencialmente utilizando una versión distinta de CICFlowMeter o una configuración de captura diferente. El cambio de dominio entre la distribución de entrenamiento y la distribución de inferencia es un reto fundamental para los modelos de NIDS y rara vez se evalúa en estudios que solo evalúan sobre un único conjunto de datos público \parencite{Apruzzese2022CrossEvaluationNIDS,Layeghy2023CrossDomainNIDS}.
+El octavo objetivo consistió en evaluar el QRDQN principal sobre los flujos de una captura externa a CICIDS2017. El operador generó y capturó los paquetes en un laboratorio doméstico aislado, extrajo las características y etiquetó los flujos según la actividad prevista. El archivo evaluado contenía $1\,500\,000$ flujos benignos y $500\,000$ de ataque.
 
-El pipeline de inferencia aplica recorte opcional por percentiles y z-score para gestionar los valores de características brutas fuera de distribución que caen fuera del rango observado durante el entrenamiento en CICIDS2017. El escalador ajustado de la Fase 1 se carga y aplica sin reajuste, preservando la integridad de la separación entre entrenamiento y prueba. La máscara de presencia/ausencia en el vector de observación codifica explícitamente cualquier característica que no haya podido calcularse a partir de la captura de laboratorio, haciendo visible el caso de datos incompletos en la entrada de predicción en lugar de imputarlo silenciosamente. El resultado esperado de este objetivo es un conjunto de artefactos de predicción y métricas que permitan comparar directamente los resultados del tráfico de laboratorio con los de la validación de la Fase 1, proporcionando evidencia concreta sobre cómo varía el rendimiento bajo un cambio de dominio.
+El modelo congelado procesó las 76 características de cada flujo después de limitar sus valores a los percentiles 0,5 y 99,5 de entrenamiento. Se añadieron los indicadores de presencia y se aplicó el escalador guardado al vector completo. El recorte posterior por puntuación $z$ quedó desactivado. La F1 de ataque fue $0.98017$ sobre las etiquetas de esta captura (Sección~\ref{sec:campana-lab}).
 
-\textbf{Criterio de verificación (OBJ-08).} La inferencia de laboratorio utilizó el QRDQN principal, su escalador y sus percentiles de entrenamiento (Sección~\ref{sec:campana-lab}).
+\textbf{Criterio de verificación (OBJ-08).} La ejecución de laboratorio registra el modelo, la entrada, el preprocesamiento y las métricas de la captura.
 
 La Tabla~\ref{tab:trazabilidad} relaciona cada objetivo con su comprobación en el código o en los resultados de la campaña.
 
@@ -151,7 +151,7 @@ OBJ-02 & 4 & Código y pruebas del vector de 152 dimensiones; semántica de más
 OBJ-03 & 4 & \texttt{rl\_defender\_env.py}; Algoritmo~\ref{alg:env-step}; Tablas~\ref{tab:reward-matrix} y~\ref{tab:recompensa-multiobjetivo} & Completado \\
 OBJ-04 & 4--6 & QRDQN principal y validación directa & Evaluado \\
 OBJ-05 & 5--7 & Matriz RF emparejada con QRDQN & Evaluado \\
-OBJ-06 & 4--6 & Anti-fuga, escalado train-only y controles de campaña & Evaluado \\
+OBJ-06 & 4--6 & Exclusiones, escalado en entrenamiento y controles de campaña & Evaluado \\
 OBJ-07 & 5--7 & Escalera de tamaños y estudio de semillas & Evaluado \\
 OBJ-08 & 5--8 & Inferencia registrada de laboratorio & Evaluado \\
 \bottomrule
@@ -168,7 +168,7 @@ El estudio comprende la partición aleatoria completa y sus controles, la partic
 \section{No objetivos}
 Esta tesis excluye explícitamente el desarrollo de monitorización de red en línea o la interceptación de paquetes en tiempo real. El sistema no se integrará con cortafuegos, reglas de \texttt{iptables}, controladores de redes definidas por software (SDN, del inglés \emph{Software-Defined Networking}), ni sistemas de prevención de intrusiones (IPS, del inglés \emph{Intrusion Prevention System}) activos. Estas exclusiones existen porque el despliegue en producción requeriría un diseño de sistema sustancialmente diferente, una validación de seguridad y una metodología de pruebas operacionales que quedan fuera del alcance de un estudio académico controlado. La tesis está diseñada como un prototipo experimental, no como un producto operativo destinado a su uso en producción.
 
-La tesis tampoco pretende resolver el problema más amplio de las operaciones cibernéticas adversariales multiagente o la interrupción de ataques con dependencia de secuencias, donde el estado del entorno cambia dinámicamente en respuesta a las acciones del defensor. En la formulación actual, cada registro de flujo se clasifica de forma independiente, y el conjunto de datos no reacciona a las decisiones del agente. Esta es una limitación conocida del enfoque \textit{conjunto-de-datos-como-entorno}, e implica que el sistema no puede modelar la adaptación adversarial, la persistencia del atacante ni las cadenas de ataques multietapa que abarcan muchas decisiones individuales de flujo. Por último, el objetivo no es demostrar que QRDQN represente el estado del arte definitivo para todas las tareas de NIDS, sino evaluar su comportamiento bajo un marco reproducible con controles explícitos de fugas de información, y compararlo honestamente con líneas base supervisadas.
+La tesis tampoco pretende resolver el problema más amplio de las operaciones cibernéticas adversariales multiagente o la interrupción de ataques con dependencia de secuencias, donde el estado del entorno cambia dinámicamente en respuesta a las acciones del defensor. En la formulación actual, cada registro de flujo se clasifica de forma independiente, y el conjunto de datos no reacciona a las decisiones del agente. Esta es una limitación conocida del enfoque \textit{conjunto-de-datos-como-entorno}, e implica que el sistema no puede modelar la adaptación adversarial, la persistencia del atacante ni las cadenas de ataques multietapa que abarcan muchas decisiones individuales de flujo. Por último, el objetivo no es demostrar que QRDQN represente el estado del arte definitivo para todas las tareas de NIDS, sino evaluar su comportamiento bajo un marco reproducible con controles explícitos de fugas de información, y compararlo con Random Forest en particiones emparejadas.
 
 \section{Entregables experimentales}
 El proyecto produjo un sistema de inferencia offline y un conjunto de artefactos por ejecución. El modelo, el escalador, los informes de métricas y las configuraciones permiten identificar las condiciones en que se obtuvo cada resultado.
@@ -187,8 +187,8 @@ ID & Restricción & Implicación para el proyecto \\
 \midrule
 \multicolumn{3}{l}{\textit{Factores de dato}} \\
 \addlinespace
-RES-D1 & CICIDS2017 presenta problemas documentados: flujos duplicados, inconsistencias de etiquetado y sensibilidad a la partición. & Los resultados \emph{in-distribution} se leen como cota optimista; la escalera de validación y el análisis de duplicados son obligatorios. \\
-RES-D2 & El mapeo binario colapsa todas las familias de ataque en una única clase \texttt{BLOCK}. & El análisis de errores por familia queda fuera de la ruta principal de RL y exigiría etiquetas de familia preservadas. \\
+RES-D1 & CICIDS2017 presenta problemas documentados: flujos duplicados, inconsistencias de etiquetado y sensibilidad a la partición. & Las coincidencias limitan la interpretación de la partición aleatoria; se analizan duplicados y capturas reservadas. \\
+RES-D2 & El mapeo binario colapsa todas las familias de ataque en una única clase de ataque. & Para desglosar los errores por familia habría que conservar las etiquetas de cada ataque. \\
 RES-D3 & El tráfico de la Fase 2 procede de un único laboratorio doméstico cerrado, generado por el operador y no adversarial. & Validez externa limitada: la Fase 2 se interpreta como comprobación de transferencia, no como validación de producción. \\
 RES-D4 & No se dispone de tráfico de producción etiquetado de forma independiente. & Las afirmaciones de generalización se restringen al benchmark y al laboratorio. \\
 \addlinespace
@@ -205,7 +205,7 @@ RES-E4 & Un único algoritmo de RL (QRDQN) y una única línea base supervisada 
 \end{table}
 
 \section{Recursos}
-La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Anexo~\ref{cap:anexo-entorno} detalla el hardware y el software de la ejecución principal de la campaña.
+La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Anexo~\ref{cap:anexo-entorno} identifica el equipo y las versiones de software registrados al entrenar QRDQN en la partición aleatoria completa.
 
 \begin{table}[htbp]
 \centering
@@ -216,17 +216,17 @@ La Tabla~\ref{tab:recursos} resume los recursos empleados en el proyecto. El Ane
 \midrule
 \multicolumn{4}{l}{\textit{Hardware}} \\
 \addlinespace
-GPU & NVIDIA RTX PRO 6000 Blackwell & QRDQN principal & Anexo~\ref{cap:anexo-entorno} \\
+GPU & NVIDIA RTX PRO 6000 Blackwell & Cómputo del entrenamiento & Anexo~\ref{cap:anexo-entorno} \\
 Entorno de desarrollo & Estación de trabajo & Código, pruebas, documentación y construcción de la memoria & Entorno de trabajo \\
 \addlinespace
 \multicolumn{4}{l}{\textit{Software}} \\
 \addlinespace
-Software de entrenamiento & PyTorch 2.15.0 y CUDA 13.2 & QRDQN principal & Anexo~\ref{cap:anexo-entorno} \\
+Software de entrenamiento & PyTorch 2.15.0 y CUDA 13.2 & Implementación y ejecución en GPU & Anexo~\ref{cap:anexo-entorno} \\
 Contratos de instalación & \texttt{pyproject.toml} y \texttt{uv.lock} & Reproducción local, plataforma experimental y pruebas & Manifiestos del repositorio \\
 Construcción de la memoria & TeX Live 2025 en Windows & Producción y revisión del PDF & Anexo~\ref{cap:anexo-entorno} \\
 \bottomrule
 \end{tabular}
-\caption[Recursos hardware y software del proyecto]{Recursos de desarrollo y entrenamiento. Las versiones del QRDQN principal proceden de su archivo de entorno.}
+\caption[Recursos hardware y software del proyecto]{Recursos de desarrollo y entrenamiento. Los datos de la GPU y del software de entrenamiento proceden del inventario de entorno del QRDQN principal.}
 \label{tab:recursos}
 \end{table}
 
@@ -242,14 +242,15 @@ Hito o fase & Fecha(s) \\
 \midrule
 Firma del contrato & 11 de noviembre de 2025 \\
 Reunión de inicio & 18 de noviembre de 2025 \\
-Entregas parciales 1--5 & 15-dic-2025, 2-feb, 17-mar, 20-may y 15-jun de 2026 \\
+Entrega parcial 1 & 15 de diciembre de 2025 \\
+Entrega parcial 2 & 2 de febrero de 2026 \\
+Entrega parcial 3 & 17 de marzo de 2026 \\
+Entrega parcial 4 & 20 de mayo de 2026 \\
+Entrega parcial 5 & 15 de junio de 2026 \\
 Implementación inicial & 11 de diciembre de 2025 -- 9 de junio de 2026 \\
 Redacción y revisión de la memoria & 12 de diciembre de 2025 -- 29 de noviembre de 2026 \\
-Experimentos preliminares A/B/C & 12 -- 23 de febrero de 2026 \\
-Captura y pruebas de laboratorio & 23 de febrero -- 10 de junio de 2026 \\
-Prueba de entrenamiento de QRDQN & 9 de junio de 2026 \\
-Pruebas de validación y de Random Forest & 27 -- 28 de junio de 2026 \\
-Diseño experimental y revisión del borrador & julio -- 1 de septiembre de 2026 \\
+Diseño experimental & 7 de julio -- 31 de agosto de 2026 \\
+Revisión del borrador & 1 de septiembre de 2026 \\
 Ejecución de la campaña final y cierre de sus artefactos & 28 -- 29 de noviembre de 2026 \\
 \bottomrule
 \end{tabular}
@@ -260,6 +261,6 @@ Ejecución de la campaña final y cierre de sus artefactos & 28 -- 29 de noviemb
 \begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{\input{figuras/f1_gantt}}
-\caption[Diagrama de Gantt del proyecto]{Calendario del TFG desde la firma del contrato hasta la evaluación experimental. Fuente: elaboración propia a partir del calendario contractual y del repositorio.}
+\caption[Diagrama de Gantt del proyecto]{Calendario del TFG desde la firma del contrato hasta la evaluación experimental. Los símbolos de hito están ampliados para facilitar su lectura; sus fechas exactas figuran en la Tabla~\ref{tab:hitos}. Fuente: elaboración propia a partir del calendario contractual y del repositorio.}
 \label{fig:gantt}
 \end{figure}

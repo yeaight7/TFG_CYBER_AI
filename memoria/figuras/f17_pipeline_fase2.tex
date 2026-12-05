@@ -4,14 +4,14 @@
   \node[cajaModelo, text width=5.2cm] (main)
     {\textbf{QRDQN principal}\\modelo, escalador y percentiles de entrenamiento, nombres de características};
   \node[cajaDato, text width=5.2cm, right=of main] (lab)
-    {\textbf{Captura de laboratorio}\\flujos + hash de entrada + etiquetas cuando están disponibles};
+    {\textbf{Captura de laboratorio}\\flujos, huella de entrada y etiquetas del operador};
 
   \node[cajaProceso, text width=11.3cm, below=8mm of $(main.south)!0.5!(lab.south)$] (mapping)
-    {Mapeo al contrato canónico $76+76$ $\rightarrow$ saneamiento y recorte configurado $\rightarrow$ escalado sin reajuste};
+    {Conversión de unidades temporales y mapeo canónico $76+76$\\Recorte de valores a percentiles 0,5 y 99,5 $\rightarrow$ escalado sin reajuste};
   \node[cajaModelo, text width=11.3cm, below=of mapping] (predict)
     {Predicción QRDQN determinista y evaluación offline};
   \node[cajaResaltada, text width=11.3cm, below=of predict] (outputs)
-    {Predicciones + métricas + diagnósticos de presencia y cambio de distribución + manifiesto};
+    {Predicciones, métricas, diagnósticos de $|z|$ tras la transformación y manifiesto};
 
   \draw[flechaAzul] (main) -- (mapping);
   \draw[flechaAzul] (lab) -- (mapping);
@@ -19,5 +19,5 @@
   \draw[flecha] (predict) -- (outputs);
 
   \node[etiquetaTenue, text width=11.3cm, below=3mm of outputs]
-    {\texttt{BLOCK} es una etiqueta escrita en artefactos; no se ejecuta ninguna acción sobre la red.};
+    {\texttt{BLOCK} se registra como predicción offline.};
 \end{tikzpicture}

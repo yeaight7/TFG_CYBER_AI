@@ -4,7 +4,7 @@
 \section{Modelos evaluados y procedencia de los resultados}
 \label{sec:resultados-condiciones}
 
-La evaluación experimental se realizó los días 28 y 29 de noviembre de 2026. Se entrenaron 15 modelos QRDQN y siete modelos de Random Forest y se realizaron cinco comprobaciones adicionales. Llamamos \emph{QRDQN principal} al modelo entrenado con todas las filas de entrenamiento de la partición aleatoria estratificada. Este modelo aporta también el último punto del estudio de tamaños. El modelo entrenado con un millón de filas y semilla 42 inicia a su vez el estudio de semillas. Así, los 22 modelos cubren 24 puntos del diseño.
+La evaluación experimental se realizó los días 28 y 29 de noviembre de 2026. Se entrenaron 15 modelos QRDQN y siete modelos de Random Forest y se realizaron cinco comprobaciones adicionales. El último punto del estudio de tamaños reutiliza el QRDQN principal. El modelo entrenado con un millón de filas y semilla 42 inicia a su vez el estudio de semillas. Así, los 22 modelos cubren 24 puntos del diseño.
 
 Las tablas de rendimiento proceden de las métricas de evaluación de cada modelo. Las curvas de aprendizaje se han reconstruido a partir de los registros de TensorBoard de esos entrenamientos. El Anexo~\ref{cap:anexo-artefactos} describe los archivos de respaldo e indica dónde consultar las fuentes de cada figura. La Figura~\ref{fig:trazabilidad-evidencia} muestra cómo se llega desde cada resultado al entrenamiento y las predicciones de los que procede. La clase positiva es ataque. La precisión indica qué fracción de los flujos clasificados como ataque llevaba esa etiqueta. La sensibilidad (\emph{recall}) indica qué fracción de los ataques se detectó. La tasa de falsos positivos (FPR) usa como denominador los flujos benignos. Las tablas de rendimiento expresan las cuatro métricas en porcentaje.
 
@@ -22,18 +22,18 @@ Cada curva sigue al QRDQN mientras toma decisiones sobre flujos de entrenamiento
 
 \subsection{Retorno en la partición aleatoria y en la partición por días}
 
-La Figura~\ref{fig:apr-retorno} permite seguir las dos ejecuciones de tres millones de pasos desde su primer registro. A los $40\,000$ pasos, aún dentro de los $50\,000$ pasos iniciales de recogida de experiencia con acciones aleatorias, el retorno medio era negativo en ambas. El QRDQN principal registró por primera vez una media positiva a los $960\,000$ pasos. El QRDQN entrenado de lunes a miércoles lo hizo a los $1\,040\,000$. A los tres millones de pasos alcanzaron $2\,467.87$ y $1\,942.88$, respectivamente. Cada curva resume decisiones sobre la mezcla de tráfico que recibió ese modelo.
+La Figura~\ref{fig:apr-retorno} permite seguir las dos ejecuciones de tres millones de pasos desde su primer registro. A los $40\,000$ pasos, aún dentro de los $50\,000$ pasos iniciales de recogida de experiencia con acciones aleatorias, el retorno medio era negativo en ambas. En la partición aleatoria completa, el retorno medio pasó a ser positivo por primera vez a los $960\,000$ pasos. En el entrenamiento con los flujos del lunes al miércoles ocurrió a los $1\,040\,000$. A los tres millones de pasos alcanzaron $2\,467.87$ y $1\,942.88$, respectivamente. Cada curva resume decisiones sobre la mezcla de tráfico que recibió ese modelo.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.97\linewidth]{entrenamiento/aprendizaje_retorno.pdf}
-\caption[Retorno de entrenamiento en las dos particiones completas]{Retorno medio por episodio del QRDQN principal y del QRDQN entrenado con los tres primeros días de CICIDS2017. Cada punto corresponde a la media episódica registrada por TensorBoard en ese entrenamiento.}
+\caption[Retorno de QRDQN en la partición aleatoria y por días]{Retorno medio por episodio durante los dos entrenamientos de QRDQN con tres millones de pasos. Una curva corresponde a la partición aleatoria completa y la otra al entrenamiento de lunes a miércoles. Cada punto es la media móvil de los retornos de hasta 100 episodios completos.}
 \label{fig:apr-retorno}
 \end{figure}
 
 \subsection{Pérdida y calendario de exploración}
 
-A los $80\,000$ pasos se registró la primera pérdida cuantil de Huber, $7.90$ en el QRDQN principal y $6.41$ en la partición por días. Al final, los valores fueron $1.09$ y $1.94$. La pérdida fluctúa con los lotes de experiencias elegidos para actualizar la red. En el ensayo por días siguió oscilando cuando la exploración llevaba ya más de dos millones de pasos en su valor mínimo (Figura~\ref{fig:apr-perdida}).
+A los $80\,000$ pasos, la primera pérdida cuantil de Huber registrada fue de $7.90$ en el entrenamiento con la partición aleatoria completa y de $6.41$ en el entrenamiento por días. Al final, los valores fueron $1.09$ y $1.94$. La pérdida fluctúa con los lotes de experiencias elegidos para actualizar la red. En el ensayo por días siguió oscilando cuando la exploración llevaba ya más de dos millones de pasos en su valor mínimo (Figura~\ref{fig:apr-perdida}).
 
 \begin{figure}[!htbp]
 \centering
@@ -45,16 +45,16 @@ A los $80\,000$ pasos se registró la primera pérdida cuantil de Huber, $7.90$ 
 \section{Partición aleatoria completa y controles}
 \label{sec:resultados-main}
 
-El QRDQN principal completó tres millones de pasos sobre $2\,264\,594$ flujos de entrenamiento. En los $566\,149$ flujos de prueba detectó $111\,171$ de $111\,529$ ataques y clasificó como ataque $3\,525$ de $454\,620$ flujos benignos. Su precisión de ataque fue $0.96927$, su sensibilidad $0.99679$ y su F1 $0.98284$. La exactitud global fue $0.99314$. La Figura~\ref{fig:cm-main} sitúa los errores respecto al tamaño del test.
+En esta partición, QRDQN completó tres millones de pasos sobre $2\,264\,594$ flujos de entrenamiento. En los $566\,149$ flujos de prueba detectó $111\,171$ de $111\,529$ ataques y clasificó como ataque $3\,525$ de $454\,620$ flujos benignos. Su precisión de ataque fue $0.96927$, su sensibilidad $0.99679$ y su F1 $0.98284$. La exactitud global fue $0.99314$. La Figura~\ref{fig:cm-main} sitúa los errores respecto al tamaño del test.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.66\linewidth]{evaluacion/matriz_confusion.pdf}
-\caption[Matriz de confusión del QRDQN principal]{QRDQN principal evaluado sobre los $566\,149$ flujos de prueba de la partición aleatoria. El color indica el recuento y los porcentajes usan como denominador el test completo. Datos de las predicciones sobre la partición aleatoria completa.}
+\caption[Matriz de confusión del QRDQN principal]{Matriz de confusión de QRDQN en la partición aleatoria completa. El color representa el recuento. El porcentaje de cada celda se calcula sobre los $566\,149$ flujos de prueba.}
 \label{fig:cm-main}
 \end{figure}
 
-La validación directa reconstruyó las mismas observaciones y etiquetas de prueba y cargó el modelo y el escalador guardados. La reevaluación reprodujo las predicciones deterministas del QRDQN principal. Ambos archivos \path{predictions.npz} comparten el mismo SHA-256. La comprobación verifica la coherencia entre las dos vías de evaluación sobre esas observaciones.
+La validación directa reconstruyó las mismas observaciones y etiquetas de prueba y cargó el modelo y el escalador guardados. Al volver a evaluar el modelo sobre esos flujos se obtuvieron exactamente las predicciones originales. Ambos archivos \path{predictions.npz} comparten el mismo SHA-256. La comprobación verifica la coherencia entre las dos vías de evaluación sobre esas observaciones.
 
 \subsection{Incertidumbre sobre el test y solapamiento con entrenamiento}
 \label{sec:resultados-bootstrap}
@@ -64,7 +64,7 @@ Con el modelo fijo, $10\,000$ remuestreos estratificados de las predicciones (se
 \begin{figure}[!htbp]
 \centering
 \makebox[\linewidth][c]{\includegraphics[width=1.25\linewidth]{evaluacion/intervalos_bootstrap.pdf}}
-\caption[Intervalos del QRDQN principal sobre el test fijo]{Intervalos percentiles del 95\,\% calculados sobre las predicciones del QRDQN principal mediante $10\,000$ remuestreos estratificados. Cada panel usa una escala horizontal propia. Datos del remuestreo de las predicciones del QRDQN principal.}
+\caption[Intervalos por remuestreo de un conjunto de prueba fijo]{Intervalos percentiles del 95\,\% a partir de $10\,000$ remuestreos estratificados de las predicciones del QRDQN principal. El modelo permanece fijo. Cada panel usa una escala horizontal propia.}
 \label{fig:ic-bootstrap}
 \end{figure}
 
@@ -158,7 +158,7 @@ DDoS & QRDQN & $97\,236$ & $482$ & $46\,750$ & $81\,277$ \\
 
 En la partición aleatoria completa, RF obtuvo una F1 de ataque de $0.99665$. Omitió 124 ataques y produjo 626 falsas alarmas, frente a 358 y $3\,525$ de QRDQN. También con un millón de filas de entrenamiento RF redujo ambos tipos de error sobre el mismo test.
 
-Al entrenar con lunes--miércoles ($1\,668\,530$ filas) y evaluar jueves--viernes ($1\,162\,213$ filas, $291\,139$ ataques), ambos modelos perdieron sensibilidad. El QRDQN completo de tres millones de pasos detectó $145\,927$ ataques ($50.12$\,\%). RF detectó $23\,685$ ($8.14$\,\%). Los $122\,242$ ataques adicionales que detectó QRDQN en el recuento neto vinieron acompañados de $42\,326$ falsos positivos adicionales. Su FPR fue $4.9585$\,\%, frente a $0.0994$\,\% de RF. De los $24\,551$ flujos que RF clasificó como ataque, $23\,685$ lo eran (precisión de $0.96473$). La Figura~\ref{fig:campana-dia} resume este cambio respecto a la comparación aleatoria.
+Al entrenar con lunes--miércoles ($1\,668\,530$ filas) y evaluar jueves--viernes ($1\,162\,213$ filas, $291\,139$ ataques), ambos modelos perdieron sensibilidad. Tras tres millones de pasos de entrenamiento, QRDQN detectó $145\,927$ ataques ($50.12$\,\%). RF detectó $23\,685$ ($8.14$\,\%). Los $122\,242$ ataques adicionales que detectó QRDQN en el recuento neto vinieron acompañados de $42\,326$ falsos positivos adicionales. Su FPR fue $4.9585$\,\%, frente a $0.0994$\,\% de RF. De los $24\,551$ flujos que RF clasificó como ataque, $23\,685$ lo eran (precisión de $0.96473$). La Figura~\ref{fig:campana-dia} resume este cambio respecto a la comparación aleatoria.
 
 \begin{figure}[!htbp]
 \centering
@@ -169,7 +169,7 @@ Al entrenar con lunes--miércoles ($1\,668\,530$ filas) y evaluar jueves--vierne
 
 \subsection{Cuatro capturas reservadas}
 
-Se entrenó un modelo por familia con los otros siete CSV y se evaluó sobre el archivo reservado. QRDQN recibió un millón de pasos en cada caso. Los nombres de los escenarios identifican archivos que contienen tanto tráfico benigno como ataques. La Figura~\ref{fig:campana-holdouts} permite comparar la F1 y las tablas anteriores recogen los valores próximos a cero.
+Para cada uno de los cuatro archivos seleccionados se entrenó un QRDQN y un Random Forest con los otros siete CSV. QRDQN recibió un millón de pasos en cada caso. Cada archivo de prueba contiene tráfico benigno y de ataque. Las métricas se calculan sobre sus etiquetas binarias. La restricción RES-D2 reserva el análisis por familia de ataque para un estudio que conserve esas etiquetas. La Figura~\ref{fig:campana-holdouts} compara la F1 y las tablas anteriores detallan los valores próximos a cero.
 
 \begin{description}[leftmargin=1.5em,style=nextline]
 \item[Web Attacks.] De $170\,366$ flujos, $2\,180$ eran ataques ($1.28$\,\%). QRDQN detectó cuatro y RF detectó $1\,628$. RF produjo además 119 falsas alarmas, frente a $1\,318$ de QRDQN.
@@ -215,12 +215,13 @@ La Figura~\ref{fig:apr-tiempos} compara la duración de la fase de entrenamiento
 \label{fig:apr-tiempos}
 \end{figure}
 
+\clearpage
 \section{Tamaño de entrenamiento y sensibilidad a la semilla}
 \label{sec:campana-escala}
 
 \subsection{Escalera de seis presupuestos}
 
-La escalera usó subconjuntos de entrenamiento anidados. Conservó las dos semillas en 42 y el mismo conjunto de $566\,149$ flujos de prueba. Al pasar de $100\,000$ filas a la partición completa aumentaron tanto los datos como los pasos de interacción presupuestados. La Tabla~\ref{tab:campana-escalera} distingue los pasos solicitados de los efectivamente completados en los ciclos de entrenamiento. El último peldaño reutiliza el QRDQN principal.
+La escalera usó subconjuntos de entrenamiento anidados. Conservó las dos semillas en 42 y el mismo conjunto de $566\,149$ flujos de prueba. Al pasar de $100\,000$ filas a las $2\,264\,594$ disponibles aumentaron tanto los datos como los pasos de interacción presupuestados. La Tabla~\ref{tab:campana-escalera} distingue los pasos solicitados de los efectivamente completados en los ciclos de entrenamiento. El último peldaño reutiliza el QRDQN principal.
 
 \begin{table}[!htbp]
 \centering
@@ -241,11 +242,11 @@ $2\,264\,594$ & $3\,000\,000$ & $3\,000\,000$ & $96.927$ & $99.679$ & $98.284$ &
 \bottomrule
 \end{tabular}
 \captionsetup{justification=raggedright}
-\caption[Escalera de tamaños de QRDQN]{Seis puntos de la partición aleatoria fija (semillas de partición y modelo~42). Los pasos solicitados crecen en proporción a las filas; el punto completo reutiliza el QRDQN principal. Precisión, sensibilidad y F1 corresponden a los ataques. Datos del estudio de tamaños de entrenamiento.}
+\caption[Escalera de tamaños de QRDQN]{Seis puntos de la partición aleatoria fija (semillas de partición y modelo~42). Los pasos solicitados crecen en proporción a las filas; la última fila corresponde al entrenamiento de tres millones de pasos. Precisión, sensibilidad y F1 corresponden a los ataques. Datos del estudio de tamaños de entrenamiento.}
 \label{tab:campana-escalera}
 \end{table}
 
-La F1 subió en los seis puntos, desde $0.93181$ hasta $0.98284$. La mejora entre los dos últimos fue de $0.00057$. El modelo entrenado con dos millones de filas obtuvo una FPR menor que el completo y también detectó una fracción menor de ataques. La curva recoge el efecto conjunto de ampliar el subconjunto y prolongar el entrenamiento (Figura~\ref{fig:campana-escalera}).
+La F1 subió en los seis puntos, desde $0.93181$ hasta $0.98284$. La mejora entre los dos últimos fue de $0.00057$. Al pasar de dos millones de filas al último peldaño aumentaron tanto la FPR como la fracción de ataques detectados. La curva recoge el efecto conjunto de ampliar el subconjunto y prolongar el entrenamiento (Figura~\ref{fig:campana-escalera}).
 
 \begin{figure}[!htbp]
 \centering
@@ -259,7 +260,7 @@ Las trayectorias explican qué parte del aprendizaje se llegó a observar con ca
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.97\linewidth]{entrenamiento/aprendizaje_escala.pdf}
-\caption[Trayectorias de aprendizaje para seis tamaños]{Retorno medio durante todo el entrenamiento (arriba) y detalle de los primeros $320\,000$ pasos (abajo). Cambian el número de filas y el presupuesto de pasos. La serie completa reutiliza el QRDQN principal. Datos de los registros de retorno episódico de los seis modelos.}
+\caption[Trayectorias de aprendizaje para seis tamaños]{Retorno medio durante todo el entrenamiento (arriba) y detalle de los primeros $320\,000$ pasos (abajo). Cambian el número de filas y el presupuesto de pasos. La serie de mayor presupuesto alcanza los tres millones de pasos.}
 \label{fig:apr-escalera}
 \end{figure}
 
@@ -289,7 +290,7 @@ $46$ & $96.959$ & $99.227$ & $98.080$ & $0.763$ \\
 \label{tab:campana-semillas}
 \end{table}
 
-La semilla~45 alcanzó la sensibilidad más alta y la mayor FPR. La semilla~46 obtuvo la F1 más alta y la menor FPR. La Figura~\ref{fig:campana-semillas} representa las cinco ejecuciones individuales. Esta dispersión mide cuánto cambió el ajuste a un presupuesto concreto. Los intervalos de la Figura~\ref{fig:ic-bootstrap} describen otro experimento, que mantiene fijo el modelo completo y remuestrea su test.
+La semilla~45 alcanzó la sensibilidad más alta y la mayor FPR. La semilla~46 obtuvo la F1 más alta y la menor FPR. La Figura~\ref{fig:campana-semillas} representa las cinco ejecuciones individuales. Esta dispersión mide cuánto cambió el ajuste a un presupuesto concreto. Los intervalos de la Figura~\ref{fig:ic-bootstrap} se obtuvieron manteniendo fijo el QRDQN principal y remuestreando sus predicciones sobre los flujos de prueba.
 
 \begin{figure}[!htbp]
 \centering
@@ -298,7 +299,6 @@ La semilla~45 alcanzó la sensibilidad más alta y la mayor FPR. La semilla~46 o
 \label{fig:campana-semillas}
 \end{figure}
 
-\clearpage
 Con la partición y el presupuesto fijos, las cinco curvas de retorno siguieron trayectorias próximas (Figura~\ref{fig:apr-semillas}). En el último registro común, a los $1\,320\,000$ pasos, la media episódica varió entre $2\,313.50$ (semilla 42) y $2\,336.64$ (semilla 45). Esta última obtuvo, sin embargo, la menor F1 de ataque de las cinco en el test (Tabla~\ref{tab:campana-semillas}). Las diferencias respecto a la mediana describen las cinco ejecuciones observadas.
 
 \begin{figure}[!htbp]
@@ -308,18 +308,19 @@ Con la partición y el presupuesto fijos, las cinco curvas de retorno siguieron 
 \label{fig:apr-semillas}
 \end{figure}
 
+\clearpage
 \section{Inferencia en la captura de laboratorio}
 \label{sec:campana-lab}
 
-En la evaluación de laboratorio se aplicó el QRDQN principal a $2\,000\,000$ de flujos. El operador generó y capturó los paquetes en su laboratorio doméstico aislado y etiquetó el tráfico según la actividad prevista. La captura contiene $1\,500\,000$ flujos benignos y $500\,000$ de ataque. Esta población se evalúa por separado de CICIDS2017.
+En el laboratorio doméstico aislado se clasificaron $2\,000\,000$ de flujos con el QRDQN principal congelado. El operador generó y capturó los paquetes y etiquetó los flujos según la actividad prevista: $1\,500\,000$ benignos y $500\,000$ de ataque.
 
-El modelo detectó $491\,796$ ataques y omitió $8\,204$. De los flujos benignos, permitió $1\,488\,302$ y clasificó $11\,698$ como ataque. La precisión de ataque fue $0.97677$, la sensibilidad $0.98359$, la F1 $0.98017$ y la FPR $0.77987$\,\%. La decisión predicha fue \texttt{BLOCK} para el $25.1747$\,\% del tráfico. Todas las decisiones se registraron offline.
+El modelo detectó $491\,796$ ataques y omitió $8\,204$. Clasificó correctamente $1\,488\,302$ flujos benignos y marcó $11\,698$ como ataque. La exactitud fue $0.990049$. La precisión de ataque fue $0.97677$, la sensibilidad $0.98359$, la F1 $0.98017$ y la FPR $0.77987$\,\%. La acción predicha fue \texttt{BLOCK} en el $25.1747$\,\% de los flujos.
+
+La inferencia recortó los valores a los percentiles 0,5 y 99,5 de entrenamiento y aplicó el escalador guardado. Con el recorte posterior por $z$ desactivado, la media de $|z|$ en las 76 características fue $0.343$ y su máximo, $9.535$. Una réplica con el modelo congelado requeriría su propio registro de entrada, modelo y resultados.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.94\linewidth]{evaluacion/inferencia_laboratorio.pdf}
-\caption[Evaluación offline sobre la captura de laboratorio]{QRDQN principal aplicado a la captura etiquetada del operador. La tasa de bloqueo cuenta decisiones predichas. El máximo y la media de $|z|$ se calcularon después del preprocesamiento. Datos de las predicciones y diagnósticos registrados en la evaluación de laboratorio.}
+\includegraphics[width=0.86\linewidth]{evaluacion/inferencia_laboratorio.pdf}
+\caption[Evaluación offline sobre la captura de laboratorio]{Resultados de la inferencia offline sobre la captura de laboratorio etiquetada por el operador. La tasa de bloqueo cuenta acciones predichas. Los valores de $|z|$ corresponden a las características transformadas. Fuente: predicciones y diagnósticos de laboratorio.}
 \label{fig:campana-lab}
 \end{figure}
-
-La inferencia reutilizó el escalador y los percentiles 0.5 y 99.5 de entrenamiento, ligados por hash al QRDQN principal. Tras aplicar esos límites y estandarizar, la media de $|z|$ fue $0.343$ y el máximo $9.535$, sin recorte adicional de $z$. Estos diagnósticos describen la entrada transformada. El resultado corresponde a la captura analizada en esta evaluación. Una evaluación posterior con los modelos congelados tendrá su propio identificador, entrada y resultados.

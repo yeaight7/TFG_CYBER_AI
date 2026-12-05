@@ -1,76 +1,116 @@
 \chapter{Manual de reproducibilidad}
 \label{cap:anexo-reproducibilidad}
 
-\ExplSyntaxOn
-\cs_new_protected:Npn \repro_cmd:n #1
-  {
-    \group_begin:
-    \ttfamily
-    \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#1} }
-    \tl_replace_all:Nnn \l_tmpa_tl { -- } { -{}- }
-    \tl_use:N \l_tmpa_tl
-    \group_end:
-  }
-\NewDocumentCommand{\reprocmd}{m}{\repro_cmd:n{#1}}
-\ExplSyntaxOff
-
-Este anexo describe cómo verificar el entorno, las particiones, las predicciones y las figuras. Las instrucciones de ejecución y recuperación se mantienen en \path{docs/gpu_experimental_environment.md}.
+Los archivos de la campaña permiten reconstruir las tablas y consultar las predicciones sin entrenar modelos. La variable \texttt{\$id} que se define a continuación identifica su ejecución oficial. Las órdenes de este anexo están escritas para PowerShell y parten de la raíz del repositorio.
 
 \section{Código, revisión y datos}
 
-La reproducción comienza desde un commit identificado del repositorio y una especificación de campaña sin modificar. Git LFS debe materializar los ocho CSV curados de CICIDS2017. Los hashes publicados en el README permiten comprobar que las fuentes coinciden con las esperadas; la captura de Fase~2 se valida mediante su ruta, tamaño y SHA-256 sin publicar metadatos sensibles.
+Los archivos del QRDQN principal se encuentran en \nolinkurl{attempts/qrdqn_main_random_full_s42_m42/attempt-1}, dentro de la carpeta de la campaña. El archivo \texttt{environment.json} de ese entrenamiento identifica la revisión de Git \texttt{529d6f8}:
+\begin{Verbatim}[fontsize=\small]
+529d6f803629c51bd92c3127b25a32ad96e0ce2e
+\end{Verbatim}
+La copia de revisión de la memoria parte de \texttt{f1d2060} e incorpora las correcciones editoriales de la memoria. Esta revisión posterior reúne los intentos aceptados, las tablas y los generadores de las figuras de la memoria.
 
-\begin{description}[leftmargin=3.0cm,style=nextline]
-    \item[Repositorio] \reprocmd{git clone <URL>} y \reprocmd{git lfs pull}.
-    \item[Especificación] \path{experiments/final_experiment_campaign.json}.
-    \item[Configuración de QRDQN] arquitectura, recompensa e hiperparámetros identificados por su huella digital en la especificación.
-    \item[Datos] ocho CSV de CICIDS2017 y entrada etiquetada de laboratorio, todos verificados antes de ejecutar.
-\end{description}
+El código y la evidencia se encuentran en el \href{https://github.com/yeaight7/TFG_CYBER_AI}{repositorio del proyecto}. Una vez abierta una copia local con Git LFS, las siguientes órdenes identifican la campaña y materializan los archivos necesarios para la comprobación completa. Conviene mantener las variables en la misma sesión de PowerShell.
 
-Los datos originales, credenciales, cachés generadas y exportaciones voluminosas se mantienen fuera del historial de Git. El programa registra el hash de la entrada de Fase~2 y verifica que coincide con el valor indicado al ejecutar la campaña.
+\begin{Verbatim}[fontsize=\footnotesize]
+$id = 'final-experiment-v1-20261128T163450Z'
+$base = 'runs/final_campaign'
+$run = "$base/$id"
+$tablas = "$base/aggregates/$id"
+git rev-parse HEAD
+git show -s --format=%H 529d6f8
+git lfs pull --include="datasets/CICIDS2017/*.csv,$run/**"
+\end{Verbatim}
 
-\section{Entorno de software}
+La campaña concatenó ocho CSV curados derivados de CICIDS2017. La Tabla~\ref{tab:csv-huellas} reproduce los nombres y las huellas SHA-256 de los archivos, con la grafía y el orden del manifiesto. La \href{https://github.com/yeaight7/TFG_CYBER_AI/blob/f1d206057ca4769a07b93e0bc20d94d051bf1898/docs/reproducibility.md#curated-cicids2017-checksums}{tabla publicada en el repositorio} incluye también sus tamaños en bytes.
 
-La plataforma final utiliza Linux, Python~3.12 y PyTorch~2.15.0 con CUDA~13.2. Las dependencias se declaran en \path{pyproject.toml}, se fijan en \path{uv.lock} y se instalan mediante \reprocmd{uv sync --locked --python 3.12}.
+\begin{table}[!htbp]
+\centering\singlespacing\footnotesize
+\begin{tabular}{@{}r@{\quad}l@{}}
+\toprule
+Orden & Archivo y SHA-256 de su contenido \\
+\midrule
+1 & \nolinkurl{Monday-WorkingHours.pcap_ISCX.csv} \\
+ & \texttt{852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34} \\[4pt]
+2 & \nolinkurl{Tuesday-WorkingHours.pcap_ISCX.csv} \\
+ & \texttt{52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851} \\[4pt]
+3 & \nolinkurl{Wednesday-workingHours.pcap_ISCX.csv} \\
+ & \texttt{893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a} \\[4pt]
+4 & \nolinkurl{Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv} \\
+ & \texttt{d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d} \\[4pt]
+5 & \nolinkurl{Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv} \\
+ & \texttt{6bcda3857c2504676034e3ea57762d38393cc734cb377a726bd5cb153961b1b5} \\[4pt]
+6 & \nolinkurl{Friday-WorkingHours-Morning.pcap_ISCX.csv} \\
+ & \texttt{53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000} \\[4pt]
+7 & \nolinkurl{Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv} \\
+ & \texttt{ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b} \\[4pt]
+8 & \nolinkurl{Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv} \\
+ & \texttt{6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee} \\[4pt]
+\bottomrule
+\end{tabular}
+\caption[Archivos curados en orden de lectura]{Ocho entradas de CICIDS2017 en el orden utilizado para construir el conjunto de flujos. Fuente: manifiesto de caché de la campaña oficial.}
+\label{tab:csv-huellas}
+\end{table}
 
-Las comprobaciones ligeras incluyen importaciones, pruebas unitarias, firma del perfil y dimensiones del esquema:
+Para comprobar los archivos locales en ese mismo orden, puede calcularse la huella de cada uno y cotejar la salida con la Tabla~\ref{tab:csv-huellas}:
+\begin{Verbatim}[fontsize=\footnotesize]
+$manifest = Get-Content "$run/cache_manifest.json" -Raw |
+    ConvertFrom-Json
+foreach ($file in $manifest.official_csv_order) {
+    $path = Join-Path 'datasets/CICIDS2017' $file
+    $digest = (Get-FileHash $path -Algorithm SHA256).Hash
+    "$file  $digest"
+}
+\end{Verbatim}
 
-\begin{quote}\small
-\reprocmd{uv sync --locked --all-extras}\\
-\reprocmd{uv run --locked pytest -q}\\
-Comprobación programática: \texttt{len(FEATURES\_CANON) == 76}.
-\end{quote}
+La partición aleatoria completa distribuyó los $2\,830\,743$ flujos en $2\,264\,594$ de entrenamiento y $566\,149$ de prueba, con estratificación y semilla de partición 42. Para comprobar qué filas recibió cada modelo se utilizan las cuatro huellas de la Tabla~\ref{tab:split-huellas}. El contrato \texttt{canonical\_unscaled\_v1} incluye el tipo, la forma y los bytes contiguos del array antes de escalar. Las observaciones tienen 152 componentes de tipo \texttt{float32} y las etiquetas son enteros \texttt{int64}. Los nombres de los campos y las dimensiones figuran en la \href{https://github.com/yeaight7/TFG_CYBER_AI/blob/f1d206057ca4769a07b93e0bc20d94d051bf1898/docs/reproducibility.md#official-campaign-split}{ficha de la partición}.
 
-Estas comprobaciones no sustituyen la captura de hardware, controlador, CUDA, cuDNN y versiones reales en \texttt{environment.json}.
+\begin{table}[!htbp]
+\centering\singlespacing\footnotesize
+\begin{tabular}{@{}l@{}}
+\toprule
+Array y SHA-256 \\
+\midrule
+Observaciones de entrenamiento \\
+\texttt{906f992b36ebe3eb27c02702f393f2e5d91368ba5e8af9656ddbba13d5c871f3} \\[3pt]
+Etiquetas de entrenamiento \\
+\texttt{cc8ea3a0656c238f96423015963e433c9bad94368506da936622b64b5ed596f8} \\[3pt]
+Observaciones de prueba \\
+\texttt{4547bef30001d8bc2c92a4c95885a07e7b60be31d908045d6c4c65931ff4d9d3} \\[3pt]
+Etiquetas de prueba \\
+\texttt{f447be3b9d7da083ef953e38534408b6db03635e5bb8aae8f1f8173c0aa876b2} \\[3pt]
+\bottomrule
+\end{tabular}
+\caption[Huellas de la partición aleatoria completa]{Huellas de las observaciones y etiquetas, calculadas en el orden que recibió el modelo. Fuente: configuración del entrenamiento y tabla \nolinkurl{main.json}.}
+\label{tab:split-huellas}
+\end{table}
 
-\section{Caché canónica sin escalar}
+La entrada privada \nolinkurl{lab_capture_traffic.csv} tenía $864\,249\,235$ bytes. Su huella permite comprobar otra copia de la tabla de flujos:
+\begin{Verbatim}[fontsize=\footnotesize]
+0dc635ed3456006f6b155779b50db8efe550b39845df2f3523e3bfd7f2b13872
+\end{Verbatim}
+El intento \nolinkurl{phase2_fresh_main/attempt-1} registró esta huella y las del modelo, del escalador, de los nombres de las características y de los percentiles. La ficha \path{pcaps/README.md} documenta el origen de las etiquetas y los límites de la reconstrucción desde los paquetes.
 
-La caché se construye por CSV y conserva observaciones canónicas, etiquetas y metadatos antes del escalado. Nunca contiene un \texttt{StandardScaler}, una asignación train/test, predicciones ni estado de modelo. La equivalencia entre la ruta con y sin caché se comprueba a nivel de arrays y etiquetas.
+\section{Entorno de software y caché canónica}
 
-\begin{quote}\small
-\reprocmd{python scripts/build_cicids_cache.py build}\\
-\hspace*{1em}\reprocmd{--dataset-root <DATASET_ROOT>}\\
-\hspace*{1em}\reprocmd{--cache-root <CACHE_ROOT>}\\[3pt]
-\reprocmd{python scripts/build_cicids_cache.py validate}\\
-\hspace*{1em}\reprocmd{--dataset-root <DATASET_ROOT>}\\
-\hspace*{1em}\reprocmd{--cache-root <CACHE_ROOT>}
-\end{quote}
+El entrenamiento se ejecutó en Linux con Python~3.12.3, PyTorch~2.15.0 y CUDA~13.2. La configuración del equipo figura en el Anexo~\ref{cap:anexo-entorno}. Las dependencias se declaran en \path{pyproject.toml} y se fijan en \path{uv.lock}. Para preparar el entorno local y asignar a todos los resultados de revisión una carpeta nueva:
+\begin{Verbatim}[fontsize=\footnotesize]
+uv sync --locked --python 3.12
+$review = Join-Path 'scratch' ([guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $review | Out-Null
+\end{Verbatim}
 
-La política oficial es \texttt{cache\_policy=require}. Un fragmento ausente o obsoleto detiene la campaña; sustituirlo exige una reconstrucción explícita. Cada ejecución ensambla los fragmentos, selecciona su partición, ajusta un escalador nuevo solo con entrenamiento y persiste ese estado.
+La caché conserva por CSV las observaciones canónicas, las etiquetas y los metadatos de procedencia antes del escalado. Quien disponga de los ocho archivos curados puede construirla y validar sus huellas en la carpeta de revisión:
+\begin{Verbatim}[fontsize=\footnotesize]
+$cacheTool = 'scripts/build_cicids_cache.py'
+$cacheArgs = @('--dataset-root', 'datasets/CICIDS2017',
+               '--cache-root', "$review/cache")
+uv run --locked python $cacheTool build @cacheArgs
+uv run --locked python $cacheTool validate @cacheArgs
+\end{Verbatim}
 
-\section{Comprobación del entorno}
-
-Antes de lanzar la campaña se comprueban el entorno CUDA, los datos materializados
-mediante LFS, la caché y el espacio disponible para artefactos y exportaciones.
-La guía \path{docs/gpu_experimental_environment.md} describe también un
-ensayo sintético opcional para diagnosticar el entorno de entrenamiento.
-Sus artefactos documentan el funcionamiento de la plataforma.
-
-\section{Verificación del diseño antes del entrenamiento}
-
-Antes del entrenamiento se comprueba que cada modelo tiene asignados sus datos, semillas y presupuesto de pasos. El programa muestra la secuencia prevista y verifica las entradas, incluida la huella de la captura de laboratorio.
-
-La guía de ejecución del repositorio contiene las órdenes completas para verificar el diseño y reanudar una ejecución interrumpida.
+La campaña exigió fragmentos válidos mediante \texttt{cache\_policy=require}. Una vez seleccionada la partición de cada entrenamiento, se ajustó un escalador con las filas de entrenamiento seleccionadas. La guía \path{docs/gpu_experimental_environment.md} reúne las comprobaciones del entorno y las instrucciones de reanudación.
 
 \section{Semillas y subconjuntos}
 
@@ -80,7 +120,7 @@ Las huellas de las filas y las etiquetas permiten verificar que todos los modelo
 
 \section{Artefactos por ejecución}
 
-Una ejecución primaria aceptable conserva como mínimo:
+Cada entrenamiento aceptado conserva los siguientes archivos:
 
 \begin{itemize}[leftmargin=*]
     \item configuración y resultados: \texttt{config.json} y \texttt{metrics.json};
@@ -91,7 +131,7 @@ Una ejecución primaria aceptable conserva como mínimo:
 
 QRDQN añade percentiles de entrenamiento, escalares TensorBoard y \texttt{run\_summary.json}. Random Forest añade importancias de características en JSON y CSV.
 
-La validación directa, los intervalos por remuestreo, el análisis de coincidencias y la inferencia de laboratorio identifican los archivos utilizados del QRDQN principal. El control con etiquetas barajadas registra su propio entrenamiento. Las métricas que carecen de denominador se guardan como valores nulos.
+La validación directa, los intervalos por remuestreo, el análisis de coincidencias y la inferencia de laboratorio identifican los archivos utilizados del QRDQN principal. El control con etiquetas barajadas registra su propio entrenamiento. Las métricas sin denominador se identifican en los resultados.
 
 \section{Exportación y recuperación}
 
@@ -99,28 +139,36 @@ Tras validar cada entrenamiento se conserva una copia de sus archivos y un paque
 
 El registro de ejecución permite reanudar las tareas pendientes y verificar la integridad de los archivos ya exportados.
 
-\section{Agregación y generación de figuras}
+\section{Verificación de tablas y figuras}
 
-El agregador verifica los entrenamientos, las evaluaciones auxiliares y los dos resultados reutilizados antes de generar las tablas. Desde la raíz del repositorio se pueden regenerar las figuras a partir de esas tablas:
+El índice \path{docs/results.md} enlaza cada tabla con sus intentos aceptados. La suma de cada tabla figura en \texttt{campaign\_summary.json}. A su vez, el campo \texttt{manifest\_sha256} identifica el manifiesto del intento y este inventaría sus archivos. Por ejemplo, la validación directa aceptada fue \nolinkurl{main_direct_validation/attempt-2}. Sus predicciones tienen la misma huella que las del QRDQN principal.
 
-\begin{quote}\small
-\reprocmd{python scripts/aggregate_campaign.py}\\
-\hspace*{1em}\reprocmd{--campaign-dir runs/final_campaign/<CAMPAIGN_ID>}\\
-\hspace*{1em}\reprocmd{--output-dir <AGGREGATE_DIR>}\\[3pt]
-\reprocmd{python scripts/make_final_campaign_thesis_figures.py}\\
-\hspace*{1em}\reprocmd{--aggregate-dir <AGGREGATE_DIR>}\\
-\hspace*{1em}\reprocmd{--editorial --output-dir memoria/figuras/evaluacion}
-\end{quote}
+Con los archivos de los intentos materializados se pueden reconstruir los agregados en un destino nuevo:
+\begin{Verbatim}[fontsize=\footnotesize]
+$aggTool = 'scripts/aggregate_campaign.py'
+$aggArgs = @('--campaign-dir', $run,
+             '--output-dir', "$review/agregados")
+uv run --locked python $aggTool @aggArgs
+\end{Verbatim}
 
-El manifiesto de \path{memoria/figuras/evaluacion/} identifica las tablas de origen y las sumas SHA-256 de los nueve gráficos de evaluación. Para las siete figuras de entrenamiento y recursos, \path{scripts/make_training_figures.py} verifica los archivos de cada entrenamiento y registra las series utilizadas en el manifiesto de \path{memoria/figuras/entrenamiento/}. La correspondencia completa se recoge en \path{docs/thesis/FIGURE_AUDIT.md}.
+Las nueve figuras de evaluación proceden de las tablas publicadas. El generador de las siete figuras de entrenamiento y recursos lee los escalares, los tiempos y la telemetría de los intentos aceptados. Estas órdenes escriben ambas colecciones en la carpeta de revisión:
+\begin{Verbatim}[fontsize=\footnotesize]
+$figTool = 'scripts/make_final_campaign_thesis_figures.py'
+$figArgs = @('--editorial', '--aggregate-dir', $tablas,
+             '--output-dir', "$review/evaluacion")
+uv run --locked python $figTool @figArgs
+$trainFig = 'scripts/make_training_figures.py'
+uv run --locked python $trainFig --output-dir "$review/curvas"
+\end{Verbatim}
+
+La \href{https://github.com/yeaight7/TFG_CYBER_AI/blob/f1d206057ca4769a07b93e0bc20d94d051bf1898/docs/thesis/FIGURE_AUDIT.md}{auditoría de figuras} relaciona cada gráfico con sus fuentes y su manifiesto. Las sumas publicadas identifican los PDF archivados. Al regenerarlos en otro entorno también pueden compararse el texto y las páginas rasterizadas.
 
 \section{Reproducción de la memoria}
 
-La construcción documental es independiente del runtime GPU:
-
-\begin{flushleft}\footnotesize
-\reprocmd{cd memoria}\\
-\reprocmd{latexmk -pdf -outdir=../scratch/memoria-final-20261128 memoria.tex}
-\end{flushleft}
-
-La aceptación requiere además revisar advertencias, referencias, índices, tablas y páginas renderizadas. Una compilación con código de salida cero no acredita por sí sola la calidad visual.
+Con TeX Live, pdfLaTeX, Biber y \texttt{latexmk} disponibles, la propia fuente puede compilarse desde la misma sesión. El directorio absoluto de salida mantiene el PDF y los auxiliares de revisión dentro de \path{scratch/}:
+\begin{Verbatim}[fontsize=\footnotesize]
+$out = Join-Path (Resolve-Path $review) 'memoria'
+Push-Location memoria
+latexmk -pdf -halt-on-error "-outdir=$out" memoria.tex
+Pop-Location
+\end{Verbatim}
