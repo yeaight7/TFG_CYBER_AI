@@ -1,193 +1,53 @@
-# TFG de grado · Detección de intrusiones por flujos
+# Guion para la tutoría del TFG
 
-*Guía para una conversación informal con el tutor*
+En el TFG he preparado un detector que señala posibles ataques en el tráfico de una red. Para ver hasta qué punto podía fiarme de él, me planteé una pregunta bastante concreta. Si lo entreno con datos de lunes a miércoles, ¿seguirá detectando los ataques del jueves y el viernes?
 
-[30 segundos](#en-30-segundos) · [3 minutos](#en-3-minutos) · [Preguntas y respuestas](#preguntas-y-respuestas) · [Para el tutor](#para-preguntar-al-tutor)
+Te pongo un ejemplo de lo que ve el detector. Cuando abro una página web, mi ordenador y el servidor se envían información en pequeños trozos que llamamos paquetes. Puedo agrupar los de una misma comunicación y ver cuánto ha durado, cuántos paquetes se han enviado en cada sentido y qué tamaño tenían.
 
-## Guía de una página
+A ese resumen lo llamo flujo. Una sola visita a una página puede generar varios flujos y mi programa analiza cada uno por separado.
 
-**La pregunta del TFG**
+Usé un conjunto público de datos que se llama CICIDS2017. Son ocho archivos que recogen cinco días de tráfico. Imagínate una tabla en la que cada fila es un flujo. Una de las columnas, la etiqueta, me dice si ese flujo corresponde a tráfico normal o a un ataque.
 
-¿Sigue detectando ataques QR-DQN cuando cambia el tipo de tráfico? ¿Cuántas falsas alarmas genera?
+Una de las primeras cosas que tuve que decidir fue qué información darle al programa. Por ejemplo, dejé fuera la hora exacta. Si un ataque se repite siempre a las diez, el programa podría aprenderse el horario y acertar sin haber reconocido nada raro en el tráfico.
 
-### Qué está implementado
+La idea es tapar la columna de la etiqueta y pedirle al detector que elija. Si dice «permitir», da el flujo por normal. Si dice «bloquear», lo señala como posible ataque. Guardo lo que habría hecho para comprobar si ha acertado. Trabajo con tráfico ya grabado, así que en ningún momento corto una conexión.
 
-Un **flujo** resume una comunicación ya registrada mediante datos como duración, número de paquetes y bytes. El detector recibe 76 características y 76 indicadores de presencia. La etiqueta queda fuera de la entrada.
+Para enseñarle a decidir utilicé un algoritmo que ya existe, llamado QRDQN. En la memoria llamo agente a la parte del programa que elige entre permitir y bloquear. Yo preparé los datos y programé el sistema que le presenta cada flujo y le da puntos según lo que decida. También diseñé las pruebas para ver dónde acierta y dónde falla.
 
-**Permitir** marca el flujo como legítimo. **Bloquear** lo marca como ataque. Son predicciones guardadas para evaluación offline. El tráfico real sigue intacto.
+Imagina que el agente elige permitir. Destapo la etiqueta y resulta que era un ataque. Pierde cinco puntos. Si lo hubiera detectado, habría ganado un punto y medio. Si el flujo es normal, al permitirlo se queda en cero. Si lo marca como ataque, da una falsa alarma y pierde dos puntos.
 
-*Referencia · [`memoria/capitulos/introduccion.tex`](../../memoria/capitulos/introduccion.tex), líneas 41–45.*
+Elegí esas puntuaciones pensando en lo que supone cada error. Una falsa alarma le hace perder tiempo a quien revisa los avisos. Un ataque que pase desapercibido puede causar daños antes de que alguien se dé cuenta. Por eso penalicé más dejar pasar un ataque.
 
-DQN estima el retorno esperado de cada acción. En este TFG, **QR-DQN** estima 200 cuantiles por acción, puntos que describen cómo se reparten los resultados posibles. En la evaluación elige la acción con la media más alta.
+¿Y cómo aprende a base de puntos? Al principio prueba las opciones al azar. Guarda lo que vio, lo que eligió y los puntos que recibió. Después repasa grupos de esos ejemplos y compara lo que esperaba ganar o perder con lo que pasó de verdad. A eso se le llama aprendizaje por refuerzo.
 
-| Etiqueta del flujo | Permitir | Bloquear |
-|---|---:|---:|
-| Legítimo | 0 | −2 |
-| Ataque | −5 | +1,5 |
+Si esperaba quedarse en cero al permitir un flujo y acabó perdiendo cinco, esa diferencia le sirve para corregir su estimación. Lo hace ajustando una red neuronal. Es la parte del programa que aprende a combinar la duración, el tamaño de los paquetes y otros datos del flujo.
 
-La recompensa da más peso a una omisión que a una falsa alarma. El entorno fija el orden de los flujos. **Gamma = 0** hace que solo cuente la recompensa inmediata. Juntas, estas condiciones describen un bandido contextual sensible al coste.
+Para que se entienda, voy a inventarme un ejemplo con diez flujos tan parecidos que el detector no sabe distinguirlos. Siete son normales y tres son ataques. Si permite los diez, acierta siete veces, pero los tres ataques que deja pasar le cuestan quince puntos. Si los bloquea todos, al hacer la cuenta pierde nueve puntos y medio. En ese ejemplo, le compensa bloquear aunque acierte menos veces.
 
-*Referencias · [`diseno_sistema.tex`](../../memoria/capitulos/diseno_sistema.tex), líneas 277–324, y [`docs/results.md`](../../docs/results.md), línea 22.*
+Lo particular de QRDQN es que aprende a estimar cómo se reparten esas puntuaciones para cada opción. En la prueba recibe un flujo sin la etiqueta y ya no elige al azar. Compara los puntos que espera obtener de media al permitir y al bloquear, y elige la opción con la media más alta.
 
-### Qué se midió
+Solo cuenta lo que ocurre en ese flujo, porque la decisión no cambia el flujo que viene después. Ese ya está grabado.
 
-Random Forest permite comparar con un clasificador supervisado sobre datos tabulares. En las siete parejas coincidieron las filas y etiquetas de entrenamiento y prueba.
+Como tenía las etiquetas, quise compararlo con un modelo que aprende directamente de las respuestas correctas. Usé Random Forest, un conjunto de árboles de decisión. Cada árbol aprende a hacer preguntas sobre el flujo, por ejemplo, si ha durado más de cierto tiempo. El bosque combina sus respuestas.
 
-| Prueba en CICIDS2017 | QR-DQN | Random Forest |
-|---|---:|---:|
-| Aleatoria completa · F1 de ataque | 98,28 % | 99,66 % |
-| Por días · sensibilidad | 50,12 % | 8,14 % |
-| Por días · falsos positivos sobre benignos | 4,96 % | 0,10 % |
+En cada comparación, entrené a los dos con los mismos datos y reservé otros para evaluarlos. Conté los ataques que se les escapaban y las falsas alarmas. Si marcara todo como ataque, los detectaría todos, pero el detector me serviría de poco.
 
-La **sensibilidad** indica qué fracción de los ataques se detecta. La **precisión** indica qué fracción de las alertas corresponde a ataques. La **F1** combina ambas.
+En la primera prueba mezclé los datos de los cinco días y reservé una quinta parte para evaluar. Los dos detectaron casi todos los flujos de ataque. El bosque dejó escapar menos y también dio menos falsas alarmas.
 
-*Referencias · [`qrdqn_vs_rf.csv`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/qrdqn_vs_rf.csv), filas `random_full` y `day_full`, y [`docs/reproducibility.md`](../../docs/reproducibility.md), líneas 69–82.*
+Al revisar esa prueba vi que casi una de cada cuatro filas tenía exactamente los mismos valores que alguna de las que había usado para entrenar. Entonces, ¿hasta qué punto los estaba poniendo a prueba con algo nuevo?
 
-- **Aleatoria.** El 24,85 % de las filas de prueba coincidía en todas sus características con alguna de entrenamiento. · [`main_duplicate_analysis.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main_duplicate_analysis.json)
-- **Por días.** Se entrenó de lunes a miércoles y se evaluó jueves y viernes. · [`day_split.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/day_split.json)
-- **Por captura.** En cuatro pruebas se reservó un archivo y se entrenó con los otros siete. En PortScan ambos detectaron menos del 0,1 % de los ataques. · [`targeted_holdouts.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/targeted_holdouts.json)
-- **Laboratorio.** Se evaluó solo el QR-DQN principal congelado. Su F1 de ataque fue del 98,02 % sobre dos millones de flujos de una captura controlada. · [`phase2_fresh_main.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/phase2_fresh_main.json)
+Y aquí vuelvo a la pregunta del principio. Entrené los dos modelos desde cero con los datos de lunes a miércoles y reservé el jueves y el viernes enteros para la prueba.
 
-### Qué queda abierto
+De cada cien flujos de ataque, el agente detectó unos cincuenta y el bosque unos ocho.
 
-Queda por medir el efecto de eliminar coincidencias, aislar la aportación de los cuantiles frente a DQN y repetir la evaluación en otros entornos. La campaña tampoco establece la eficacia del bloqueo en vivo ni la latencia en producción.
+Ahora bien, por cada mil flujos normales, el agente dio unas cincuenta falsas alarmas y el bosque, una. Si me tocara revisar esos avisos, esa diferencia me importaría mucho.
 
-*Referencias · [`limitaciones.tex`](../../memoria/capitulos/limitaciones.tex) y [`conclusiones.tex`](../../memoria/capitulos/conclusiones.tex).*
+También hice cuatro pruebas en las que reservé un archivo completo cada vez y entrené con los otros siete. En el de ataques web había más de dos mil flujos de ataque. El bosque detectó casi tres de cada cuatro. El agente detectó cuatro en total.
 
----
+Quería ver también qué pasaba con tráfico de otra red. Recuperé el agente que había entrenado con la mezcla de los cinco días. Sin volver a entrenarlo, lo probé con dos millones de flujos de un laboratorio doméstico. En ese caso las etiquetas se asignaron según la actividad prevista en el laboratorio.
 
-## En 30 segundos
+El agente detectó unos noventa y ocho de cada cien flujos de ataque. Aun así, se le escaparon más de ocho mil y dio casi doce mil falsas alarmas.
 
-En el TFG he probado si un agente puede aprender a reconocer tráfico sospechoso a partir de resúmenes de comunicaciones ya registradas.
+Si me hubiera quedado con la primera prueba, habría pensado que el problema estaba casi resuelto. Al separar los días vi que el agente detectaba más ataques que el bosque, pero seguía dejando pasar la mitad. Por eso, aunque en el laboratorio funcionó bien, todavía no me fiaría de él para bloquear tráfico en otra red.
 
-Comparé QR-DQN con Random Forest. Con los datos mezclados, Random Forest salió mejor. Al reservar días enteros, QR-DQN detectó más ataques, aunque también dio más falsas alarmas.
-
-Lo que me gustaría comentar contigo es cómo interpretar ese resultado.
-
----
-
-## En 3 minutos
-
-**El problema**
-
-Lo que más me ha sorprendido del TFG es cuánto cambia la comparación entre los dos modelos según cómo separe los datos.
-
-Trabajo con comunicaciones ya registradas. De cada una tengo un resumen con la duración, el número de paquetes y los bytes intercambiados. A eso le llamo flujo.
-
-El agente decide si permitiría o bloquearía esa comunicación. Todo ocurre offline. Guardo su decisión y la comparo con la etiqueta del flujo.
-
-**Qué aprende el agente**
-
-DQN estima directamente cuánto espera ganar con cada acción. Yo he utilizado QR-DQN, que estima una serie de cuantiles para representar cómo se reparten los posibles resultados.
-
-Imagínate dos autobuses. Uno tarda siempre veinte minutos. El otro tarda diez la mitad de las veces y treinta la otra mitad.
-
-Si me preocupa llegar tarde, prefiero el primero. Si miro solo la media, empatan a veinte minutos. Mi agente elige según la media de los cuantiles.
-
-La recompensa sí refleja una preferencia. Penalizo más dejar pasar un ataque que dar una falsa alarma.
-
-El siguiente flujo ya está fijado, decida lo que decida el agente. Elegí gamma cero para valorar solo la decisión actual. Es un caso de bandido contextual.
-
-**Qué pasó al cambiar la prueba**
-
-Como decido flujo a flujo y tengo etiquetas, elegí un clasificador supervisado como referencia. Comparé QR-DQN y Random Forest sobre los mismos datos.
-
-Al mezclar los días, Random Forest obtuvo mejor F1. Pero casi una cuarta parte de los registros de prueba tenía exactamente las mismas características que algún registro de entrenamiento.
-
-En otra prueba entrené de lunes a miércoles y evalué el jueves y el viernes.
-
-Ahí QR-DQN detectó la mitad de los ataques y Random Forest, un ocho por ciento. A cambio, QR-DQN marcó por error casi cinco de cada cien flujos legítimos. Random Forest, alrededor de uno de cada mil.
-
-**Hasta dónde llega el resultado**
-
-Al reservar capturas enteras, encontré una en la que ambos pasaron por alto casi todos los ataques.
-
-También probé el QR-DQN principal en el laboratorio, sin volver a entrenarlo. La F1 rondó el noventa y ocho por ciento en esa captura concreta. Queda por ver cómo funcionaría en otras redes.
-
-Volviendo a la prueba por días, ¿qué peso le darías en las conclusiones al coste de esas falsas alarmas adicionales?
-
----
-
-*Fuentes de los dos guiones, fuera de la lectura oral · [`diseno_sistema.tex`](../../memoria/capitulos/diseno_sistema.tex), apartados sobre QR-DQN y descuento, [`qrdqn_vs_rf.csv`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/qrdqn_vs_rf.csv), [`main_duplicate_analysis.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main_duplicate_analysis.json), [`targeted_holdouts.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/targeted_holdouts.json) y [`phase2_fresh_main.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/phase2_fresh_main.json). El ejemplo de los autobuses es una analogía.*
-
-## Preguntas y respuestas
-
-### 1. ¿Por qué RL si gamma = 0?
-
-Quería estudiar cómo aprende una política a valorar acciones con costes distintos. El entorno da una recompensa según la acción y la etiqueta del flujo. Con gamma cero el agente aprende de esa experiencia sin valorar consecuencias futuras. También es razonable resolverlo mediante clasificación supervisada.
-
-*Referencia · [`diseno_sistema.tex`](../../memoria/capitulos/diseno_sistema.tex), líneas 277–280 y 317–324.*
-
-### 2. ¿Qué representa un cuantil en este problema?
-
-Es un punto de la distribución de recompensas que el agente estima para una acción ante un flujo. La mediana es un ejemplo de cuantil. Esos valores se expresan en unidades de recompensa y no se pueden leer como probabilidades calibradas de ataque.
-
-*Referencia · [`diseno_sistema.tex`](../../memoria/capitulos/diseno_sistema.tex), líneas 282–306.*
-
-### 3. Si al final promedias, ¿para qué sirve aprender la distribución?
-
-La red aprende a representar distintos resultados posibles para cada acción. La política evaluada los resume mediante la media, así que no da un peso especial a los peores casos. Para saber si aprender cuantiles aporta una ventaja aquí, faltaría comparar directamente con DQN.
-
-*Referencias · [`diseno_sistema.tex`](../../memoria/capitulos/diseno_sistema.tex), líneas 285–295, y [`docs/results.md`](../../docs/results.md), líneas 26–40.*
-
-### 4. ¿Por qué esas recompensas?
-
-Quería penalizar más una omisión que una falsa alarma. Es una preferencia experimental. Para saber cuánto explica las diferencias observadas, tendría que cambiar únicamente la recompensa y repetir la comparación.
-
-*Referencias · [`docs/results.md`](../../docs/results.md), línea 22, y [`discusion.tex`](../../memoria/capitulos/discusion.tex), apartado «Qué cambia al separar las capturas».*
-
-### 5. ¿Por qué es justa la comparación con Random Forest?
-
-Los dos resuelven la misma decisión binaria con las mismas características, filas, etiquetas y métricas. Las huellas de entrenamiento y prueba coinciden en cada pareja. Los objetivos de aprendizaje sí difieren. El bosque da más peso a la clase menos frecuente y QR-DQN utiliza la recompensa que fijé.
-
-*Referencias · [`protocolo_experimental.tex`](../../memoria/capitulos/protocolo_experimental.tex), apartado «Random Forest emparejado», y [`docs/reproducibility.md`](../../docs/reproducibility.md), línea 82.*
-
-### 6. ¿Ganó al Random Forest?
-
-Depende de la prueba. En la aleatoria completa, Random Forest obtuvo mejor F1 y menos falsas alarmas. Por días, QR-DQN detectó 122.242 flujos de ataque más y generó 42.326 falsas alarmas adicionales. Para elegir entre ambos habría que valorar el coste de cada error.
-
-*Referencias · [`qrdqn_vs_rf.csv`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/qrdqn_vs_rf.csv) y [`day_split.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/day_split.json), matrices de confusión de ambos modelos.*
-
-### 7. ¿El solapamiento explica los buenos resultados de la partición aleatoria?
-
-Encontré 140.708 coincidencias exactas en características entre los 566.149 flujos de prueba y el entrenamiento. Eso limita la interpretación del resultado. Para estimar cuánto influye, repetiría el estudio evitando que registros con las mismas características aparezcan a ambos lados.
-
-*Referencia · [`main_duplicate_analysis.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/main_duplicate_analysis.json), apartado `cross_split_leakage_feature_only`.*
-
-### 8. ¿Qué añaden las capturas reservadas a la prueba por días?
-
-Por días cambian varias cosas a la vez, incluida la proporción de ataques. Reservar un archivo permite examinar un escenario concreto. En Web Attacks, QR-DQN detectó 4 de 2.180 ataques y Random Forest, 1.628. En PortScan ambos detectaron menos del 0,1 %. La ventaja por días depende del escenario.
-
-*Referencias · [`targeted_holdouts.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/targeted_holdouts.json) y [`limitaciones.tex`](../../memoria/capitulos/limitaciones.tex), apartado «Dependencia entre flujos y cobertura de escenarios».*
-
-### 9. ¿Qué probaste de verdad en el laboratorio?
-
-Apliqué el QR-DQN principal congelado a dos millones de flujos ya registrados y etiquetados por el operador según la actividad prevista. Usé los límites y el escalador aprendidos en entrenamiento. La F1 de ataque fue del 98,02 %, con 8.204 omisiones y 11.698 falsas alarmas. Medí clasificación offline en una captura controlada.
-
-*Referencias · [`phase2_fresh_main.json`](../../runs/final_campaign/aggregates/final-experiment-v1-20261128T163450Z/phase2_fresh_main.json), [`docs/reproducibility.md`](../../docs/reproducibility.md), líneas 42–46, y [`limitaciones.tex`](../../memoria/capitulos/limitaciones.tex), apartado «Formulación y validez externa».*
-
-### 10. ¿Qué harías después?
-
-Primero repetiría la prueba controlando las coincidencias entre entrenamiento y evaluación. Después compararía QR-DQN con DQN en las mismas condiciones para estudiar qué aportan los cuantiles. Para medir la transferencia, utilizaría capturas independientes de otros entornos.
-
-*Propuestas de ampliación a partir de [`limitaciones.tex`](../../memoria/capitulos/limitaciones.tex) y [`conclusiones.tex`](../../memoria/capitulos/conclusiones.tex).*
-
----
-
-## Para preguntar al tutor
-
-1. ¿Te parece que explique desde el principio que, con este entorno y gamma cero, el problema se parece a un bandido contextual?
-
-2. ¿Cómo presentarías la ventaja de detectar más ataques por días cuando también aumentan tanto las falsas alarmas?
-
-3. Para el alcance de un TFG de grado, ¿darías por cerrada la parte experimental o priorizarías una última comparación con DQN o una prueba sin solapamiento?
-
----
-
-### Dónde consultar las referencias
-
-Los nombres breves corresponden al repositorio **TFG_CYBER_AI**.
-
-- Los capítulos en formato `.tex` están en `memoria/capitulos/`.
-- El índice [`docs/results.md`](../../docs/results.md) enlaza cada resultado con los archivos aceptados. [`docs/reproducibility.md`](../../docs/reproducibility.md) describe las particiones y el preprocesamiento.
-- Los archivos `.csv` y `.json` citados están en `runs/final_campaign/aggregates/`, dentro de la campaña `final-experiment-v1-20261128T163450Z`.
+Yo repetiría la primera prueba con un cambio. Agruparía las filas que tienen los mismos valores y dejaría cada grupo entero en el entrenamiento o en la prueba. Así podría ver cuánto cambia el resultado al evitar esas coincidencias. ¿Cómo ves tú esa idea de cara a la defensa?
